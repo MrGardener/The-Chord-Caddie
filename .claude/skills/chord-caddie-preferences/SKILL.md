@@ -34,7 +34,7 @@ Record cuts and simplifications in `docs/ARCHITECTURE.md`.
 ## Hygiene (hard rules)
 - Never mention AI, assistants, language models, or generated code in any file, comment, commit message, UI text or doc.
 - Commit only after `npm run verify` passes, using conventional commits (`feat:`, `fix:`, `test:`, `docs:`, `chore:`, `refactor:`).
-- No commit trailers that name tools or assistants.
+- No commit trailers that name tools or assistants. Commits in this repo are authored as `MrGardener`.
 - Prefer zero new runtime dependencies. Justify any addition in `docs/ARCHITECTURE.md`.
 
 ## Keeping this file current
@@ -43,3 +43,4 @@ Whenever the owner gives an instruction, check whether it is reusable (a prefere
 ## Preference log
 - Wants work executed directly, without re-asking decisions that are already locked.
 - Wants role-based work: planning and review → implementation → tests → review → skill update.
+- Verification means real checks: unit tests for logic and browser checks (`npm run e2e`) for layout, scrolling and offline behaviour.

@@ -1,0 +1,120 @@
+// End-to-end checks on the built app: layouts, versions, starting chord, nudging, chorus jump, offline.
+// Usage: npm run e2e  (builds first)
+import { spawn } from 'node:child_process';
+import { mkdirSync } from 'node:fs';
+
+import { chromium } from './playwright.mjs';
+const PORT = 4179;
+const URL = `http://localhost:${PORT}/`;
+mkdirSync('test-results', { recursive: true });
+
+const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'pipe', detached: true });
+await new Promise((resolve, reject) => {
+  server.stdout.on('data', (d) => String(d).includes(String(PORT)) && resolve());
+  server.on('exit', (c) => reject(new Error('preview exited ' + c)));
+});
+
+let failures = 0;
+const check = (name, ok, detail = '') => {
+  console.log(`${ok ? '✓' : '✗'} ${name}${ok ? '' : ' — ' + detail}`);
+  if (!ok) failures++;
+};
+const box = (page, sel) => page.locator(sel).first().boundingBox();
+
+const browser = await chromium.launch();
+try {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(URL);
+
+  // Portrait
+  await page.getByRole('button', { name: 'Try the practice song' }).click();
+  await page.waitForSelector('.chart .chord');
+  const [tabs, chart, side] = await Promise.all([box(page, '.tabs'), box(page, '.chart'), box(page, '.side')]);
+  check('portrait: tabs at the bottom', tabs.y > 700, JSON.stringify(tabs));
+  check('portrait: side panel below the chart', side.y > chart.y, JSON.stringify({ chart, side }));
+  await page.screenshot({ path: 'test-results/portrait.png' });
+
+  // Versions
+  const firstVerseChord = () => page.locator('.chart .line').nth(1).locator('.chord').first().textContent();
+  await page.getByRole('radio', { name: 'Most Complete' }).click();
+  check('most complete adds sevenths', (await firstVerseChord()) === 'Gmaj7', await firstVerseChord());
+  await page.getByRole('radio', { name: 'Simple' }).click();
+  check('simple shows open triads', (await firstVerseChord()) === 'G', await firstVerseChord());
+
+  // Key and starting chord
+  await page.getByRole('button', { name: 'Key up' }).click();
+  check('transpose up one semitone', (await firstVerseChord()) === 'Ab', await firstVerseChord());
+  await page.locator('select').first().selectOption('Em');
+  await page.getByRole('radio', { name: 'B: Fit to new key' }).click();
+  const hint = await page.locator('.mode-hint').textContent();
+  check('mode B fits to the chosen chord', hint.includes('fitted to Em') && (await firstVerseChord()) === 'Em', hint);
+  await page.getByRole('radio', { name: 'A: Move everything' }).click();
+  check('mode A moves everything', (await firstVerseChord()) === 'E', await firstVerseChord());
+  await page.getByRole('button', { name: 'Reset' }).click();
+
+  // Nudging in both modes, persisted
+  await page.getByRole('button', { name: 'Move chords' }).click();
+  const target = page.locator('.chart .line').nth(1).locator('.chord').nth(1);
+  const before = await target.evaluate((e) => e.style.left);
+  await target.click();
+  await page.getByRole('button', { name: 'Move chord right' }).click();
+  await page.getByRole('button', { name: 'Move chord right' }).click();
+  const afterChar = await target.evaluate((e) => e.style.left);
+  check('letter mode moves two characters', parseInt(afterChar) === parseInt(before) + 2, `${before} → ${afterChar}`);
+  await page.getByRole('radio', { name: 'Beats' }).click();
+  check('beat grid shows ticks', (await page.locator('.chart .tick').count()) > 0);
+  await page.getByRole('button', { name: 'Done' }).click();
+  await page.getByRole('radio', { name: 'Letters' }).click();
+  // Wait until the move is stored, then reload.
+  await page.waitForFunction(async (col) => {
+    const db = await new Promise((r) => { const q = indexedDB.open('chord-caddie'); q.onsuccess = () => r(q.result); });
+    const songs = await new Promise((r) => { const q = db.transaction('songs').objectStore('songs').getAll(); q.onsuccess = () => r(q.result); });
+    db.close();
+    return songs[0]?.lines[1].chords[1].col === col;
+  }, parseInt(afterChar));
+  await page.reload();
+  await page.locator('.song-item', { hasText: 'Porch Light' }).click();
+  const persisted = await page.locator('.chart .line').nth(1).locator('.chord').nth(1).evaluate((e) => e.style.left);
+  check('nudge persists after reload', persisted === afterChar, persisted);
+
+  // Smart chorus: bare [Chorus] jumps up, then returns
+  const refTop = await page.locator('.section.ref').evaluate((e) => e.offsetTop);
+  await page.locator('.chart').evaluate((el, top) => (el.scrollTop = top - el.clientHeight * 0.3 - 30), refTop);
+  await page.getByRole('button', { name: 'Faster' }).click();
+  await page.getByRole('button', { name: 'Start scrolling' }).click();
+  const note = await page.locator('.jump-note').textContent({ timeout: 8000 }).catch(() => '');
+  check('auto-scroll jumps up to the chorus', note.includes('Back to Chorus'), note);
+  const scrolledUp = await page.locator('.chart').evaluate((el, top) => el.scrollTop < top - el.clientHeight, refTop);
+  check('view moved above the reference', scrolledUp);
+  await page.getByRole('button', { name: 'Pause scrolling' }).click();
+
+  // Landscape
+  await page.setViewportSize({ width: 844, height: 390 });
+  const [lChart, lSide, lTabs] = await Promise.all([box(page, '.chart'), box(page, '.side'), box(page, '.tabs')]);
+  check('landscape: side panel right of the chart', lSide.x > lChart.x + lChart.width - 2, JSON.stringify({ lChart, lSide }));
+  check('landscape: tabs on top', lTabs.y < 10, JSON.stringify(lTabs));
+  await page.screenshot({ path: 'test-results/landscape.png' });
+
+  // Tuner renders with all tunings
+  await page.getByRole('button', { name: /Tuner/ }).click();
+  check('tuner lists six tunings', (await page.locator('.tuner select option').count()) === 6);
+
+  // Offline launch
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.reload();
+  await ctx.setOffline(true);
+  await page.reload();
+  const offlineOk = await page.getByText('Porch Light').first().isVisible({ timeout: 5000 }).catch(() => false);
+  check('launches offline with saved songs', offlineOk);
+  await ctx.setOffline(false);
+
+  check('no page errors', errors.length === 0, errors.join('; '));
+} finally {
+  await browser.close();
+  process.kill(-server.pid);
+}
+console.log(failures ? `\n${failures} check(s) failed` : '\nAll end-to-end checks passed');
+process.exit(failures ? 1 : 0);

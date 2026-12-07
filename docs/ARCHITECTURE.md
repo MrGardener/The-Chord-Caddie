@@ -67,6 +67,18 @@ The view pipeline is pure: `baseline chords → arrangement → (starting chord 
 
 One stylesheet with an orientation media query. Portrait: the chart is full width, with tools below it and a bottom tab bar. Landscape: the chart is on the left with a side panel on the right, and the tab bar moves to a slim top bar.
 
-## Step 4 / Step 5
+## Step 4 — Cycle time
 
-Short increments, each verified by `npm run verify` (typecheck + unit tests + build), then committed. `scripts/ship.sh "<message>"` runs verify and commits only on success. CI runs the same verify on every push.
+Phase 1 shipped in four verified increments: theory and parsing engine, then tuner/storage/matching, then UI and PWA shell, then automation. Each one passed typecheck and tests before its commit.
+
+## Step 5 — Automation
+
+- `npm run verify`: typecheck, unit tests (theory, parser, importer, nudging, chorus jumps, tuner, storage, matching, voicings), and a production build.
+- `npm run e2e`: Playwright against the built app. Covers portrait and landscape layout, versions, transpose, both starting-chord modes, both nudge modes with persistence, the chorus jump, the tuner, and offline launch.
+- `npm run ship -- "<conventional message>"`: verify, then commit. Refuses non-conventional messages.
+- CI (`.github/workflows/ci.yml`) runs verify and e2e on every push.
+
+## 10% rule: added back after cutting
+
+- **Chord complexity tie-break in version picking.** "Fewest distinct chords" alone couldn't tell `G D Em` from `Gmaj7 Dsus4/F# Em9`.
+- **`ignoreVary` in the service worker.** The hand-written worker missed cached assets when a host sends `Vary: Origin`. Found by the offline e2e check.
