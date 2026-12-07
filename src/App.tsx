@@ -8,6 +8,7 @@ import { Library } from './components/Library';
 import { Importer } from './components/Importer';
 import { SongView } from './components/SongView';
 import { Tuner } from './components/Tuner';
+import { Handoff, readHandoff } from './lib/handoff';
 
 type Tab = 'library' | 'import' | 'song' | 'tuner';
 
@@ -15,7 +16,9 @@ interface Settings { align: AlignMode; speed: number; fontSize: number; proxy: s
 const DEFAULTS: Settings = { align: 'char', speed: 30, fontSize: 16, proxy: '', tuning: 'standard' };
 
 export function App() {
-  const [tab, setTab] = useState<Tab>('library');
+  // A song sent by the page button or the share sheet arrives in the address.
+  const [incoming] = useState<Handoff | null>(() => readHandoff(location));
+  const [tab, setTab] = useState<Tab>(incoming ? 'import' : 'library');
   const [songs, setSongs] = useState<Song[]>([]);
   const [currentId, setCurrentId] = useState<string | null>(null);
   const [settings, setSettings] = useState<Settings>(DEFAULTS);
@@ -23,6 +26,7 @@ export function App() {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
+    if (incoming) history.replaceState(null, '', location.pathname);
     requestPersistence();
     Promise.all([db.allSongs(), db.getSetting<Settings>('settings')]).then(([all, s]) => {
       setSongs(all);
@@ -86,6 +90,7 @@ export function App() {
         ) : tab === 'import' ? (
           <Importer
             key={prefill ? prefill.title : 'blank'}
+            incoming={prefill ? undefined : incoming ?? undefined}
             proxy={settings.proxy}
             onProxy={(v) => set('proxy', v)}
             prefill={prefill}

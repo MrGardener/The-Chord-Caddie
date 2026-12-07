@@ -15,6 +15,15 @@ Requirement owner for every item below: **the user**.
 | Chorus jump | "Detect repeats" can be guessed wrong. | Jump only when a section header has **no body** and names a section written out earlier (or a `Repeat Chorus` line). Choruses written out in full scroll normally. |
 | Find more songs | No free song API works offline, needs no key, and is stable. | Built-in catalog of well-known beginner songs ranked against the current song; each opens a web search for the chart, which you then import. |
 
+### Getting songs off websites (revisited, owner: the user)
+
+The goal is to get any requested song off the site it lives on. Challenge: a page can't read another site's content (CORS), and many chord sites also show bot checks to servers. Decision:
+
+- **Send to Chord Caddie button** (a bookmarklet, `src/lib/handoff.ts`). It runs on the page the player already has open, so it reads exactly what they see, after any checks the site shows visitors. It needs no server or account. Selected text wins, then chart data embedded in the page, then `<pre>` blocks. The song arrives in the address (`#send=`), and the existing parser picks the simplest version.
+- **Android share sheet** (`share_target` in the manifest): selected text shared to the app is imported the same way.
+- **iPhone Home Screen app** keeps its own storage, separate from Safari, so the clipboard bridges it: *Copy this song*, then *Paste from clipboard*.
+- **Deferred:** a personal download relay (needs an account; the owner has none yet), which would also enable batch import by URL. Not planned: anything that defeats bot checks.
+
 ## Step 2 — Delete
 
 Cut, with the reason. Anything here can come back if the 10% rule says so.

@@ -62,6 +62,11 @@ export function htmlTitle(html: string): { title?: string; artist?: string } {
   const doc = new DOMParser().parseFromString(html, 'text/html');
   const raw =
     doc.querySelector('meta[property="og:title"]')?.getAttribute('content') || doc.querySelector('title')?.textContent || '';
+  return splitTitle(raw);
+}
+
+/** "Song Chords by Artist | Site" or "Artist - Song Chords" → title and artist. */
+export function splitTitle(raw: string): { title?: string; artist?: string } {
   const t = raw.split(/\s+[|@]\s+/)[0].trim();
   const by = /^(.*?)\s+(?:chords|tabs|lyrics)?\s*(?:by)\s+(.*)$/i.exec(t);
   if (by) return { title: by[1].replace(/\s+(chords|tabs|lyrics)$/i, '').trim(), artist: by[2].trim() };
@@ -95,9 +100,13 @@ export function pickBaseline(candidates: string[]): { chart: ParsedChart; versio
 export function importText(input: string, sourceUrl?: string): ImportResult {
   const html = looksLikeHtml(input);
   const candidates = html ? htmlCandidates(input) : [input];
+  return importCandidates(candidates, html ? htmlTitle(input) : {}, sourceUrl);
+}
+
+/** Pick the baseline from chart texts already pulled out of a page. */
+export function importCandidates(candidates: string[], meta: { title?: string; artist?: string }, sourceUrl?: string): ImportResult {
   const best = pickBaseline(candidates);
   if (!best) throw new Error('No chords found. Paste the chart text (chords above lyrics) or the page HTML.');
-  const meta = html ? htmlTitle(input) : {};
   return {
     ...best.chart,
     title: best.chart.title || meta.title,

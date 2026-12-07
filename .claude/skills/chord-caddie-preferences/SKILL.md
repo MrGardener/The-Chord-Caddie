@@ -15,7 +15,7 @@ Owner of every requirement and scope decision: **the user**. Never attribute a r
 
 ## Locked decisions (don't re-ask)
 1. Stack: TypeScript + React + Vite, IndexedDB, service worker, Web Audio autocorrelation tuner.
-2. Importer: URL fetch → optional proxy → paste text/HTML fallback. Pick the simplest version as the baseline, then derive Simple / Normal / Most Complete.
+2. Importer: the owner's main goal is to pull any requested song off the site it lives on. Main path: the **Send to Chord Caddie** page button (reads the page the owner is viewing), plus Android share sheet, clipboard (iPhone Home Screen app), paste, and URL fetch for sites that allow it. Pick the simplest version as the baseline, then derive Simple / Normal / Most Complete.
 3. Key transposition plus starting chord with two modes: **A: Move everything** (parallel shift) and **B: Fit to new key** (key-aware substitutions).
 4. Chord nudging with both **Character snap** and **Beat grid**, behind a toggle. Positions persist per song.
 5. Tuner: Standard, Drop D, Half-Step Down, Open G, Open D, DADGAD. Shows note, string, cents needle and string lock.
@@ -43,4 +43,6 @@ Whenever the owner gives an instruction, check whether it is reusable (a prefere
 ## Preference log
 - Wants work executed directly, without re-asking decisions that are already locked.
 - Wants role-based work: planning and review → implementation → tests → review → skill update.
+- No cloud accounts yet (no Cloudflare). Prefer solutions that need no server. A personal download relay plus batch import is deferred until they want an account.
+- Never build bot-check or captcha circumvention. Reading the page the owner is already viewing is the accepted route.
 - Verification means real checks: unit tests for logic and browser checks (`npm run e2e`) for layout, scrolling and offline behaviour.

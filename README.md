@@ -4,7 +4,7 @@ An offline-first chord chart app for beginner and everyday guitarists. It instal
 
 ## What it does
 
-- **Add songs:** paste a song page URL, the chart text (chords above lyrics or ChordPro), or the page source. If a page has several versions, the simplest one is kept.
+- **Add songs from any song page:** add the *Send to Chord Caddie* button to your bookmarks (setup steps are under *Add*), open a song page, and tap it. You can also share selected text to the app (Android), paste the chart or page source, or fetch a URL from sites that allow it. If a page has several versions, the simplest one is kept.
 - **Three versions of every song:** *Simple* (open major/minor chords), *Normal* (as usually played), and *Most Complete* (7ths, slash chords, extensions).
 - **Change key:** move the song up or down, or pick the chord you want to start on, then choose:
   - **A: Move everything.** Every chord moves by the same amount, so it's the same song at a different pitch.
@@ -29,6 +29,6 @@ npm run e2e        # browser checks: layouts, chorus jump, nudging, offline laun
 npm run ship -- "feat: describe the change"   # verify, then commit
 ```
 
-Some song sites block downloads from other pages. In that case, copy the chart or the page source and paste it in, or set your own proxy under *Add → Advanced*.
+Most song sites block downloads from other pages, so the *Send to Chord Caddie* button is the main way in. It reads the page you're already viewing.
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the data model and design decisions.

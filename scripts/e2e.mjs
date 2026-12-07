@@ -102,6 +102,37 @@ try {
   await page.getByRole('button', { name: /Tuner/ }).click();
   check('tuner lists six tunings', (await page.locator('.tuner select option').count()) === 6);
 
+  // Send button: run the app's own button code on a song page from another site
+  await page.getByRole('button', { name: /Add/ }).click();
+  const href = await page.locator('a.bookmarklet').getAttribute('href');
+  check('send button has a javascript: link', href?.startsWith('javascript:'), href?.slice(0, 40));
+  const site = await ctx.newPage();
+  await site.route('https://songs.example/**', (r) => r.fulfill({
+    contentType: 'text/html',
+    body: `<html><head><title>Riverside Chords by Test Band | Song Site</title></head><body>
+      <nav>Home Charts Login</nav>
+      <pre>[Verse]\nC        G\nDown by the riverside\nAm       F\nWater running wide\n\n[Chorus]\nF    C\nSing it now</pre>
+      </body></html>`,
+  }));
+  await site.goto('https://songs.example/riverside');
+  const [opened] = await Promise.all([ctx.waitForEvent('page'), site.evaluate(decodeURIComponent(href.slice('javascript:'.length)))]);
+  await opened.waitForSelector('.preview');
+  const preview = await opened.locator('.preview').innerText();
+  check('song opens in the app from the button', preview.includes('C G Am F'), preview);
+  check('title and artist come from the page', (await opened.getByLabel('Title').inputValue()) === 'Riverside' && (await opened.getByLabel('Artist').inputValue()) === 'Test Band');
+  check('address is cleaned after handoff', !opened.url().includes('#send'), opened.url());
+  await opened.getByRole('button', { name: 'Save for offline' }).click();
+  await opened.waitForSelector('.chart .chord');
+  check('sent song is saved and playable', (await opened.locator('.song-head h2').innerText()) === 'Riverside');
+  await opened.close();
+  await site.close();
+
+  // Android share sheet
+  await page.goto(URL + '?title=Shared&text=' + encodeURIComponent('G    D\nShared words'));
+  const shared = await page.locator('.preview').innerText().catch(() => '');
+  check('share sheet text opens in the importer', shared.includes('G D'), shared);
+  await page.goto(URL);
+
   // Offline launch
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.reload();
