@@ -15,6 +15,10 @@ An offline-first chord chart app for beginner and everyday guitarists. It instal
 - **Songs you can already play:** other saved songs that use the same chords or a related key.
 - **Find more songs (online):** well-known songs that pair with the current one. Search for the chart, then import it to play offline.
 
+## Install on your phone
+
+Each push to `main` publishes the app to GitHub Pages. To turn it on once: **Settings → Pages → Build and deployment → Source: GitHub Actions**, then re-run the *Deploy to GitHub Pages* workflow. Open the Pages address on your phone and choose **Add to Home Screen** (iPhone: Share menu; Android: browser menu → Install app).
+
 ## Develop
 
 ```bash
