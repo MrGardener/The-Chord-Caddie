@@ -1,0 +1,119 @@
+import { useEffect, useState } from 'react';
+import { db, requestPersistence } from './lib/db';
+import { Song, newSong } from './lib/song';
+import type { AlignMode } from './lib/nudge';
+import { parseChart } from './lib/parse/chart';
+import { DEMO_ARTIST, DEMO_CHART, DEMO_TITLE } from './lib/demo';
+import { Library } from './components/Library';
+import { Importer } from './components/Importer';
+import { SongView } from './components/SongView';
+import { Tuner } from './components/Tuner';
+
+type Tab = 'library' | 'import' | 'song' | 'tuner';
+
+interface Settings { align: AlignMode; speed: number; fontSize: number; proxy: string; tuning: string }
+const DEFAULTS: Settings = { align: 'char', speed: 30, fontSize: 16, proxy: '', tuning: 'standard' };
+
+export function App() {
+  const [tab, setTab] = useState<Tab>('library');
+  const [songs, setSongs] = useState<Song[]>([]);
+  const [currentId, setCurrentId] = useState<string | null>(null);
+  const [settings, setSettings] = useState<Settings>(DEFAULTS);
+  const [prefill, setPrefill] = useState<{ title: string; artist: string } | undefined>();
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    requestPersistence();
+    Promise.all([db.allSongs(), db.getSetting<Settings>('settings')]).then(([all, s]) => {
+      setSongs(all);
+      if (s) setSettings({ ...DEFAULTS, ...s });
+      setReady(true);
+    });
+  }, []);
+
+  const set = <K extends keyof Settings>(k: K, v: Settings[K]) => {
+    const next = { ...settings, [k]: v };
+    setSettings(next);
+    db.setSetting('settings', next);
+  };
+
+  const save = (s: Song) => {
+    setSongs((all) => [...all.filter((x) => x.id !== s.id), s]);
+    db.putSong(s);
+  };
+
+  const open = (id: string) => { setCurrentId(id); setTab('song'); };
+
+  const addDemo = () => {
+    const parsed = parseChart(DEMO_CHART);
+    const s = newSong({ title: DEMO_TITLE, artist: DEMO_ARTIST, lines: parsed.lines });
+    save(s);
+    open(s.id);
+  };
+
+  const current = songs.find((s) => s.id === currentId);
+  const tabs: { id: Tab; label: string; icon: string }[] = [
+    { id: 'library', label: 'Songs', icon: '♫' },
+    ...(current ? [{ id: 'song' as Tab, label: 'Play', icon: '▶' }] : []),
+    { id: 'import', label: 'Add', icon: '+' },
+    { id: 'tuner', label: 'Tuner', icon: '◎' },
+  ];
+
+  return (
+    <div className="app">
+      <nav className="tabs" aria-label="Main">
+        <span className="brand">The Chord Caddie</span>
+        {tabs.map((t) => (
+          <button key={t.id} className={tab === t.id ? 'on' : ''} aria-current={tab === t.id ? 'page' : undefined} onClick={() => setTab(t.id)}>
+            <span className="ti" aria-hidden="true">{t.icon}</span>
+            {t.label}
+          </button>
+        ))}
+      </nav>
+      <main>
+        {!ready ? null : tab === 'library' ? (
+          <Library
+            songs={songs}
+            onOpen={open}
+            onAdd={() => { setPrefill(undefined); setTab('import'); }}
+            onDemo={addDemo}
+            onDelete={(id) => {
+              db.deleteSong(id);
+              setSongs((all) => all.filter((s) => s.id !== id));
+              if (id === currentId) setCurrentId(null);
+            }}
+          />
+        ) : tab === 'import' ? (
+          <Importer
+            key={prefill ? prefill.title : 'blank'}
+            proxy={settings.proxy}
+            onProxy={(v) => set('proxy', v)}
+            prefill={prefill}
+            onSave={(r) => {
+              const s = newSong({ title: r.title, artist: r.artist, sourceUrl: r.sourceUrl, lines: r.lines });
+              save(s);
+              open(s.id);
+            }}
+          />
+        ) : tab === 'tuner' ? (
+          <Tuner tuningId={settings.tuning} onTuning={(id) => set('tuning', id)} />
+        ) : current ? (
+          <SongView
+            key={current.id}
+            song={current}
+            library={songs}
+            align={settings.align}
+            speed={settings.speed}
+            fontSize={settings.fontSize}
+            onChange={save}
+            onAlign={(a) => set('align', a)}
+            onSpeed={(n) => set('speed', n)}
+            onFontSize={(n) => set('fontSize', n)}
+            onOpen={open}
+            onFindSong={(title, artist) => { setPrefill({ title, artist }); setTab('import'); }}
+          />
+        ) : null}
+      </main>
+    </div>
+  );
+}
