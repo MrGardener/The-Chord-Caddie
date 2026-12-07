@@ -1,0 +1,45 @@
+---
+name: chord-caddie-preferences
+description: Standing preferences and workflow rules for The Chord Caddie guitar PWA. Load before any planning, coding, review or commit in this repository, and update it whenever the owner gives a new reusable instruction.
+---
+
+# The Chord Caddie — Owner Preferences
+
+Owner of every requirement and scope decision: **the user**. Never attribute a requirement to a team or department.
+
+## Product focus
+- Beginner and everyday guitarists first. Every feature must make playing easier *right now*.
+- Offline-first installable PWA that works in portrait and landscape.
+- Guitar only for now. Keep `src/instruments/types.ts` as the seam for other instruments, and don't build other instruments speculatively.
+- Plain, friendly UI wording. Explain theory terms in one short line (example: "Fit to new key" rather than "reharmonize").
+
+## Locked decisions (don't re-ask)
+1. Stack: TypeScript + React + Vite, IndexedDB, service worker, Web Audio autocorrelation tuner.
+2. Importer: URL fetch → optional proxy → paste text/HTML fallback. Pick the simplest version as the baseline, then derive Simple / Normal / Most Complete.
+3. Key transposition plus starting chord with two modes: **A: Move everything** (parallel shift) and **B: Fit to new key** (key-aware substitutions).
+4. Chord nudging with both **Character snap** and **Beat grid**, behind a toggle. Positions persist per song.
+5. Tuner: Standard, Drop D, Half-Step Down, Open G, Open D, DADGAD. Shows note, string, cents needle and string lock.
+6. Auto-scroll with pause/resume/speed. Smart chorus: jump **up** to a chorus written only once, then return. Scroll **down** normally when choruses are written out.
+7. Offline "songs you can already play" matching, plus a separate online "Find more songs" panel.
+
+## Workflow: the 5 Steps, in strict order, for every subsystem
+1. Make requirements less dumb: challenge each against real beginner use and record the user as the owner.
+2. Delete parts and processes. Apply the 10% rule: if nothing ever needs adding back, not enough was cut.
+3. Simplify and optimize only what survived.
+4. Accelerate: small, verifiable increments.
+5. Automate last: `npm run verify`, `scripts/ship.sh "<conventional message>"`, CI.
+
+Record cuts and simplifications in `docs/ARCHITECTURE.md`.
+
+## Hygiene (hard rules)
+- Never mention AI, assistants, language models, or generated code in any file, comment, commit message, UI text or doc.
+- Commit only after `npm run verify` passes, using conventional commits (`feat:`, `fix:`, `test:`, `docs:`, `chore:`, `refactor:`).
+- No commit trailers that name tools or assistants.
+- Prefer zero new runtime dependencies. Justify any addition in `docs/ARCHITECTURE.md`.
+
+## Keeping this file current
+Whenever the owner gives an instruction, check whether it is reusable (a preference, a recurring feature pattern, a naming or style rule, a workflow change). If it is, add it to the right section here in the same change set, and mention the update in the commit message (`docs(skill): ...`). One-off task details don't belong here.
+
+## Preference log
+- Wants work executed directly, without re-asking decisions that are already locked.
+- Wants role-based work: planning and review → implementation → tests → review → skill update.

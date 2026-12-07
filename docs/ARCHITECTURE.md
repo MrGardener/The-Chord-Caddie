@@ -1,0 +1,72 @@
+# The Chord Caddie — Architecture & 5-Step Log
+
+Requirement owner for every item below: **the user**.
+
+## Step 1 — Make the requirements less dumb
+
+| Requirement | Challenge | Outcome |
+|---|---|---|
+| URL scraper | Browsers cannot read most song sites directly (CORS). A "scraper" that silently fails is useless to a beginner. | Try a direct fetch, then an optional user-configured proxy, and always offer **paste text or HTML** as a first-class path. The same parser serves all three. |
+| Simple / Normal / Most Complete | Storing three hand-made versions per song triples data and edit work. | Store one baseline (the simplest version found) and derive all three views with chord theory. |
+| Pick the simplest of several versions | "Most likely accurate" can't be checked offline. | Pick the version with the fewest distinct chords; tie-break on the most lyric lines. |
+| Starting chord, two modes | Beginners won't know what "reharmonize" means. | Plain labels: **Move everything** (Mode A) and **Fit to new key** (Mode B), each with a one-line explanation and a list of what changed. |
+| Two nudge modes | Two separate data models would make saved songs messy. | Every chord stores both `col` (character) and `beat` (grid slot). A toggle chooses which one you edit and display. Switching modes never loses data. |
+| Tuner | A full spectrum display is noise for a beginner. | Note, string, cents needle, and a string lock. Nothing more. |
+| Chorus jump | "Detect repeats" can be guessed wrong. | Jump only when a section header has **no body** and names a section written out earlier (or a `Repeat Chorus` line). Choruses written out in full scroll normally. |
+| Find more songs | No free song API works offline, needs no key, and is stable. | Built-in catalog of well-known beginner songs ranked against the current song; each opens a web search for the chart, which you then import. |
+
+## Step 2 — Delete
+
+Cut, with the reason. Anything here can come back if the 10% rule says so.
+
+- **Dexie** → a ~60-line IndexedDB wrapper (two stores: `songs`, `settings`).
+- **vite-plugin-pwa / Workbox** → a hand-written service worker plus an 18-line build plugin that injects the precache list.
+- **Router, state library, CSS framework, icon library** → tab state in `App`, React state, one stylesheet, inline SVG.
+- **Bundled CORS proxy** → none. You can set an optional proxy URL.
+- **Storing fuller source versions alongside the baseline** → cut. "Most Complete" comes from theory. *(Candidate for the 10% add-back.)*
+- **Multi-instrument UI** → cut. The `Instrument` interface and the generic `ChordDiagram` remain, so a ukulele is a new data file only.
+- **Accounts, sync, cloud backup, tempo detection, audio playback** → cut.
+- **Per-song alignment mode** → one global toggle (it's a feel preference, not a song property).
+
+## Step 3 — What survived (simplified)
+
+```
+src/
+  lib/theory/chord.ts        parse / spell / transpose chords
+  lib/theory/key.ts          key detection, degrees, starting-chord modes A & B
+  lib/theory/arrangement.ts  Simple / Normal / Most Complete derivation
+  lib/parse/chart.ts         text → lines + sections (chord-over-lyrics, ChordPro, inline [C])
+  lib/parse/importer.ts      HTML → candidate versions → simplest baseline; fetch chain
+  lib/sections.ts            chorus references + jump/return decisions
+  lib/nudge.ts               character-snap and beat-grid movement
+  lib/tuner/pitch.ts         autocorrelation pitch detection + note/cents
+  lib/tuner/tunings.ts       Standard, Drop D, Half-Step Down, Open G, Open D, DADGAD
+  lib/match.ts               offline same-chord / key / progression matching
+  lib/catalog.ts             discover catalog
+  lib/db.ts                  IndexedDB wrapper
+  lib/song.ts                song model + view pipeline
+  instruments/               Instrument interface + guitar voicings
+  components/                React views
+public/sw.js                 offline service worker
+```
+
+### Data model (one record per song)
+
+```ts
+Song {
+  id, title, artist, sourceUrl?, createdAt, updatedAt,
+  lines: Line[]                     // kind: lyric | section | text | blank
+  prefs: { arrangement, transpose, startChord?, startMode }
+}
+Line { id, kind, text, chords: { chord, col, beat }[] }
+```
+
+The view pipeline is pure: `baseline chords → arrangement → (starting chord | transpose) → spelling`. Nudges edit `col` and `beat` on the stored line, so they survive every view change.
+
+### Layout
+
+One stylesheet with an orientation media query. Portrait: the chart is full width, with tools below it and a bottom tab bar. Landscape: the chart is on the left with a side panel on the right, and the tab bar moves to a slim top bar.
+
+## Step 4 / Step 5
+
+Short increments, each verified by `npm run verify` (typecheck + unit tests + build), then committed. `scripts/ship.sh "<message>"` runs verify and commits only on success. CI runs the same verify on every push.
