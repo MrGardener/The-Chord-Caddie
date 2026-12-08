@@ -8,9 +8,11 @@ export interface Line { id: string; kind: LineKind; text: string; chords: Placem
 export interface ParsedChart { lines: Line[]; title?: string; artist?: string }
 
 const SECTION_WORDS =
-  'intro|verse|pre-?chorus|chorus|bridge|outro|solo|interlude|refrain|hook|instrumental|tag|coda|ending|breakdown|post-?chorus|middle 8';
+  'intro|verse|pre-?chorus|chorus|bridge|outro|solo|interlude|refrain|hook|instrumental|tag|coda|ending|breakdown|post-?chorus|middle 8' +
+  // Spanish chart headings
+  '|introducci[oó]n|estrofa|verso|pre-?coro|coro|puente|interludio|final|estribillo';
 const SECTION_RE = new RegExp(
-  `^\\s*[\\[(]?\\s*((?:repeat\\s+)?(?:${SECTION_WORDS})(?:\\s*\\d+)?(?:\\s*[x×]\\s*\\d+)?)\\s*[\\])]?\\s*:?\\s*$`,
+  `^\\s*[\\[(]?\\s*((?:repeat\\s+)?(?:${SECTION_WORDS})(?:\\s*(?:\\d+|[ivx]+\\b))?(?:\\s*[x×]\\s*\\d+)?)\\s*[\\])]?\\s*:?\\s*$`,
   'i',
 );
 const BRACKET_RE = /^\s*\[([^\]]+)\]\s*(.*)$/;
@@ -27,19 +29,47 @@ function cleanSectionName(s: string): string {
 }
 
 /** Returns chord tokens with their columns if every meaningful token is a chord. */
-export function chordTokens(line: string): { chord: string; col: number }[] | null {
-  const out: { chord: string; col: number }[] = [];
+type Token = { chord: string; col: number };
+
+/** One token as chords: "G", "(G)", or chords joined by dashes like "D--D" or "G-C". */
+function tokenChords(tok: string, col: number): Token[] | null {
+  const open = tok.startsWith('(') ? 1 : 0;
+  const bare = tok.replace(/^\(|\)$/g, '');
+  if (isChord(bare)) return [{ chord: bare, col: col + open }];
+  if (!bare.includes('-')) return null;
+  const out: Token[] = [];
+  const re = /[^-]+/g;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(bare))) {
+    if (!isChord(m[0])) return null;
+    out.push({ chord: m[0], col: col + open + m.index });
+  }
+  return out.length ? out : null;
+}
+
+/**
+ * Reads a chord line. Text after the chords, set apart by two or more spaces, is kept as a
+ * note (e.g. "D--D  segunda vuelta solo un D").
+ */
+export function chordLine(line: string): { chords: Token[]; note?: string } | null {
+  const chords: Token[] = [];
   const re = /\S+/g;
   let m: RegExpExecArray | null;
-  let other = 0;
   while ((m = re.exec(line))) {
     const tok = m[0];
     if (IGNORABLE.test(tok)) continue;
-    const bare = tok.replace(/^\(|\)$/g, '');
-    if (isChord(bare)) out.push({ chord: bare, col: m.index + (tok.startsWith('(') ? 1 : 0) });
-    else other++;
+    const found = tokenChords(tok, m.index);
+    if (found) { chords.push(...found); continue; }
+    const setApart = /\s{2,}$/.test(line.slice(0, m.index));
+    return chords.length >= 2 && setApart ? { chords, note: line.slice(m.index).trim() } : null;
   }
-  return out.length > 0 && other === 0 ? out : null;
+  return chords.length ? { chords } : null;
+}
+
+/** Chords of a line made only of chords, or null. */
+export function chordTokens(line: string): Token[] | null {
+  const r = chordLine(line);
+  return r && !r.note ? r.chords : null;
 }
 
 function inlineChords(line: string): { text: string; chords: { chord: string; col: number }[] } | null {
@@ -113,11 +143,13 @@ export function parseChart(input: string): ParsedChart {
       }
     }
 
-    const tokens = chordTokens(line);
-    if (tokens) {
+    const cl = chordLine(line);
+    if (cl) {
+      const tokens = cl.chords;
+      if (cl.note) push('text', cl.note);
       const next = raw[i + 1]?.replace(/\t/g, '    ').replace(/\s+$/, '');
       const nextIsLyric =
-        next !== undefined && next.trim() !== '' && !chordTokens(next) && !isSectionHeader(next) &&
+        next !== undefined && next.trim() !== '' && !chordLine(next) && !isSectionHeader(next) &&
         !DIRECTIVE_RE.test(next) && !(BRACKET_RE.test(next) && !inlineChords(next));
       if (nextIsLyric) {
         push('lyric', next!, place(tokens, next!));

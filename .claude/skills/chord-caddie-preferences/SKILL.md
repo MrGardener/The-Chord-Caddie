@@ -40,8 +40,13 @@ Record cuts and simplifications in `docs/ARCHITECTURE.md`.
 ## Keeping this file current
 Whenever the owner gives an instruction, check whether it is reusable (a preference, a recurring feature pattern, a naming or style rule, a workflow change). If it is, add it to the right section here in the same change set, and mention the update in the commit message (`docs(skill): ...`). One-off task details don't belong here.
 
+## Song sources
+- The owner imports Spanish-language charts (for example acordes.lacuerda.net). Keep the parser fluent in Spanish headings (Estrofa, Coro, Puente, Precoro, Final, Roman numerals) and in site quirks such as dashed chords (`D--D`) and notes written after the chords.
+- Imports are never perfect: every saved song must stay fully editable (rename, delete or add chords in the chart, and edit as text).
+
 ## Preference log
 - Wants work executed directly, without re-asking decisions that are already locked.
+- Wants explicit, numbered, step-by-step instructions for anything done on the phone (Android Chrome).
 - Wants role-based work: planning and review → implementation → tests → review → skill update.
 - No cloud accounts yet (no Cloudflare). Prefer solutions that need no server. A personal download relay plus batch import is deferred until they want an account.
 - Never build bot-check or captcha circumvention. Reading the page the owner is already viewing is the accepted route.

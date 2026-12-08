@@ -92,3 +92,33 @@ describe('importer', () => {
     await expect(fetchPage('https://a.b/c', undefined, bad)).rejects.toThrow(/paste/);
   });
 });
+
+describe('real-world chart lines', () => {
+  // From a Spanish chart: dashed chords, a note after the chords, and a Spanish heading.
+  const CHART = [
+    '      C          G              D--D  segunda vuelta solo un D',
+    'Mi ternura y mi amor por vez primera.',
+    'ESTROFA II',
+    'G       D',
+    'Otra linea',
+  ].join('\n');
+
+  it('reads the chords, keeps the note separately and pairs the lyric', () => {
+    const { lines } = parseChart(CHART);
+    expect(lines[0]).toMatchObject({ kind: 'text', text: 'segunda vuelta solo un D' });
+    expect(lines[1].text).toBe('Mi ternura y mi amor por vez primera.');
+    expect(lines[1].chords.map((c) => [c.chord, c.col])).toEqual([['C', 6], ['G', 17], ['D', 32], ['D', 35]]);
+  });
+
+  it('knows Spanish section names with Roman numerals', () => {
+    const { lines } = parseChart(CHART);
+    expect(lines[2]).toMatchObject({ kind: 'section', text: 'ESTROFA II' });
+    expect(['Coro', 'CORO:', '[Puente]', 'Estribillo x2', 'Introducción', 'Precoro'].map((h) => parseChart(h).lines[0].kind))
+      .toEqual(['section', 'section', 'section', 'section', 'section', 'section']);
+  });
+
+  it('still treats normal lyrics as lyrics', () => {
+    for (const l of ['A day in the life', 'Dame tu amor', 'Am I wrong', 'C G hello world', 'La la la'])
+      expect(parseChart(l).lines[0].chords, l).toEqual([]);
+  });
+});

@@ -5,7 +5,9 @@ import { findSections } from '../lib/sections';
 import { AlignMode, SLOTS, beatToCol, displayCol, layoutRow, lineWidth, nudge } from '../lib/nudge';
 import { ARRANGEMENT_LABELS, Arrangement } from '../lib/theory/arrangement';
 import { keyName, keyUsesFlats } from '../lib/theory/key';
-import { noteName, formatChord } from '../lib/theory/chord';
+import { noteName, formatChord, isChord } from '../lib/theory/chord';
+import { parseChart } from '../lib/parse/chart';
+import { addChord, deleteChord, renameChord, songToText } from '../lib/edit';
 import { guitar } from '../instruments/guitar';
 import { ChordDiagram } from './ChordDiagram';
 import { useAutoScroll } from './useAutoScroll';
@@ -35,6 +37,8 @@ export function SongView(p: Props) {
   const { playing, setPlaying, jumpNote } = useAutoScroll(chartRef, sections, p.speed);
   const [editing, setEditing] = useState(false);
   const [sel, setSel] = useState<{ li: number; ci: number } | null>(null);
+  const [textEdit, setTextEdit] = useState<{ text: string; title: string; artist: string } | null>(null);
+  const chProbe = useRef<HTMLSpanElement>(null);
 
   const setPrefs = (patch: Partial<SongPrefs>) => p.onChange({ ...song, prefs: { ...song.prefs, ...patch }, updatedAt: Date.now() });
 
@@ -47,15 +51,74 @@ export function SongView(p: Props) {
     [sel, song, align, p],
   );
 
+  const setLine = (li: number, f: (l: Song['lines'][number]) => Song['lines'][number]) =>
+    p.onChange({ ...song, lines: song.lines.map((l, i) => (i === li ? f(l) : l)), updatedAt: Date.now() });
+
+  /** Ask for a chord name; null if cancelled or not a chord. */
+  const askChord = (question: string, current = '') => {
+    const v = window.prompt(question, current)?.trim();
+    if (!v) return null;
+    if (!isChord(v)) {
+      window.alert(`"${v}" is not a chord name. Try something like G, Am, D7, F#m or C/E.`);
+      return null;
+    }
+    return v;
+  };
+
+  const changeSel = () => {
+    if (!sel) return;
+    const name = askChord('Change chord to:', song.lines[sel.li].chords[sel.ci].chord);
+    if (name) setLine(sel.li, (l) => renameChord(l, sel.ci, name));
+  };
+
+  const deleteSel = () => {
+    if (!sel) return;
+    setLine(sel.li, (l) => deleteChord(l, sel.ci));
+    setSel(null);
+  };
+
+  /** Tap on a line while editing: add a chord above the letter that was tapped. */
+  const addAt = (li: number, e: React.MouseEvent<HTMLDivElement>) => {
+    const ch = chProbe.current?.getBoundingClientRect().width || 10;
+    const col = Math.max(0, Math.floor((e.clientX - e.currentTarget.getBoundingClientRect().left) / ch));
+    const word = song.lines[li].text.slice(col).split(/\s/)[0];
+    const name = askChord(word ? `Add a chord above "${word}":` : 'Add a chord here:');
+    if (!name) return;
+    setLine(li, (l) => addChord(l, col, name));
+    setSel(null);
+  };
+
+  const saveText = () => {
+    if (!textEdit) return;
+    p.onChange({
+      ...song,
+      title: textEdit.title.trim() || song.title,
+      artist: textEdit.artist.trim(),
+      lines: parseChart(textEdit.text).lines,
+      updatedAt: Date.now(),
+    });
+    setTextEdit(null);
+    setSel(null);
+  };
+
   useEffect(() => {
     if (!editing) return;
     const onKey = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement).closest('input, textarea, select')) return;
       if (e.key === 'ArrowLeft') { e.preventDefault(); move(-1); }
       if (e.key === 'ArrowRight') { e.preventDefault(); move(1); }
+      if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); deleteSel(); }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [editing, move]);
+  }, [editing, move, deleteSel]);
+
+  const alignToggle = (
+  <div className="seg" role="radiogroup" aria-label="Chord positions">
+          <button role="radio" aria-checked={align === 'char'} className={align === 'char' ? 'on' : ''} onClick={() => p.onAlign('char')} title="Chords sit over letters">Letters</button>
+          <button role="radio" aria-checked={align === 'beat'} className={align === 'beat' ? 'on' : ''} onClick={() => p.onAlign('beat')} title="Chords snap to beats">Beats</button>
+        </div>
+  );
 
   const refSections = new Set(sections.filter((s) => s.refTo !== undefined).map((s) => s.start));
   const changedKey = song.prefs.startChord || song.prefs.transpose;
@@ -74,6 +137,7 @@ export function SongView(p: Props) {
         </div>
       </header>
 
+      {!editing && (
       <div className="tools" role="toolbar" aria-label="Song tools">
         <div className="seg" role="radiogroup" aria-label="Version">
           {(Object.keys(ARRANGEMENT_LABELS) as Arrangement[]).map((a) => (
@@ -112,10 +176,7 @@ export function SongView(p: Props) {
           </div>
         )}
 
-        <div className="seg" role="radiogroup" aria-label="Chord positions">
-          <button role="radio" aria-checked={align === 'char'} className={align === 'char' ? 'on' : ''} onClick={() => p.onAlign('char')} title="Chords sit over letters">Letters</button>
-          <button role="radio" aria-checked={align === 'beat'} className={align === 'beat' ? 'on' : ''} onClick={() => p.onAlign('beat')} title="Chords snap to beats">Beats</button>
-        </div>
+        {alignToggle}
 
         <div className="group" aria-label="Text size">
           <button aria-label="Smaller text" onClick={() => p.onFontSize(Math.max(11, p.fontSize - 1))}>A−</button>
@@ -123,7 +184,18 @@ export function SongView(p: Props) {
         </div>
       </div>
 
-      {song.prefs.startChord && (
+      )}
+
+      {editing && (
+        <>
+          <div className="tools">{alignToggle}</div>
+          <p className="mode-hint edit-hint">
+            Editing the saved chords (original key). Tap a chord to move, change or delete it. Tap above a word to add a chord.
+          </p>
+        </>
+      )}
+
+      {!editing && song.prefs.startChord && (
         <p className="mode-hint">
           {song.prefs.startMode === 'shift'
             ? 'Mode A: every chord moved by the same amount. Same song, different pitch.'
@@ -133,8 +205,19 @@ export function SongView(p: Props) {
         </p>
       )}
 
+      {textEdit ? (
+        <div className="text-edit">
+          <div className="row">
+            <input aria-label="Title" placeholder="Title" value={textEdit.title} onChange={(e) => setTextEdit({ ...textEdit, title: e.target.value })} />
+            <input aria-label="Artist" placeholder="Artist" value={textEdit.artist} onChange={(e) => setTextEdit({ ...textEdit, artist: e.target.value })} />
+          </div>
+          <p className="hint">Chords go on their own line, above the words. Sections go in brackets, like [Chorus]. Delete any line you don't want.</p>
+          <textarea aria-label="Song text" spellCheck={false} value={textEdit.text} onChange={(e) => setTextEdit({ ...textEdit, text: e.target.value })} />
+        </div>
+      ) : (
       <div className="song-body">
         <div className={`chart ${editing ? 'editing' : ''} ${align}`} ref={chartRef} style={{ fontSize: p.fontSize }} data-testid="chart">
+          <span ref={chProbe} className="ch-probe" aria-hidden="true">0</span>
           {song.lines.map((line, li) => {
             if (line.kind === 'blank') return <div key={line.id} data-line={li} className="blank" />;
             if (line.kind === 'section')
@@ -145,12 +228,12 @@ export function SongView(p: Props) {
                 </div>
               );
             if (line.kind === 'text') return <div key={line.id} data-line={li} className="note-line">{line.text}</div>;
-            const names = view.names[li];
+            const names = editing ? line.chords.map((c) => c.chord) : view.names[li];
             const cols = layoutRow(line.chords.map((c, ci) => ({ name: names[ci], col: displayCol(c, line, align) })));
             const w = lineWidth(line);
             return (
-              <div key={line.id} data-line={li} className="line">
-                {line.chords.length > 0 && (
+              <div key={line.id} data-line={li} className="line" onClick={editing ? (e) => addAt(li, e) : undefined}>
+                {(line.chords.length > 0 || editing) && (
                   <div className="chords">
                     {editing && align === 'beat' &&
                       Array.from({ length: SLOTS }, (_, s) => (
@@ -162,7 +245,7 @@ export function SongView(p: Props) {
                         tabIndex={editing ? 0 : -1}
                         className={`chord ${sel?.li === li && sel.ci === ci ? 'sel' : ''}`}
                         style={{ left: `${cols[ci]}ch` }}
-                        onClick={() => editing && setSel({ li, ci })}
+                        onClick={(e) => { if (!editing) return; e.stopPropagation(); setSel({ li, ci }); }}
                       >
                         {names[ci]}
                       </button>
@@ -176,21 +259,32 @@ export function SongView(p: Props) {
           <div className="chart-end" />
         </div>
 
+        {!editing && (
         <SidePanel song={song} view={view} library={p.library} onOpen={p.onOpen} onFindSong={p.onFindSong}>
           <div className="diagrams">
             {view.used.map((n) => <ChordDiagram key={n} name={n} instrument={guitar} />)}
           </div>
         </SidePanel>
+        )}
       </div>
+      )}
 
       {jumpNote && <div className="jump-note" role="status">{jumpNote}</div>}
 
       <div className="playbar">
-        {editing ? (
+        {textEdit ? (
+          <>
+            <button onClick={() => setTextEdit(null)}>Cancel</button>
+            <button className="primary" onClick={saveText}>Save text</button>
+          </>
+        ) : editing ? (
           <>
             <button aria-label="Move chord left" disabled={!sel} onClick={() => move(-1)}>◀</button>
-            <span className="val">{sel ? `${view.names[sel.li][sel.ci]} · ${align === 'char' ? 'by letter' : 'by beat'}` : 'Tap a chord'}</span>
+            <span className="val">{sel ? song.lines[sel.li].chords[sel.ci]?.chord : 'Tap a chord'}</span>
             <button aria-label="Move chord right" disabled={!sel} onClick={() => move(1)}>▶</button>
+            <button disabled={!sel} onClick={changeSel}>Change</button>
+            <button className="danger" disabled={!sel} onClick={deleteSel}>Delete</button>
+            <button onClick={() => setTextEdit({ text: songToText(song.lines), title: song.title, artist: song.artist })}>Edit as text</button>
             <button className="primary" onClick={() => { setEditing(false); setSel(null); }}>Done</button>
           </>
         ) : (
@@ -201,7 +295,7 @@ export function SongView(p: Props) {
             <button aria-label="Slower" onClick={() => p.onSpeed(Math.max(5, p.speed - 5))}>−</button>
             <span className="val">{p.speed} px/s</span>
             <button aria-label="Faster" onClick={() => p.onSpeed(Math.min(200, p.speed + 5))}>+</button>
-            <button onClick={() => { setPlaying(false); setEditing(true); }}>Move chords</button>
+            <button onClick={() => { setPlaying(false); setEditing(true); }}>Edit chords</button>
           </>
         )}
       </div>

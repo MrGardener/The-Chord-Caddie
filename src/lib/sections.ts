@@ -12,7 +12,7 @@ export interface Section {
 }
 
 export function sectionKey(name: string): string {
-  return name.toLowerCase().replace(/repeat|[x×]\s*\d+|\d+|[():]/g, '').replace(/\s+/g, ' ').trim();
+  return name.toLowerCase().replace(/repeat|[x×]\s*\d+|\d+|[():]/g, '').replace(/\s+[ivx]+\s*$/, '').replace(/\s+/g, ' ').trim();
 }
 
 export function findSections(lines: Line[]): Section[] {

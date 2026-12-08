@@ -56,7 +56,7 @@ try {
   await page.getByRole('button', { name: 'Reset' }).click();
 
   // Nudging in both modes, persisted
-  await page.getByRole('button', { name: 'Move chords' }).click();
+  await page.getByRole('button', { name: 'Edit chords' }).click();
   const target = page.locator('.chart .line').nth(1).locator('.chord').nth(1);
   const before = await target.evaluate((e) => e.style.left);
   await target.click();
@@ -79,6 +79,43 @@ try {
   await page.locator('.song-item', { hasText: 'Porch Light' }).click();
   const persisted = await page.locator('.chart .line').nth(1).locator('.chord').nth(1).evaluate((e) => e.style.left);
   check('nudge persists after reload', persisted === afterChar, persisted);
+
+  // Fixing a saved song: delete, change and add chords, then edit as text
+  await page.getByRole('button', { name: 'Edit chords' }).click();
+  const verse = page.locator('.chart .line').nth(1);
+  const chordsOf = async (loc) => (await loc.locator('.chord').allTextContents()).join(' ');
+  const answers = [];
+  page.on('dialog', (d) => d.accept(answers.shift()));
+  await verse.locator('.chord').nth(1).click();
+  await page.getByRole('button', { name: 'Delete', exact: true }).click();
+  check('delete a chord', (await chordsOf(verse)) === 'G', await chordsOf(verse));
+  const lyric = verse.locator('.lyric');
+  const lb = await lyric.boundingBox();
+  answers.push('D7');
+  await lyric.click({ position: { x: lb.width * 0.6, y: lb.height / 2 } });
+  check('tap above a word adds a chord', (await chordsOf(verse)) === 'G D7', await chordsOf(verse));
+  await verse.locator('.chord').nth(1).click();
+  answers.push('Bm');
+  await page.getByRole('button', { name: 'Change' }).click();
+  check('change a chord', (await chordsOf(verse)) === 'G Bm', await chordsOf(verse));
+  answers.push('Hello');
+  await verse.locator('.chord').nth(1).click();
+  await page.getByRole('button', { name: 'Change' }).click();
+  check('rejects a name that is not a chord', (await chordsOf(verse)) === 'G Bm', await chordsOf(verse));
+  answers.push(undefined); // dismiss the "not a chord" message
+  await page.getByRole('button', { name: 'Edit as text' }).click();
+  const textBox = page.getByLabel('Song text');
+  const text = await textBox.inputValue();
+  await textBox.fill(text.replace('[Intro]\nG   D   Em   C\n\n', '').replace('Bm', 'A'));
+  await page.getByLabel('Artist').fill('My Band');
+  await page.getByRole('button', { name: 'Save text' }).click();
+  await page.getByRole('button', { name: 'Done' }).click();
+  const firstSection = await page.locator('.chart .section').first().innerText();
+  check('edit as text removes lines and fixes chords', /verse/i.test(firstSection) && (await chordsOf(page.locator('.chart .line').nth(0))) === 'G A', firstSection);
+  check('edit as text updates the artist', (await page.locator('.song-head p').innerText()) === 'My Band');
+  await page.reload();
+  await page.locator('.song-item', { hasText: 'Porch Light' }).click();
+  check('edits are saved', (await chordsOf(page.locator('.chart .line').nth(0))) === 'G A');
 
   // Smart chorus: bare [Chorus] jumps up, then returns
   const refTop = await page.locator('.section.ref').evaluate((e) => e.offsetTop);
