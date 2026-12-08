@@ -343,6 +343,9 @@ try {
   check('switch to C D E', /\bG\b/.test(await chartText()) && /\bD7\b/.test(await chartText()), await chartText());
   await page.getByRole('radio', { name: 'Do Re Mi' }).click();
 
+  // Wait until a value is really stored before reloading (saves are asynchronous).
+  const stored = (fn) => page.waitForFunction(fn, null, { timeout: 5000 }).catch(() => {});
+  const readDb = `new Promise((res) => { const r = indexedDB.open('chord-caddie'); r.onsuccess = () => { const db = r.result; const out = {}; const t = db.transaction(['settings', 'songs']); t.objectStore('settings').get('settings').onsuccess = (e) => { out.settings = e.target.result; }; t.objectStore('songs').getAll().onsuccess = (e) => { out.songs = e.target.result; }; t.oncomplete = () => { db.close(); res(out); }; }; })`;
   // Organizing: search, info (songbook, labels), grouping
   const songsTab = () => page.locator('.tabs button', { hasText: 'Songs' }).click();
   await songsTab();
@@ -372,6 +375,7 @@ try {
   await search.fill('');
   await page.getByLabel('Group songs by').selectOption('label');
   check('group by label', (await page.locator('.library-group').allTextContents()).includes('Domingo'));
+  await stored(`${readDb}.then((d) => (window.__d = d)) && window.__d?.settings?.groupBy === 'label'`);
   await page.reload();
   check('grouping is remembered', (await page.getByLabel('Group songs by').inputValue()) === 'label');
   await page.getByLabel('Group songs by').selectOption('az');
@@ -429,6 +433,7 @@ try {
   check('Spanish hymns are in the catalog (accents ignored)', (await page.locator('main').innerText()).toLowerCase().includes('castillo fuerte'));
   await page.getByRole('radio', { name: 'Songs' }).click();
   await page.locator('li', { has: page.locator('.song-item', { hasText: 'Rio De Paz' }) }).getByRole('button', { name: 'Add to favorites' }).click();
+  await stored(`${readDb}.then((d) => (window.__d = d)) && window.__d?.songs?.some((x) => x.title === 'Rio De Paz' && x.favorite)`);
   await page.reload();
   await page.getByRole('group', { name: 'Filter by label' }).getByRole('button', { name: /Favorites/ }).click();
   const favs = await page.locator('.song-item .t').allTextContents();
