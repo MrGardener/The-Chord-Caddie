@@ -33,8 +33,64 @@ export function parseNote(name: string): number | null {
   return m ? pitchClass(m[1], m[2]) : null;
 }
 
+export type ChordNaming = 'letters' | 'solfege';
+
+const SUPERSCRIPT: Record<string, string> = {
+  '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9',
+};
+const SOLFEGE_LETTER: Record<string, string> = { do: 'C', re: 'D', mi: 'E', fa: 'F', sol: 'G', la: 'A', si: 'B' };
+const LETTER_SOLFEGE: Record<string, string> = { C: 'Do', D: 'Re', E: 'Mi', F: 'Fa', G: 'Sol', A: 'La', B: 'Si' };
+// Capitalised (Do) or all caps (DO) only: lower-case words in lyrics are never chords.
+const SOLFEGE_RE = /^(Do|Re|Mi|Fa|Sol|La|Si|DO|RE|MI|FA|SOL|LA|SI)(#|b)?(.*?)(?:\/(Do|Re|Mi|Fa|Sol|La|Si|DO|RE|MI|FA|SOL|LA|SI|[A-G])(#|b)?)?$/;
+
+function cleanText(text: string): string {
+  return text.trim().replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, (c) => SUPERSCRIPT[c]).replace(/♯/g, '#').replace(/♭/g, 'b');
+}
+
+/**
+ * Chord name in letter spelling, whatever naming it was written in (Lam7 → Am7, Fam# → F#m, Do/Mi → C/E).
+ * Null when the text is not a chord.
+ */
+export function canonicalChordName(text: string): string | null {
+  let t = cleanText(text);
+  // Letter chord over a solfège bass (C/Mi).
+  const mixed = /^([A-G].*)\/(Do|Re|Mi|Fa|Sol|La|Si|DO|RE|MI|FA|SOL|LA|SI)(#|b)?$/.exec(t);
+  if (mixed) t = `${mixed[1]}/${SOLFEGE_LETTER[mixed[2].toLowerCase()]}${mixed[3] ?? ''}`;
+  const sol = SOLFEGE_RE.exec(t);
+  let out = t;
+  if (sol) {
+    let [, root, acc, rest, bass, bassAcc] = sol;
+    // The book writes F#m as "Fam#": the sharp after the m belongs to the root.
+    if (!acc && rest.startsWith('m#')) { acc = '#'; rest = 'm' + rest.slice(2); }
+    const bl = bass ? (SOLFEGE_LETTER[bass.toLowerCase()] ?? bass) : '';
+    out = SOLFEGE_LETTER[root.toLowerCase()] + (acc ?? '') + rest + (bl ? '/' + bl + (bassAcc ?? '') : '');
+  }
+  return CHORD_RE.test(out) ? out : null;
+}
+
+/** Which naming a chord name is written in, or null when it is not a chord. */
+export function chordNaming(text: string): ChordNaming | null {
+  const t = cleanText(text);
+  if (SOLFEGE_RE.test(t) && canonicalChordName(t)) return 'solfege';
+  return CHORD_RE.test(t) ? 'letters' : null;
+}
+
+/** Root of a letter-spelled name in solfège (A → La, F# → Fa#, Bb → Sib). */
+const noteLetterToSolfege = (n: string) => LETTER_SOLFEGE[n[0]] + n.slice(1);
+
+/** A chord name (any naming) written in the requested naming, keeping its spelling and suffix. */
+export function chordNameAs(text: string, naming: ChordNaming): string {
+  const c = canonicalChordName(text);
+  if (!c) return text;
+  if (naming === 'letters') return c;
+  const m = /^([A-G][#b]?)(.*?)(?:\/([A-G][#b]?))?$/.exec(c)!;
+  return noteLetterToSolfege(m[1]) + m[2] + (m[3] ? '/' + noteLetterToSolfege(m[3]) : '');
+}
+
 export function parseChord(text: string): Chord | null {
-  const m = CHORD_RE.exec(text.trim());
+  const canon = canonicalChordName(text);
+  if (!canon) return null;
+  const m = CHORD_RE.exec(canon);
   if (!m) return null;
   const [, letter, acc, rawSuffix, bassLetter, bassAcc] = m;
   const s = rawSuffix;
@@ -92,8 +148,9 @@ export function basicSuffix(triad: Triad, seventh: Seventh): string {
   return t + '7';
 }
 
-export function formatChord(c: Chord, useFlats: boolean): string {
-  return noteName(c.root, useFlats) + c.suffix + (c.bass !== undefined ? '/' + noteName(c.bass, useFlats) : '');
+export function formatChord(c: Chord, useFlats: boolean, naming: ChordNaming = 'letters'): string {
+  const n = (pc: number) => (naming === 'solfege' ? noteLetterToSolfege(noteName(pc, useFlats)) : noteName(pc, useFlats));
+  return n(c.root) + c.suffix + (c.bass !== undefined ? '/' + n(c.bass) : '');
 }
 
 export function transposeChord(c: Chord, semitones: number): Chord {

@@ -1,10 +1,10 @@
 import { RefObject, useEffect, useRef, useState } from 'react';
 import { Section, Jump, scrollStep } from '../lib/sections';
 
-const READ_AT = 0.3; // reading line, as a fraction of the visible chart height
+export const READ_AT = 0.3; // reading line, as a fraction of the visible chart height
 
 /** Line index sitting on the reading line. Lines are the scroller's `[data-line]` children. */
-function lineAt(el: HTMLElement, lines: HTMLElement[]): number {
+export function lineAt(el: HTMLElement, lines: HTMLElement[]): number {
   const y = el.scrollTop + el.clientHeight * READ_AT;
   let lo = 0, hi = lines.length - 1, ans = 0;
   while (lo <= hi) {

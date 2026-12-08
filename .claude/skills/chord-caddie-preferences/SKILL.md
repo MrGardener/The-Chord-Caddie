@@ -12,6 +12,7 @@ Owner of every requirement and scope decision: **the user**. Never attribute a r
 - Offline-first installable PWA that works in portrait and landscape.
 - Guitar only for now. Keep `src/instruments/types.ts` as the seam for other instruments, and don't build other instruments speculatively.
 - Plain, friendly UI wording. Explain theory terms in one short line (example: "Fit to new key" rather than "reharmonize").
+- Strumming stays beginner-first: the easiest pattern is listed first, the click sound is off by default, and a new song starts with All downs unless the chart names a rhythm (ritmo, rhythm, vals, waltz, 6/8, balada).
 
 ## Locked decisions (don't re-ask)
 1. Stack: TypeScript + React + Vite, IndexedDB, service worker, Web Audio autocorrelation tuner.
@@ -44,6 +45,7 @@ Whenever the owner gives an instruction, check whether it is reusable (a prefere
 - Landscape song view = lyrics and chords only, full screen, plus the minimum play controls (scroll, speed) floating in a corner. Title, version/key tools, diagrams, matches and editing live in portrait.
 - The screen must never lock while a song or the tuner is open (Screen Wake Lock). Any new hands-busy screen needs it too.
 - In landscape, tapping the song pauses / continues scrolling.
+- In landscape the strum pattern shrinks to a slim arrow row. Tempo, pattern editing and the other strum controls stay in portrait.
 - Pressing Scroll counts in first (configurable, default 5 s) so the player can get ready before the first line moves.
 
 ## Learning chords
@@ -57,7 +59,10 @@ Whenever the owner gives an instruction, check whether it is reusable (a prefere
 - The tuner must feel steady: Kalman-smoothed cents, one-off readings ignored, string changes confirmed, in-tune hysteresis, and plain advice ("tighten the peg a little / more", "loosen…").
 
 ## Song sources
-- The owner imports Spanish-language charts (for example acordes.lacuerda.net). Keep the parser fluent in Spanish headings (Estrofa, Coro, Puente, Precoro, Final, Roman numerals) and in site quirks such as dashed chords (`D--D`) and notes written after the chords.
+- The owner imports Spanish-language charts (for example acordes.lacuerda.net). Keep the parser fluent in Spanish headings (Estrofa, Coro, Puente, Precoro, Final, Roman numerals) and in site quirks such as dashed chords (`D--D`, `Sol-Do-Sol`, `Sol - Re - Mim`) and notes written after the chords.
+- The owner plays from a printed Spanish hymnal or songbook with several numbered songs per page, photographed with a phone. Charts use Do Re Mi chord names (Do Re Mi Fa Sol La Si, Lam, Re7, Sol#m7, the songbook spelling `Fam#` = F#m, superscript ⁷). Optional chords sit in parentheses.
+- Photos of the songbook are private and are never committed. Tests use made-up lyrics.
+- Chorus rule: the FIRST `(Coro)` is where the chorus is written out. Any LATER `(Coro)` (at the end of a lyric line, or alone on a line) means go back to the first one and play it again. Auto-scroll jumps up and returns.
 - Imports are never perfect: every saved song must stay fully editable (rename, delete or add chords in the chart, and edit as text).
 
 ## Preference log

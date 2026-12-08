@@ -1,14 +1,17 @@
 // Song model and the pure view pipeline: baseline → arrangement → starting chord / transpose → spelling.
 import type { Line } from './parse/chart';
-import { Chord, parseChord, formatChord, transposeChord } from './theory/chord';
+import { Chord, ChordNaming, parseChord, formatChord, transposeChord, chordNameAs } from './theory/chord';
 import { Key, StartMode, Substitution, detectKey, keyUsesFlats, applyStartChord } from './theory/key';
 import { Arrangement, arrange } from './theory/arrangement';
+import type { StrumPrefs } from './strum';
 
 export interface SongPrefs {
   arrangement: Arrangement;
   transpose: number; // semitones, used when no starting chord is chosen
   startChord?: string;
   startMode: StartMode;
+  /** Strumming: song pattern, tempo and per-section overrides (keyed by section key). */
+  strum?: StrumPrefs;
 }
 
 export interface Song {
@@ -53,11 +56,16 @@ export interface SongView {
   key: Key;
   originalKey: Key;
   substitutions: Substitution[];
-  /** Distinct chord names in order of first appearance. */
+  /** Distinct chord names in order of first appearance, in the display naming. */
   used: string[];
+  /** The same chords in letter names (for diagram lookups), parallel to `used`. */
+  usedLetters: string[];
 }
 
-export function viewSong(song: Pick<Song, 'lines' | 'prefs'>): SongView {
+export interface ViewOptions { naming?: ChordNaming }
+
+export function viewSong(song: Pick<Song, 'lines' | 'prefs'>, opts: ViewOptions = {}): SongView {
+  const naming = opts.naming ?? 'letters';
   const { prefs } = song;
   const okey = originalKey(song);
   const flat: { li: number; ci: number; chord: Chord | null; raw: string }[] = [];
@@ -77,9 +85,19 @@ export function viewSong(song: Pick<Song, 'lines' | 'prefs'>): SongView {
   }
 
   const flats = keyUsesFlats(key);
-  const names: string[][] = song.lines.map((l) => l.chords.map((c) => c.chord));
+  const names: string[][] = song.lines.map((l) => l.chords.map((c) => chordNameAs(c.chord, naming)));
+  const letterNames: string[][] = song.lines.map((l) => l.chords.map((c) => c.chord));
   let k = 0;
-  for (const f of flat) names[f.li][f.ci] = f.chord ? formatChord(out[k++], flats) : f.raw;
-  const used = [...new Set(names.flat())];
-  return { names, key, originalKey: okey, substitutions, used };
+  for (const f of flat) {
+    if (!f.chord) continue;
+    const c = out[k++];
+    names[f.li][f.ci] = formatChord(c, flats, naming);
+    letterNames[f.li][f.ci] = formatChord(c, flats);
+  }
+  const used: string[] = [];
+  const usedLetters: string[] = [];
+  letterNames.forEach((row, li) => row.forEach((n, ci) => {
+    if (!usedLetters.includes(n)) { usedLetters.push(n); used.push(names[li][ci]); }
+  }));
+  return { names, key, originalKey: okey, substitutions, used, usedLetters };
 }

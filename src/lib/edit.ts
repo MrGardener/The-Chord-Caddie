@@ -1,5 +1,6 @@
 // Fixing a saved song: rename, delete or add chords, or edit the whole chart as text.
 import type { Line, Placement } from './parse/chart';
+import { chordNameAs, ChordNaming } from './theory/chord';
 import { colToBeat, layoutRow, lineWidth } from './nudge';
 
 const withChords = (line: Line, chords: Placement[]): Line => ({ ...line, chords });
@@ -26,7 +27,7 @@ export function addChord(line: Line, col: number, name: string): Line {
 }
 
 /** The song as plain text: [Section] headers and chords above lyrics, as saved (original key). */
-export function songToText(lines: Line[]): string {
+export function songToText(lines: Line[], naming: ChordNaming = 'letters'): string {
   const out: string[] = [];
   for (const l of lines) {
     if (l.kind === 'blank') out.push('');
@@ -34,9 +35,9 @@ export function songToText(lines: Line[]): string {
     else if (l.kind === 'text') out.push(l.text);
     else {
       if (l.chords.length) {
-        const cols = layoutRow(l.chords.map((c) => ({ name: c.chord, col: c.col })));
+        const cols = layoutRow(l.chords.map((c) => ({ name: chordNameAs(c.chord, naming), col: c.col })));
         let row = '';
-        l.chords.forEach((c, i) => { row = row.padEnd(cols[i]) + c.chord; });
+        l.chords.forEach((c, i) => { row = row.padEnd(cols[i]) + chordNameAs(c.chord, naming); });
         out.push(row);
       }
       if (l.text) out.push(l.text);

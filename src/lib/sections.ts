@@ -23,6 +23,16 @@ export function findSections(lines: Line[]): Section[] {
     out.push({ name: l.text, key: sectionKey(l.text), start: i, end: lines.length, hasBody: false });
   });
   for (const s of out) {
+    // A header followed straight away by a blank line (or the end) stands alone: "play the chorus here".
+    const after = lines[s.start + 1];
+    if (!after || after.kind === 'blank') { s.end = Math.min(s.end, s.start + 1); continue; }
+    // Words after a blank line with no header of their own are a new stanza, not part of this section.
+    let seen = false;
+    for (let i = s.start + 1; i < s.end; i++) {
+      const k = lines[i].kind;
+      if (k === 'lyric' || k === 'text') seen = true;
+      else if (k === 'blank' && seen && i + 1 < s.end && lines[i + 1].kind !== 'section') { s.end = i; break; }
+    }
     s.hasBody = lines.slice(s.start + 1, s.end).some((l) => l.kind === 'lyric' || l.kind === 'text');
   }
   out.forEach((s, i) => {

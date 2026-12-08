@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { fetchPage, importText, ImportResult } from '../lib/parse/importer';
 import { allChordNames } from '../lib/parse/chart';
+import { PhotoImport, type PhotoResult } from './PhotoImport';
 import { Handoff, bookmarkletHref, fromClipboardText, importHandoff, toClipboardText } from '../lib/handoff';
 
 interface Props {
@@ -9,11 +10,12 @@ interface Props {
   prefill?: { title: string; artist: string };
   incoming?: Handoff;
   onSave: (r: ImportResult & { title: string; artist: string }) => void;
+  onSaveMany: (r: PhotoResult[]) => void;
 }
 
 const appUrl = () => location.origin + location.pathname;
 
-export function Importer({ proxy, onProxy, prefill, incoming, onSave }: Props) {
+export function Importer({ proxy, onProxy, prefill, incoming, onSave, onSaveMany }: Props) {
   const [url, setUrl] = useState(incoming?.url ?? '');
   const [text, setText] = useState('');
   const [title, setTitle] = useState(prefill?.title ?? '');
@@ -80,6 +82,8 @@ export function Importer({ proxy, onProxy, prefill, incoming, onSave }: Props) {
   return (
     <section className="importer">
       <h2>Add a song</h2>
+
+      <PhotoImport onSaveMany={onSaveMany} />
 
       {error && <p className="error" role="alert">{error}</p>}
 

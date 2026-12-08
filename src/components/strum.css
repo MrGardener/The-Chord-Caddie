@@ -1,0 +1,52 @@
+/* Strumming strip and tools */
+.strum-strip {
+  position: sticky; top: 0; z-index: 2; flex-shrink: 0; padding: .25rem 1rem .35rem;
+  background: var(--panel); border-top: 1px solid var(--line);
+}
+.strum-top { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+.strum-name { font-weight: 700; font-size: .9rem; }
+.strum-name small { font-weight: 400; color: var(--muted); }
+.strum-practice { min-height: 32px; font-size: .85rem; padding: 0 .6rem; }
+.strum-slots { list-style: none; margin: 0; padding: 0; display: flex; gap: .15rem; }
+.strum-slots .slot {
+  flex: 1; min-width: 0; text-align: center; border-radius: 8px; padding: .1rem 0;
+  display: flex; flex-direction: column; align-items: center;
+}
+.strum-slots .slot .arrow { font-size: 1.6rem; line-height: 1.15; font-weight: 800; color: var(--ink); }
+.strum-slots .slot.s-rest .arrow { color: var(--muted); font-weight: 400; }
+.strum-slots .slot.s-mute .arrow { color: var(--chord); font-size: 1.3rem; }
+.strum-slots .slot.s-up .arrow { opacity: .8; }
+.strum-slots .slot .count { font-size: .75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.strum-slots .slot.beat .count { font-weight: 800; color: var(--ink); }
+.strum-slots .slot.now { background: var(--accent); }
+.strum-slots .slot.now .arrow, .strum-slots .slot.now .count { color: var(--accent-ink); }
+@media (prefers-reduced-motion: no-preference) {
+  .strum-slots .slot { transition: background-color .06s linear; }
+}
+
+.tools .bpm { width: 4.2rem; min-height: 36px; padding: 0 .3rem; text-align: center; }
+.strum-click.on { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.tools .strum-click { white-space: nowrap; font-size: .9rem; flex-shrink: 0; }
+.strum-sec { margin-left: .6em; font-weight: 400; text-transform: none; letter-spacing: 0; font-size: .85em; }
+.strum-sec select { width: auto; min-height: 30px; padding: 0 .3rem; font-family: system-ui, sans-serif; }
+
+.strum-editor {
+  position: fixed; left: .5rem; right: .5rem; bottom: 4.5rem; z-index: 5; display: grid; gap: .4rem;
+  padding: .6rem .75rem; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 4px 20px rgb(0 0 0 / .25); white-space: normal;
+}
+.strum-editor label { display: flex; align-items: center; gap: .5rem; }
+.strum-editor label select { width: auto; }
+.strum-slots.editable .slot button { width: 100%; min-height: 44px; padding: 0; font-size: 1.4rem; font-weight: 800; }
+.strum-editor-actions { display: flex; gap: .5rem; justify-content: flex-end; }
+
+/* Landscape play mode: one slim row of small arrows next to the floating play controls. */
+@media (orientation: landscape) {
+  .song.play-mode .strum-strip {
+    position: absolute; left: .75rem; bottom: .75rem; top: auto; padding: .15rem .4rem;
+    border: 1px solid var(--line); border-radius: 999px; box-shadow: 0 2px 12px rgb(0 0 0 / .18); opacity: .94;
+  }
+  .song.play-mode .strum-top, .song.play-mode .strum-slots .count { display: none; }
+  .song.play-mode .strum-slots .slot { flex: 0 0 1.6rem; padding: 0; }
+  .song.play-mode .strum-slots .slot .arrow { font-size: 1.1rem; }
+}

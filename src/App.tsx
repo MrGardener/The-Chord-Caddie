@@ -9,12 +9,13 @@ import { Importer } from './components/Importer';
 import { SongView } from './components/SongView';
 import { Tuner } from './components/Tuner';
 import { ChordsView } from './components/ChordsView';
+import type { ChordNaming } from './lib/theory/chord';
 import { Handoff, readHandoff } from './lib/handoff';
 
 type Tab = 'library' | 'import' | 'song' | 'chords' | 'tuner';
 
-interface Settings { align: AlignMode; speed: number; startDelay: number; fontSize: number; proxy: string; tuning: string; chordInstrument: string }
-const DEFAULTS: Settings = { align: 'char', speed: 30, startDelay: 5, fontSize: 16, proxy: '', tuning: 'standard', chordInstrument: 'guitar' };
+interface Settings { align: AlignMode; speed: number; startDelay: number; fontSize: number; proxy: string; tuning: string; chordInstrument: string; naming: ChordNaming; strumClick: boolean }
+const DEFAULTS: Settings = { align: 'char', speed: 30, startDelay: 5, fontSize: 16, proxy: '', tuning: 'standard', chordInstrument: 'guitar', naming: 'letters', strumClick: false };
 
 export function App() {
   // A song sent by the page button or the share sheet arrives in the address.
@@ -97,9 +98,15 @@ export function App() {
             proxy={settings.proxy}
             onProxy={(v) => set('proxy', v)}
             prefill={prefill}
+            onSaveMany={(rs) => {
+              rs.forEach((r) => save(newSong({ title: r.title, artist: r.artist, lines: r.lines })));
+              if (rs.some((r) => r.naming === 'solfege')) set('naming', 'solfege');
+              setTab('library');
+            }}
             onSave={(r) => {
               const s = newSong({ title: r.title, artist: r.artist, sourceUrl: r.sourceUrl, lines: r.lines });
               save(s);
+              if (r.naming === 'solfege') set('naming', 'solfege');
               open(s.id);
             }}
           />
@@ -121,6 +128,10 @@ export function App() {
             speed={settings.speed}
             startDelay={settings.startDelay}
             fontSize={settings.fontSize}
+            naming={settings.naming}
+            onNaming={(n) => set('naming', n)}
+            strumClick={settings.strumClick}
+            onStrumClick={(v) => set('strumClick', v)}
             chordInstrument={settings.chordInstrument}
             onChordInstrument={(id) => set('chordInstrument', id)}
             onShowChord={(name) => { setChordFocus(name); setTab('chords'); }}

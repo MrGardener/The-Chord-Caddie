@@ -5,14 +5,17 @@ An offline-first chord chart app for beginner and everyday guitarists. It instal
 ## What it does
 
 - **Add songs from any song page:** add the *Send to Chord Caddie* button to your bookmarks (setup steps are under *Add*), open a song page, and tap it. You can also share selected text to the app (Android), paste the chart or page source, or fetch a URL from sites that allow it. If a page has several versions, the simplest one is kept.
+- **Add from a photo:** take a photo of a printed songbook page (or choose several). The app reads the chords and lyrics on your phone, with no upload. The first use downloads about 6 MB once, then it works offline. Check each song card, then save them all. Handwriting isn't supported.
 - **Three versions of every song:** *Simple* (open major/minor chords), *Normal* (as usually played), and *Most Complete* (7ths, slash chords, extensions).
+- **Do Re Mi chord names:** charts written as Do Re Mi (Sol, Lam, Re7, Sol#m7) are understood. Tap *C D E / Do Re Mi* to switch how chords are shown.
 - **Change key:** move the song up or down, or pick the chord you want to start on, then choose:
   - **A: Move everything.** Every chord moves by the same amount, so it's the same song at a different pitch.
   - **B: Fit to new key.** Your chosen chord keeps its job, and the other chords are swapped for ones that belong with it. You can see exactly what changed.
 - **Fix a saved song:** tap *Edit chords*. Tap a chord to move, change or delete it, or tap above a word to add one. *Edit as text* lets you fix anything else: delete lines, correct chord lines, change title and artist.
 - **Move chords left or right:** tap *Edit chords*, tap a chord, then use ◀ ▶ (or the arrow keys). Choose *Letters* to move one character at a time, or *Beats* to snap to a beat grid. Positions are saved per song.
 - **Auto-scroll:** play, pause and change speed. A count-in (*Start after*, default 5 seconds) gives you time to get ready before the first line moves. When a song says `[Chorus]` without writing it out again, the view jumps back up to the chorus and returns afterwards. If the chorus is written out each time, it just keeps scrolling down.
-- **Made for playing:** the screen stays on while a song is open. Turn the phone sideways for a full-screen chart showing only lyrics and chords, with a small play/speed control; tap the song to pause or continue. Everything else is in portrait.
+- **Strumming patterns:** each song shows its strum as arrows with counts (1 & 2 & …) above the chart. Pick a built-in pattern (easiest first), make your own, or set the tempo with tap-tempo. A section can use a different pattern, such as one for the chorus. The beat lights up as the song scrolls. A click sound is optional and off by default.
+- **Made for playing:** the screen stays on while a song is open. Turn the phone sideways for a full-screen chart showing only lyrics and chords, with a small play/speed control; tap the song to pause or continue. Everything else is in portrait. The strum arrows shrink to a slim row.
 - **Tuner:** uses the microphone, for guitar, ukulele and charango. A steadied needle and plain advice (tighten or loosen the peg, a little or more). You can lock a string. Guitar: Standard, Drop D, Half-Step Down, Open G, Open D, DADGAD. Ukulele: Standard, Low G, Baritone, D. Charango: Standard.
 - **Chord diagrams for guitar, ukulele or charango:** pick the instrument above the diagrams. Charango diagrams show the five string pairs.
 - **Chords section:** every chord for guitar, ukulele or charango, with finger numbers, a guide to reading diagrams, and step-by-step instructions ("Ring finger (3): 3rd fret of the A string"). Tap any chord in a song to open it here.

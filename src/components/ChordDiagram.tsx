@@ -5,6 +5,8 @@ const FRETS = 5;
 
 interface Props {
   name: string;
+  /** Caption to show instead of the name (e.g. the same chord in Do Re Mi). */
+  label?: string;
   instrument: Instrument;
   large?: boolean;
   /** Shape to draw instead of the instrument's usual one. */
@@ -14,7 +16,7 @@ interface Props {
 }
 
 /** Fretboard diagram for any instrument: dots carry finger numbers (1 index … 4 pinky). */
-export function ChordDiagram({ name, instrument, large, onOpen, fingering }: Props) {
+export function ChordDiagram({ name, label, instrument, large, onOpen, fingering }: Props) {
   const f = fingering !== undefined ? fingering : instrument.voicing(name);
   const strings = instrument.stringNames.length;
   const w = 20 + (strings - 1) * 14 + 20;
@@ -36,7 +38,7 @@ export function ChordDiagram({ name, instrument, large, onOpen, fingering }: Pro
     const hasBarre = barre.length > 1;
 
     return (
-      <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label={`${name} chord diagram`}>
+      <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label={`${label ?? name} chord diagram`}>
         {base === 1 ? (
           <rect x={x(0)} y={top - 4} width={x(strings - 1) - x(0)} height={4} className="nut" />
         ) : (
@@ -80,12 +82,12 @@ export function ChordDiagram({ name, instrument, large, onOpen, fingering }: Pro
 
   const content = (
     <>
-      <figcaption>{name}</figcaption>
+      <figcaption>{label ?? name}</figcaption>
       {body}
     </>
   );
   return onOpen ? (
-    <button className={`${cls} diagram-btn`} onClick={onOpen} aria-label={`How to play ${name}`}>
+    <button className={`${cls} diagram-btn`} onClick={onOpen} aria-label={`How to play ${label ?? name}`}>
       {content}
     </button>
   ) : (

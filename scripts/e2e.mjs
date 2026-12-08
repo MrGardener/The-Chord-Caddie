@@ -149,7 +149,7 @@ try {
   // Smart chorus: bare [Chorus] jumps up, then returns
   const refTop = await page.locator('.section.ref').evaluate((e) => e.offsetTop);
   await page.locator('.chart').evaluate((el, top) => (el.scrollTop = top - el.clientHeight * 0.3 - 30), refTop);
-  await page.getByRole('button', { name: 'Faster' }).click();
+  await page.getByRole('button', { name: 'Faster', exact: true }).click();
   await page.getByRole('button', { name: 'Start scrolling' }).click();
   const note = await page.locator('.jump-note').textContent({ timeout: 8000 }).catch(() => '');
   check('auto-scroll jumps up to the chorus', note.includes('Back to Chorus'), note);
@@ -249,7 +249,7 @@ try {
   await page.getByLabel('Instrument').selectOption('guitar');
 
   // Send button: run the app's own button code on a song page from another site
-  await page.getByRole('button', { name: /Add/ }).click();
+  await page.locator('.tabs button', { hasText: 'Add' }).click();
   const href = await page.locator('a.bookmarklet').getAttribute('href');
   check('send button has a javascript: link', href?.startsWith('javascript:'), href?.slice(0, 40));
   const site = await ctx.newPage();
@@ -279,6 +279,67 @@ try {
   check('share sheet text opens in the importer', shared.includes('G D'), shared);
   await page.goto(URL);
 
+  // Strumming: pattern strip, choice remembered, section override, landscape slim row
+  await page.locator('.song-item', { hasText: 'Porch Light' }).click();
+  check('strum strip shows a pattern with counts', (await page.locator('[data-testid="strum-strip"]').innerText()).includes('&'));
+  check('a new song starts with all downs', (await page.getByLabel('Strumming pattern', { exact: true }).locator('option:checked').innerText()) === 'All downs');
+  await page.getByLabel('Strumming pattern', { exact: true }).selectOption('folk');
+  await page.waitForTimeout(400);
+  await page.reload();
+  await page.locator('.song-item', { hasText: 'Porch Light' }).click();
+  check('strum pattern is remembered', (await page.getByLabel('Strumming pattern', { exact: true }).inputValue()) === 'folk');
+  await page.getByRole('button', { name: /Practice/ }).click();
+  const nowA = await page.locator('[data-testid="strum-strip"] .now').count();
+  await page.waitForTimeout(900);
+  check('practice lights up the beat', nowA === 1 && (await page.locator('[data-testid="strum-strip"] .now').count()) === 1);
+  await page.getByRole('button', { name: /Practice|Stop/ }).first().click();
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.getByRole('button', { name: 'Scroll', exact: true }).click().catch(() => {});
+  await page.waitForTimeout(300);
+  const stripLand = await page.locator('[data-testid="strum-strip"]').innerText().catch(() => '');
+  check('landscape: only a slim row of arrows', !stripLand.includes('Folk') && !stripLand.includes('Practice'), stripLand);
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => document.fullscreenElement && document.exitFullscreen());
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.reload();
+
+  // Photo import: read a two-song songbook page (Do Re Mi chords, numbered titles)
+  const photo = await page.evaluate(() => {
+    const c = document.createElement('canvas'); c.width = 1500; c.height = 1000;
+    const g = c.getContext('2d'); g.fillStyle = '#f4f1e8'; g.fillRect(0, 0, 1500, 1000); g.fillStyle = '#111';
+    g.font = 'bold 44px sans-serif'; g.fillText('1. Luz Del Alba', 80, 110);
+    g.font = '32px monospace';
+    g.fillText('Sol         Do          Sol', 80, 200);
+    g.fillText('Despierta mi alma al cantar hoy', 80, 240);
+    g.fillText('Re7             Sol', 80, 320);
+    g.fillText('Tu gracia me guarda siempre', 80, 360);
+    g.font = 'bold 44px sans-serif'; g.fillText('2. Rio De Paz', 80, 520);
+    g.font = '32px monospace';
+    g.fillText('Lam       Mi7      Lam', 80, 610);
+    g.fillText('Corre el rio hacia el mar azul', 80, 650);
+    return c.toDataURL('image/png').split(',')[1];
+  });
+  const readPhoto = async () => {
+    await page.locator('.tabs button', { hasText: 'Add' }).click();
+    await page.locator('input[aria-label="Choose photos"]').setInputFiles({ name: 'page.png', mimeType: 'image/png', buffer: Buffer.from(photo, 'base64') });
+    await page.waitForSelector('.photo-results, .photo .error', { timeout: 120000 });
+    return page.locator('.photo-card input[aria-label^="Title"]').evaluateAll((e) => e.map((x) => x.value));
+  };
+  const titles = await readPhoto();
+  check('photo: two songs found and split by title', titles.join('|') === 'Luz Del Alba|Rio De Paz', titles.join('|'));
+  const chart1 = await page.getByLabel('Chart of song 1').inputValue();
+  check('photo: chords sit over the right words', /^Sol\s+Do\s+Sol/m.test(chart1) && chart1.includes('Despierta mi alma'), chart1);
+  await page.getByRole('button', { name: 'Save 2 songs' }).click();
+  check('photo: both songs saved', (await page.locator('.song-item', { hasText: 'Luz Del Alba' }).count()) === 1 && (await page.locator('.song-item', { hasText: 'Rio De Paz' }).count()) === 1);
+
+  // Do Re Mi chord names
+  await page.locator('.song-item', { hasText: 'Luz Del Alba' }).click();
+  const chartText = () => page.locator('.chart').innerText();
+  check('Do Re Mi song shows Do Re Mi chords', /\bSol\b/.test(await chartText()) && (await page.getByRole('radio', { name: 'Do Re Mi' }).getAttribute('aria-checked')) === 'true');
+  await page.getByRole('radio', { name: 'C D E' }).click();
+  check('switch to C D E', /\bG\b/.test(await chartText()) && /\bD7\b/.test(await chartText()), await chartText());
+  await page.getByRole('radio', { name: 'Do Re Mi' }).click();
+
   // Offline launch
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.reload();
@@ -286,6 +347,8 @@ try {
   await page.reload();
   const offlineOk = await page.getByText('Porch Light').first().isVisible({ timeout: 5000 }).catch(() => false);
   check('launches offline with saved songs', offlineOk);
+  const offTitles = await readPhoto();
+  check('photo reader works offline after the first use', offTitles.length === 2, offTitles.join('|'));
   await ctx.setOffline(false);
 
   check('no page errors', errors.length === 0, errors.join('; '));

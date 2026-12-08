@@ -1,11 +1,17 @@
 // Plain-text chart → lines. Understands chords-over-lyrics, inline [C]hordPro and {directives}.
-import { isChord } from '../theory/chord';
+import { isChord, canonicalChordName, chordNaming, ChordNaming } from '../theory/chord';
 import { colToBeat, lineWidth } from '../nudge';
 
 export interface Placement { chord: string; col: number; beat: number }
 export type LineKind = 'lyric' | 'section' | 'text' | 'blank';
 export interface Line { id: string; kind: LineKind; text: string; chords: Placement[] }
-export interface ParsedChart { lines: Line[]; title?: string; artist?: string }
+export interface ParsedChart {
+  lines: Line[];
+  title?: string;
+  artist?: string;
+  /** Naming the chart's chords were written in (chords are stored in letters either way). */
+  naming?: ChordNaming;
+}
 
 const SECTION_WORDS =
   'intro|verse|pre-?chorus|chorus|bridge|outro|solo|interlude|refrain|hook|instrumental|tag|coda|ending|breakdown|post-?chorus|middle 8' +
@@ -16,7 +22,7 @@ const SECTION_RE = new RegExp(
   'i',
 );
 const BRACKET_RE = /^\s*\[([^\]]+)\]\s*(.*)$/;
-const IGNORABLE = /^(\||\/|-+|%|x\d+|\(x\d+\)|\d+x|N\.?C\.?|\(|\))$/i;
+const IGNORABLE = /^(\||\/|[-–—]+|%|x\d+|\(x\d+\)|\d+x|N\.?C\.?|\(|\))$/i;
 const DIRECTIVE_RE = /^\s*\{\s*([a-z_]+)\s*(?::\s*(.*?))?\s*\}\s*$/i;
 
 export function isSectionHeader(s: string): string | null {
@@ -31,18 +37,21 @@ function cleanSectionName(s: string): string {
 /** Returns chord tokens with their columns if every meaningful token is a chord. */
 type Token = { chord: string; col: number };
 
-/** One token as chords: "G", "(G)", or chords joined by dashes like "D--D" or "G-C". */
+/** One token as chords: "G", "(G)", or chords joined by dashes like "D--D", "Sol-Do-Sol", "-Re" or "Do-". */
 function tokenChords(tok: string, col: number): Token[] | null {
   const open = tok.startsWith('(') ? 1 : 0;
   const bare = tok.replace(/^\(|\)$/g, '');
-  if (isChord(bare)) return [{ chord: bare, col: col + open }];
-  if (!bare.includes('-')) return null;
+  const hasDash = /[-–—]/.test(bare);
+  // "Do-" is a plain Do (a trailing dash is just a separator); in letters "A-" has always meant Am.
+  if (isChord(bare) && !(hasDash && chordNaming(bare) === 'solfege')) return [{ chord: bare, col: col + open }];
+  if (!hasDash) return null;
   const out: Token[] = [];
-  const re = /[^-]+/g;
+  const re = /[^-–—]+/g;
   let m: RegExpExecArray | null;
   while ((m = re.exec(bare))) {
-    if (!isChord(m[0])) return null;
-    out.push({ chord: m[0], col: col + open + m.index });
+    const part = m[0].replace(/^\(|\)$/g, '');
+    if (!isChord(part)) return null;
+    out.push({ chord: part, col: col + open + m.index + (m[0].startsWith('(') ? 1 : 0) });
   }
   return out.length ? out : null;
 }
@@ -72,6 +81,15 @@ export function chordTokens(line: string): Token[] | null {
   return r && !r.note ? r.chords : null;
 }
 
+const TRAILING_REF = /^(.*\S)(?:\s+[\[(]\s*(coro|chorus|estribillo)\s*[\])]|\s{2,}(coro|chorus|estribillo))\s*$/i;
+
+/** "Sing the chorus here": a trailing "(Coro)" on a lyric line becomes its own reference header. */
+function splitChorusRef(text: string): { text: string; ref?: string } {
+  const m = TRAILING_REF.exec(text);
+  if (!m) return { text };
+  return { text: m[1].replace(/\s+$/, ''), ref: cleanSectionName(m[2] || m[3]) };
+}
+
 function inlineChords(line: string): { text: string; chords: { chord: string; col: number }[] } | null {
   if (!/\[[^\]]+\]/.test(line)) return null;
   const chords: { chord: string; col: number }[] = [];
@@ -89,20 +107,35 @@ function inlineChords(line: string): { text: string; chords: { chord: string; co
   return { text: text.replace(/\s+$/, ''), chords };
 }
 
-function place(chords: { chord: string; col: number }[], text: string): Placement[] {
-  const w = lineWidth({ text });
-  return chords.map((c) => ({ ...c, beat: colToBeat(c.col, w) }));
-}
-
 export function parseChart(input: string): ParsedChart {
   const raw = input.replace(/\r\n?/g, '\n').replace(/\t/g, '    ').split('\n');
   const lines: Line[] = [];
   let title: string | undefined;
   let artist: string | undefined;
+  let solfege = 0;
+  let letters = 0;
+  const place = (chords: { chord: string; col: number }[], text: string): Placement[] => {
+    const w = lineWidth({ text });
+    return chords.map((c) => {
+      if (chordNaming(c.chord) === 'solfege') solfege++; else letters++;
+      return { chord: canonicalChordName(c.chord) ?? c.chord, col: c.col, beat: colToBeat(c.col, w) };
+    });
+  };
   const push = (kind: LineKind, text: string, chords: Placement[] = []) =>
     lines.push({ id: `l${lines.length}`, kind, text, chords });
+  /** A lyric line, with a trailing "(Coro)" turned into a reference header right after it. */
+  const pushLyric = (text: string, chords: Placement[] = []) => {
+    const r = splitChorusRef(text);
+    if (!r.ref || !r.text) { push('lyric', text, chords); return; }
+    push('lyric', r.text, chords);
+    push('section', r.ref);
+    // Words after a reference must not count as the chorus body: keep a blank gap.
+    const next = raw[i + 1];
+    if (next !== undefined && next.trim() !== '') push('blank', '');
+  };
 
-  for (let i = 0; i < raw.length; i++) {
+  let i = 0;
+  for (; i < raw.length; i++) {
     const line = raw[i].replace(/\s+$/, '');
 
     if (line.trim() === '') {
@@ -132,6 +165,10 @@ export function parseChart(input: string): ParsedChart {
     const sec = isSectionHeader(line);
     if (sec) { push('section', sec); continue; }
 
+    // A numbered title opening the chart ("1. Cuán Grande Es Él").
+    const numbered = !lines.length && !title ? /^\s*\d{1,3}\s*[.)]\s+(\S.*)$/.exec(line) : null;
+    if (numbered && !chordLine(line)) { title = numbered[1].trim(); continue; }
+
     const br = BRACKET_RE.exec(line);
     if (br && !isChord(br[1])) {
       const rest = br[2];
@@ -152,7 +189,7 @@ export function parseChart(input: string): ParsedChart {
         next !== undefined && next.trim() !== '' && !chordLine(next) && !isSectionHeader(next) &&
         !DIRECTIVE_RE.test(next) && !(BRACKET_RE.test(next) && !inlineChords(next));
       if (nextIsLyric) {
-        push('lyric', next!, place(tokens, next!));
+        pushLyric(next!, place(tokens, next!));
         i++;
       } else {
         push('lyric', '', place(tokens, ''));
@@ -161,14 +198,14 @@ export function parseChart(input: string): ParsedChart {
     }
 
     const inline = inlineChords(line);
-    if (inline) { push('lyric', inline.text, place(inline.chords, inline.text)); continue; }
+    if (inline) { pushLyric(inline.text, place(inline.chords, inline.text)); continue; }
 
-    push('lyric', line);
+    pushLyric(line);
   }
   while (lines.length && lines[lines.length - 1].kind === 'blank') lines.pop();
   while (lines.length && lines[0].kind === 'blank') lines.shift();
   lines.forEach((l, i) => (l.id = `l${i}`));
-  return { lines, title, artist };
+  return { lines, title, artist, naming: solfege > letters ? 'solfege' : 'letters' };
 }
 
 export function allChordNames(lines: Line[]): string[] {

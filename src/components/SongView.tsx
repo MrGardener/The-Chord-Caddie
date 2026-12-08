@@ -2,15 +2,18 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Song, SongPrefs } from '../lib/song';
 import { viewSong } from '../lib/song';
 import { findSections } from '../lib/sections';
+import { DEFAULT_BPM, PATTERNS, StrumPrefs, activePatternRef, getPattern } from '../lib/strum';
+import { unlockTick } from '../lib/tick';
+import { StrumStrip, StrumTools } from './StrumStrip';
 import { AlignMode, SLOTS, beatToCol, displayCol, layoutRow, lineWidth, nudge } from '../lib/nudge';
 import { ARRANGEMENT_LABELS, Arrangement } from '../lib/theory/arrangement';
 import { keyName, keyUsesFlats } from '../lib/theory/key';
-import { noteName, formatChord, isChord } from '../lib/theory/chord';
+import { noteName, formatChord, canonicalChordName, chordNameAs, ChordNaming } from '../lib/theory/chord';
 import { parseChart } from '../lib/parse/chart';
 import { addChord, deleteChord, renameChord, songToText } from '../lib/edit';
 import { INSTRUMENTS, instrumentById } from '../instruments';
 import { ChordDiagram } from './ChordDiagram';
-import { useAutoScroll } from './useAutoScroll';
+import { lineAt, useAutoScroll } from './useAutoScroll';
 import { useWakeLock } from './useWakeLock';
 import { SidePanel } from './SidePanel';
 
@@ -22,6 +25,12 @@ interface Props {
   /** Seconds to count in before scrolling starts. */
   startDelay: number;
   fontSize: number;
+  /** How chord names are shown: C D E or Do Re Mi. */
+  naming: ChordNaming;
+  onNaming: (n: ChordNaming) => void;
+  /** Play a tick on every strumming beat. */
+  strumClick: boolean;
+  onStrumClick: (on: boolean) => void;
   /** Instrument for the chord diagrams. */
   chordInstrument: string;
   onChordInstrument: (id: string) => void;
@@ -39,7 +48,9 @@ const START_CHOICES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].flatMap((pc) => [no
 
 export function SongView(p: Props) {
   const { song, align } = p;
-  const view = useMemo(() => viewSong(song), [song]);
+  const naming = p.naming;
+  const view = useMemo(() => viewSong(song, { naming }), [song, naming]);
+  const nm = (name: string) => chordNameAs(name, naming);
   const sections = useMemo(() => findSections(song.lines), [song.lines]);
   const chartRef = useRef<HTMLDivElement>(null);
   const { playing, setPlaying, jumpNote } = useAutoScroll(chartRef, sections, p.speed);
@@ -85,11 +96,41 @@ export function SongView(p: Props) {
     if (window.matchMedia('(orientation: landscape)').matches && !document.fullscreenElement) {
       document.documentElement.requestFullscreen?.().catch(() => undefined);
     }
+    if (p.strumClick) unlockTick();
     if (p.startDelay > 0) setCountdown(p.startDelay);
     else setPlaying(true);
   };
 
   const setPrefs = (patch: Partial<SongPrefs>) => p.onChange({ ...song, prefs: { ...song.prefs, ...patch }, updatedAt: Date.now() });
+
+  // Strumming: the song's pattern, with optional overrides for sections.
+  const strum = song.prefs.strum;
+  const bpm = strum?.bpm ?? DEFAULT_BPM;
+  const songRef = activePatternRef(strum, song.lines);
+  const setStrum = (patch: Partial<StrumPrefs>) =>
+    setPrefs({ strum: { pattern: songRef, bpm, sections: strum?.sections, ...patch } });
+  const setSectionStrum = (key: string, ref: string) => {
+    const sections = { ...strum?.sections };
+    if (ref) sections[key] = ref; else delete sections[key];
+    setStrum({ sections: Object.keys(sections).length ? sections : undefined });
+  };
+  const [practice, setPractice] = useState(false);
+  const [readLine, setReadLine] = useState(0);
+  useEffect(() => {
+    const el = chartRef.current;
+    if (!el || editing || textEdit) return;
+    const onScroll = () => {
+      const lines = Array.from(el.querySelectorAll<HTMLElement>('[data-line]'));
+      if (lines.length) setReadLine(lineAt(el, lines));
+    };
+    onScroll();
+    el.addEventListener('scroll', onScroll, { passive: true });
+    return () => el.removeEventListener('scroll', onScroll);
+  }, [editing, textEdit, song.lines]);
+  const readSection = [...sections].reverse().find((s) => s.start <= readLine);
+  const sectionOverride = readSection && getPattern(strum?.sections?.[readSection.key]) ? readSection : undefined;
+  const activePattern = getPattern(activePatternRef(strum, song.lines, readSection?.key)) ?? PATTERNS[0];
+  const sectionByStart = new Map(sections.map((s) => [s.start, s]));
 
   const move = useCallback(
     (dir: -1 | 1) => {
@@ -107,16 +148,17 @@ export function SongView(p: Props) {
   const askChord = (question: string, current = '') => {
     const v = window.prompt(question, current)?.trim();
     if (!v) return null;
-    if (!isChord(v)) {
-      window.alert(`"${v}" is not a chord name. Try something like G, Am, D7, F#m or C/E.`);
+    const letters = canonicalChordName(v);
+    if (!letters) {
+      window.alert(`"${v}" is not a chord name. Try something like G, Am, D7, F#m or C/E (or Sol, Lam, Re7, Fa#m, Do/Mi).`);
       return null;
     }
-    return v;
+    return letters; // songs keep letter names; the display naming is a setting
   };
 
   const changeSel = () => {
     if (!sel) return;
-    const name = askChord('Change chord to:', song.lines[sel.li].chords[sel.ci].chord);
+    const name = askChord('Change chord to:', nm(song.lines[sel.li].chords[sel.ci].chord));
     if (name) setLine(sel.li, (l) => renameChord(l, sel.ci, name));
   };
 
@@ -181,8 +223,8 @@ export function SongView(p: Props) {
           <p>{song.artist}</p>
         </div>
         <div className="key-badge" title="Key">
-          Key {keyName(view.key)}
-          {changedKey ? <small> (was {keyName(view.originalKey)})</small> : null}
+          Key {nm(keyName(view.key))}
+          {changedKey ? <small> (was {nm(keyName(view.originalKey))})</small> : null}
         </div>
       </header>
 
@@ -208,7 +250,7 @@ export function SongView(p: Props) {
           Start on
           <select value={song.prefs.startChord ?? ''} onChange={(e) => setPrefs({ startChord: e.target.value || undefined, transpose: 0 })}>
             <option value="">(original)</option>
-            {START_CHOICES.map((c) => <option key={c} value={c}>{c}</option>)}
+            {START_CHOICES.map((c) => <option key={c} value={c}>{nm(c)}</option>)}
           </select>
         </label>
 
@@ -227,12 +269,20 @@ export function SongView(p: Props) {
 
         {alignToggle}
 
+        <div className="seg" role="radiogroup" aria-label="Chord names">
+          <button role="radio" aria-checked={naming === 'letters'} className={naming === 'letters' ? 'on' : ''} onClick={() => p.onNaming('letters')} title="Show chords as C D E">C D E</button>
+          <button role="radio" aria-checked={naming === 'solfege'} className={naming === 'solfege' ? 'on' : ''} onClick={() => p.onNaming('solfege')} title="Show chords as Do Re Mi">Do Re Mi</button>
+        </div>
+
         <label className="group" title="Time to get ready after pressing Scroll">
           Start after
           <select aria-label="Start after" value={p.startDelay} onChange={(e) => p.onStartDelay(Number(e.target.value))}>
             {[0, 2, 3, 5, 8, 10, 15].map((n) => <option key={n} value={n}>{n ? `${n} s` : 'Off'}</option>)}
           </select>
         </label>
+
+        <StrumTools patternRef={songRef} bpm={bpm} click={p.strumClick}
+          onPattern={(ref) => setStrum({ pattern: ref })} onBpm={(n) => setStrum({ bpm: n })} onClick={p.onStrumClick} />
 
         <div className="group" aria-label="Text size">
           <button aria-label="Smaller text" onClick={() => p.onFontSize(Math.max(11, p.fontSize - 1))}>A−</button>
@@ -256,8 +306,8 @@ export function SongView(p: Props) {
           {song.prefs.startMode === 'shift'
             ? 'Mode A: every chord moved by the same amount. Same song, different pitch.'
             : view.substitutions.length
-              ? `Mode B: fitted to ${keyName(view.key)}. Changed: ${view.substitutions.map((s) => `${formatChord(s.from, flats)} → ${formatChord(s.to, flats)}`).join(', ')}.`
-              : `Mode B: fitted to ${keyName(view.key)}. No chord types needed changing.`}
+              ? `Mode B: fitted to ${nm(keyName(view.key))}. Changed: ${view.substitutions.map((s) => `${formatChord(s.from, flats, naming)} → ${formatChord(s.to, flats, naming)}`).join(', ')}.`
+              : `Mode B: fitted to ${nm(keyName(view.key))}. No chord types needed changing.`}
         </p>
       )}
 
@@ -272,6 +322,11 @@ export function SongView(p: Props) {
         </div>
       ) : (
       <div className="song-body">
+        {!editing && (
+          <StrumStrip pattern={activePattern} bpm={bpm} running={playing || practice} click={p.strumClick}
+            sectionName={sectionOverride?.name} practice={practice}
+            onPractice={() => { if (!practice && p.strumClick) unlockTick(); setPractice(!practice); }} />
+        )}
         <div className={`chart ${editing ? 'editing' : ''} ${align}`} ref={chartRef} style={{ fontSize: p.fontSize }} data-testid="chart" onClick={tapChart}>
           <span ref={chProbe} className="ch-probe" aria-hidden="true">0</span>
           {song.lines.map((line, li) => {
@@ -281,10 +336,23 @@ export function SongView(p: Props) {
                 <div key={line.id} data-line={li} className={`section ${refSections.has(li) ? 'ref' : ''}`}>
                   {line.text}
                   {refSections.has(li) && <span className="ref-tag">↑ written out above</span>}
+                  {!editing && sectionByStart.get(li)?.hasBody && sectionByStart.get(li)?.refTo === undefined && (
+                    <label className="strum-sec portrait-only" onClick={(e) => e.stopPropagation()}>
+                      Strum:{' '}
+                      <select aria-label={`Strum for ${line.text}`} value={strum?.sections?.[sectionByStart.get(li)!.key] ?? ''}
+                        onChange={(e) => setSectionStrum(sectionByStart.get(li)!.key, e.target.value)}>
+                        <option value="">same as song</option>
+                        {PATTERNS.map((pt) => <option key={pt.id} value={pt.id}>{pt.name}</option>)}
+                        {strum?.sections?.[sectionByStart.get(li)!.key]?.startsWith('custom:') && (
+                          <option value={strum.sections[sectionByStart.get(li)!.key]}>My pattern</option>
+                        )}
+                      </select>
+                    </label>
+                  )}
                 </div>
               );
             if (line.kind === 'text') return <div key={line.id} data-line={li} className="note-line">{line.text}</div>;
-            const names = editing ? line.chords.map((c) => c.chord) : view.names[li];
+            const names = editing ? line.chords.map((c) => nm(c.chord)) : view.names[li];
             const cols = layoutRow(line.chords.map((c, ci) => ({ name: names[ci], col: displayCol(c, line, align) })));
             const w = lineWidth(line);
             return (
@@ -325,7 +393,7 @@ export function SongView(p: Props) {
           </label>
           <p className="hint">Numbers are fingers: 1 index, 2 middle, 3 ring, 4 pinky.{p.chordInstrument === 'charango' && ' Each double line is a pair of strings: press both.'} Tap a chord to see how to play it.</p>
           <div className="diagrams">
-            {view.used.map((n) => <ChordDiagram key={n} name={n} instrument={instrumentById(p.chordInstrument)} onOpen={() => p.onShowChord(n)} />)}
+            {view.usedLetters.map((n, i) => <ChordDiagram key={n} name={n} label={view.used[i]} instrument={instrumentById(p.chordInstrument)} onOpen={() => p.onShowChord(n)} />)}
           </div>
         </SidePanel>
         )}
@@ -350,11 +418,11 @@ export function SongView(p: Props) {
         ) : editing ? (
           <>
             <button aria-label="Move chord left" disabled={!sel} onClick={() => move(-1)}>◀</button>
-            <span className="val">{sel ? song.lines[sel.li].chords[sel.ci]?.chord : 'Tap a chord'}</span>
+            <span className="val">{sel ? nm(song.lines[sel.li].chords[sel.ci]?.chord ?? '') : 'Tap a chord'}</span>
             <button aria-label="Move chord right" disabled={!sel} onClick={() => move(1)}>▶</button>
             <button disabled={!sel} onClick={changeSel}>Change</button>
             <button className="danger" disabled={!sel} onClick={deleteSel}>Delete</button>
-            <button onClick={() => setTextEdit({ text: songToText(song.lines), title: song.title, artist: song.artist })}>Edit as text</button>
+            <button onClick={() => setTextEdit({ text: songToText(song.lines, naming), title: song.title, artist: song.artist })}>Edit as text</button>
             <button className="primary" onClick={() => { setEditing(false); setSel(null); }}>Done</button>
           </>
         ) : (

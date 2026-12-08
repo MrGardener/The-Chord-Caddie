@@ -1,0 +1,11 @@
+.photo { margin: 0 0 1rem; padding: 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); display: grid; gap: .6rem; }
+.photo h3 { margin: 0; }
+.photo p { margin: 0; }
+.photo-buttons button { flex: 1; min-height: 52px; }
+.photo-status { font-weight: 600; }
+.photo-results { display: grid; gap: .8rem; }
+.photo-card { display: grid; gap: .5rem; padding: .75rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); }
+.photo-card.off { opacity: .55; }
+.photo-card textarea { width: 100%; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .85rem; white-space: pre; overflow-x: auto; }
+.photo-check { display: flex; align-items: center; gap: .5rem; font-weight: 600; min-height: var(--tap); }
+.photo-check input { width: 1.3rem; height: 1.3rem; }
