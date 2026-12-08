@@ -21,8 +21,12 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
   if (req.mode === 'navigate') {
-    // Fresh page when online, cached app when offline.
-    e.respondWith(fetch(req).catch(() => caches.match('./index.html', { ignoreSearch: true, ignoreVary: true })));
+    // Open instantly from this version's cache (its page always matches its own hashed files).
+    // The browser still checks for a new sw.js on each launch; a new version installs quietly
+    // and the app offers a reload when it is ready. Fall back to the network only if missing.
+    e.respondWith(
+      caches.open(CACHE).then((c) => c.match('./index.html', { ignoreSearch: true })).then((hit) => hit || fetch(req)),
+    );
     return;
   }
   if (new URL(req.url).pathname.includes('/ocr/')) {

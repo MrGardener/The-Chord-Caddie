@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { db, requestPersistence } from './lib/db';
+import { db, onDbWait, DbWait, requestPersistence } from './lib/db';
 import { Song, newSong } from './lib/song';
 import type { AlignMode } from './lib/nudge';
 import { parseChart } from './lib/parse/chart';
@@ -34,6 +34,7 @@ export function App() {
   const [settings, setSettings] = useState<Settings>(DEFAULTS);
   const [prefill, setPrefill] = useState<{ title: string; artist: string } | undefined>();
   const [ready, setReady] = useState(false);
+  const [dbWait, setDbWait] = useState<DbWait | null>(null);
   const [chordFocus, setChordFocus] = useState<string | undefined>();
   const [infoId, setInfoId] = useState<string | null>(null);
   const [showDupes, setShowDupes] = useState(false);
@@ -50,12 +51,14 @@ export function App() {
   useEffect(() => {
     if (incoming) history.replaceState(null, '', location.pathname);
     requestPersistence();
+    const stopWatching = onDbWait(setDbWait);
     Promise.all([db.allSongs(), db.getSetting<Settings>('settings'), db.allSetlists()]).then(([all, s, lists]) => {
       setSongs(all);
       setSetlists(lists);
       if (s) setSettings({ ...DEFAULTS, ...s });
       setReady(true);
     });
+    return stopWatching;
   }, []);
 
   const set = <K extends keyof Settings>(k: K, v: Settings[K]) => {
@@ -160,7 +163,17 @@ export function App() {
         ))}
       </nav>
       <main>
-        {!ready ? null : infoSong ? (
+        {!ready ? (
+          <div className="loading" role="status">
+            {dbWait === 'blocked' ? (
+              <p>Please close other open copies of The Chord Caddie (other tabs or the installed app), then this page will continue.</p>
+            ) : dbWait === 'slow' ? (
+              <p>Your songs are taking a while to open. <button onClick={() => location.reload()}>Reload</button></p>
+            ) : (
+              <p className="hint">Loading your songs…</p>
+            )}
+          </div>
+        ) : infoSong ? (
           <SongInfo key={infoSong.id} song={infoSong} library={songs} onChange={save} onClose={() => setInfoId(null)} />
         ) : tab === 'library' && showDupes ? (
           <DuplicatesView

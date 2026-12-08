@@ -6,9 +6,23 @@ const DB_NAME = 'chord-caddie';
 const VERSION = 2; // 2: added the `setlists` store
 let dbPromise: Promise<IDBDatabase> | null = null;
 
-function open(): Promise<IDBDatabase> {
+export type DbWait = 'blocked' | 'slow';
+const waitListeners = new Set<(w: DbWait | null) => void>();
+/** Tells the screen when opening the database is held up (`blocked`: another copy is open; `slow`: no answer yet). */
+export function onDbWait(fn: (w: DbWait | null) => void): () => void {
+  waitListeners.add(fn);
+  return () => { waitListeners.delete(fn); };
+}
+const tell = (w: DbWait | null) => waitListeners.forEach((fn) => fn(w));
+const SLOW_MS = 8000;
+
+/** Opens the database. `onBlocked` fires if an older open copy of the app is holding up the upgrade; the open then finishes on its own once it closes. */
+export function openDb(onBlocked?: () => void): Promise<IDBDatabase> {
   dbPromise ??= new Promise((resolve, reject) => {
     const req = indexedDB.open(DB_NAME, VERSION);
+    let blocked = false;
+    const timer = setTimeout(() => { if (!blocked) tell('slow'); }, SLOW_MS);
+    req.onblocked = () => { blocked = true; clearTimeout(timer); onBlocked?.(); tell('blocked'); };
     req.onupgradeneeded = () => {
       const db = req.result;
       if (!db.objectStoreNames.contains('songs')) db.createObjectStore('songs', { keyPath: 'id' });
@@ -16,17 +30,19 @@ function open(): Promise<IDBDatabase> {
       if (!db.objectStoreNames.contains('settings')) db.createObjectStore('settings');
     };
     req.onsuccess = () => {
+      clearTimeout(timer);
+      tell(null);
       // Let a newer copy of the app (another tab) upgrade the database.
       req.result.onversionchange = () => { req.result.close(); dbPromise = null; };
       resolve(req.result);
     };
-    req.onerror = () => reject(req.error);
+    req.onerror = () => { clearTimeout(timer); reject(req.error); };
   });
   return dbPromise;
 }
 
 async function run<T>(store: string, mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
-  const db = await open();
+  const db = await openDb();
   return new Promise((resolve, reject) => {
     const req = fn(db.transaction(store, mode).objectStore(store));
     req.onsuccess = () => resolve(req.result);

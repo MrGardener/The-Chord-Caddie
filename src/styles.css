@@ -283,3 +283,5 @@ main { flex: 1; min-height: 0; overflow: auto; }
 @media (max-width: 520px) {
   .legend, .chord-card { flex-direction: column; align-items: center; }
 }
+
+.loading { padding: 2rem 1rem; text-align: center; }
