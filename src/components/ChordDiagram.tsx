@@ -1,9 +1,18 @@
 import type { Instrument } from '../instruments/types';
+import { assignFingers } from '../instruments/fingers';
 
 const FRETS = 5;
 
-/** Generic fretboard diagram: any instrument with strings and a fingering. */
-export function ChordDiagram({ name, instrument }: { name: string; instrument: Instrument }) {
+interface Props {
+  name: string;
+  instrument: Instrument;
+  large?: boolean;
+  /** Makes the diagram a button (e.g. "show me how to play this"). */
+  onOpen?: () => void;
+}
+
+/** Fretboard diagram for any instrument: dots carry finger numbers (1 index … 4 pinky). */
+export function ChordDiagram({ name, instrument, large, onOpen }: Props) {
   const f = instrument.voicing(name);
   const strings = instrument.stringNames.length;
   const w = 20 + (strings - 1) * 14 + 20;
@@ -11,24 +20,20 @@ export function ChordDiagram({ name, instrument }: { name: string; instrument: I
   const x = (s: number) => 20 + s * 14;
   const top = 34;
   const gap = 16;
+  const cls = `diagram ${large ? 'large' : ''}`;
 
-  if (!f) {
+  const body = !f ? (
+    <div className="diagram-missing">No shape found</div>
+  ) : (() => {
+    const fingers = assignFingers(f.frets) ?? f.frets.map(() => null);
+    const fretted = f.frets.filter((n): n is number => n !== null && n > 0);
+    const maxFret = Math.max(0, ...fretted);
+    const base = maxFret > FRETS ? Math.min(...fretted) : 1;
+    const y = (fret: number) => top + (fret - base + 0.5) * gap;
+    const barre = fingers.map((g, s) => (g === 1 ? s : -1)).filter((s) => s >= 0);
+    const hasBarre = barre.length > 1;
+
     return (
-      <figure className="diagram">
-        <figcaption>{name}</figcaption>
-        <div className="diagram-missing">No diagram</div>
-      </figure>
-    );
-  }
-
-  const fretted = f.frets.filter((n): n is number => n !== null && n > 0);
-  const maxFret = Math.max(0, ...fretted);
-  const base = maxFret > FRETS ? Math.min(...fretted) : 1;
-  const y = (fret: number) => top + (fret - base + 0.5) * gap;
-
-  return (
-    <figure className="diagram">
-      <figcaption>{name}</figcaption>
       <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label={`${name} chord diagram`}>
         {base === 1 ? (
           <rect x={x(0)} y={top - 4} width={x(strings - 1) - x(0)} height={4} className="nut" />
@@ -49,22 +54,39 @@ export function ChordDiagram({ name, instrument }: { name: string; instrument: I
         {instrument.stringNames.map((n, s) => (
           <text key={'n' + s} x={x(s)} y={top + FRETS * gap + 13} textAnchor="middle" className="string-name">{n}</text>
         ))}
-        {f.barre !== undefined && (() => {
-          const covered = f.frets.map((n, i) => (n === f.barre ? i : -1)).filter((i) => i >= 0);
-          return covered.length > 1 ? (
-            <rect x={x(covered[0]) - 6} y={y(f.barre) - 6} width={x(covered[covered.length - 1]) - x(covered[0]) + 12} height={12} rx={6} className="dot" />
-          ) : null;
-        })()}
+        {hasBarre && (
+          <g>
+            <rect x={x(barre[0]) - 6.5} y={y(f.frets[barre[0]]!) - 6.5} width={x(barre[barre.length - 1]) - x(barre[0]) + 13} height={13} rx={6.5} className="dot" />
+            <text x={(x(barre[0]) + x(barre[barre.length - 1])) / 2} y={y(f.frets[barre[0]]!) + 3.5} textAnchor="middle" className="finger">1</text>
+          </g>
+        )}
         {f.frets.map((n, s) =>
           n === null ? (
             <text key={'m' + s} x={x(s)} y={top - 10} textAnchor="middle" className="marker">×</text>
           ) : n === 0 ? (
             <circle key={'o' + s} cx={x(s)} cy={top - 14} r={4} className="open" />
-          ) : (
-            <circle key={'d' + s} cx={x(s)} cy={y(n)} r={5.5} className="dot" />
+          ) : hasBarre && fingers[s] === 1 ? null : (
+            <g key={'d' + s}>
+              <circle cx={x(s)} cy={y(n)} r={6.5} className="dot" />
+              {fingers[s] && <text x={x(s)} y={y(n) + 3.5} textAnchor="middle" className="finger">{fingers[s]}</text>}
+            </g>
           ),
         )}
       </svg>
-    </figure>
+    );
+  })();
+
+  const content = (
+    <>
+      <figcaption>{name}</figcaption>
+      {body}
+    </>
+  );
+  return onOpen ? (
+    <button className={`${cls} diagram-btn`} onClick={onOpen} aria-label={`How to play ${name}`}>
+      {content}
+    </button>
+  ) : (
+    <figure className={cls}>{content}</figure>
   );
 }

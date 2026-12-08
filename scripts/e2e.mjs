@@ -197,6 +197,25 @@ try {
   await page.locator('.song-item', { hasText: 'Porch Light' }).click();
   check('diagram instrument is remembered', (await page.getByLabel('Chord shapes for').inputValue()) === 'charango');
   await page.getByLabel('Chord shapes for').selectOption('guitar');
+  check('diagrams show finger numbers', (await page.locator('.side .diagram .finger').count()) > 0);
+
+  // Chords section: open a song chord, read the steps, switch instrument
+  await page.locator('.side .diagram-btn').first().click();
+  const heading = await page.locator('.chord-card h3').innerText();
+  check('tapping a song chord opens how to play it', heading === 'How to play G on the guitar', heading);
+  await page.locator('.how-to-read summary').click();
+  check('diagram legend explains the symbols', (await page.locator('.how-to-read').innerText()).includes("don't play"));
+  await page.getByRole('group', { name: 'Root' }).getByRole('button', { name: 'D', exact: true }).click();
+  const steps = await page.locator('.steps li').allTextContents();
+  check('step-by-step fingers for D', steps[0] === 'Index finger (1): 2nd fret of the G string' && steps.some((x) => x.includes("Don't play")), steps.join(' | '));
+  await page.getByRole('group', { name: 'Type' }).getByRole('button', { name: 'Minor' }).click();
+  check('picker builds Dm', (await page.locator('.chord-card h3').innerText()) === 'How to play Dm on the guitar');
+  await page.screenshot({ path: 'test-results/chords.png', fullPage: true });
+  await page.locator('.chords-view select').selectOption('charango');
+  const ch = await page.locator('.steps li').allTextContents();
+  check('charango steps talk about pairs', ch.some((x) => x.includes('pair')), ch.join(' | '));
+  await page.locator('.chords-view select').selectOption('guitar');
+  await page.getByRole('button', { name: /Songs/ }).click();
   await page.getByRole('button', { name: /Songs/ }).click();
 
   // Tuner: guitar, ukulele and charango

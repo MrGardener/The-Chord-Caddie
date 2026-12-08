@@ -64,5 +64,6 @@ export const guitar: Instrument = {
   id: 'guitar',
   name: 'Guitar',
   stringNames: ['E', 'A', 'D', 'G', 'B', 'E'],
+  stringLabels: ['low E string', 'A string', 'D string', 'G string', 'B string', 'high E string'],
   voicing: guitarVoicing,
 };

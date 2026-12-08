@@ -15,6 +15,7 @@ An offline-first chord chart app for beginner and everyday guitarists. It instal
 - **Made for playing:** the screen stays on while a song is open. Turn the phone sideways for a full-screen chart showing only lyrics and chords, with a small play/speed control; tap the song to pause or continue. Everything else is in portrait.
 - **Tuner:** uses the microphone, for guitar, ukulele and charango. A steadied needle and plain advice (tighten or loosen the peg, a little or more). You can lock a string. Guitar: Standard, Drop D, Half-Step Down, Open G, Open D, DADGAD. Ukulele: Standard, Low G, Baritone, D. Charango: Standard.
 - **Chord diagrams for guitar, ukulele or charango:** pick the instrument above the diagrams. Charango diagrams show the five string pairs.
+- **Chords section:** every chord for guitar, ukulele or charango, with finger numbers, a guide to reading diagrams, and step-by-step instructions ("Ring finger (3): 3rd fret of the A string"). Tap any chord in a song to open it here.
 - **Songs you can already play:** other saved songs that use the same chords or a related key.
 - **Find more songs (online):** well-known songs that pair with the current one. Search for the chart, then import it to play offline.
 

@@ -6,6 +6,7 @@ export const ukulele: Instrument = {
   id: 'ukulele',
   name: 'Ukulele',
   stringNames: ['G', 'C', 'E', 'A'],
+  stringLabels: ['G string', 'C string', 'E string', 'A string'],
   voicing: voicer([67, 60, 64, 69]),
 };
 
@@ -14,6 +15,7 @@ export const charango: Instrument = {
   id: 'charango',
   name: 'Charango',
   stringNames: ['G', 'C', 'E', 'A', 'E'],
+  stringLabels: ['5th pair (G)', '4th pair (C)', '3rd pair (E)', '2nd pair (A)', '1st pair (E)'],
   doubled: true,
   voicing: voicer([67, 72, 64, 69, 76]),
 };

@@ -46,6 +46,10 @@ Whenever the owner gives an instruction, check whether it is reusable (a prefere
 - In landscape, tapping the song pauses / continues scrolling.
 - Pressing Scroll counts in first (configurable, default 5 s) so the player can get ready before the first line moves.
 
+## Learning chords
+- The owner is learning guitar, ukulele and charango. Diagrams must explain themselves: finger numbers in every dot (1 index … 4 pinky), a "How to read a chord diagram" guide, and step-by-step instructions in words (`describeShape`).
+- Fingering rules (`src/instruments/fingers.ts`): separate fingers in fret order; barre only when a shape needs it and no open string lies under it; one finger per fret over a barre.
+
 ## Tuner
 - The owner plays a charango (10 strings in 5 pairs). Chord diagrams exist for guitar, ukulele and charango (shapes found from the tuning by `src/instruments/search.ts`; charango drawn as paired lines).
 - Instruments: guitar, ukulele (standard high G, low G, baritone, D) and charango (G C E A E, octave-paired middle course). The owner plays more than guitar: chord charts and diagrams for ukulele/charango are a likely next request (the `Instrument` interface is the seam).

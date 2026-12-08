@@ -8,9 +8,10 @@ import { Library } from './components/Library';
 import { Importer } from './components/Importer';
 import { SongView } from './components/SongView';
 import { Tuner } from './components/Tuner';
+import { ChordsView } from './components/ChordsView';
 import { Handoff, readHandoff } from './lib/handoff';
 
-type Tab = 'library' | 'import' | 'song' | 'tuner';
+type Tab = 'library' | 'import' | 'song' | 'chords' | 'tuner';
 
 interface Settings { align: AlignMode; speed: number; startDelay: number; fontSize: number; proxy: string; tuning: string; chordInstrument: string }
 const DEFAULTS: Settings = { align: 'char', speed: 30, startDelay: 5, fontSize: 16, proxy: '', tuning: 'standard', chordInstrument: 'guitar' };
@@ -24,6 +25,7 @@ export function App() {
   const [settings, setSettings] = useState<Settings>(DEFAULTS);
   const [prefill, setPrefill] = useState<{ title: string; artist: string } | undefined>();
   const [ready, setReady] = useState(false);
+  const [chordFocus, setChordFocus] = useState<string | undefined>();
 
   useEffect(() => {
     if (incoming) history.replaceState(null, '', location.pathname);
@@ -60,6 +62,7 @@ export function App() {
     { id: 'library', label: 'Songs', icon: '♫' },
     ...(current ? [{ id: 'song' as Tab, label: 'Play', icon: '▶' }] : []),
     { id: 'import', label: 'Add', icon: '+' },
+    { id: 'chords', label: 'Chords', icon: '▦' },
     { id: 'tuner', label: 'Tuner', icon: '◎' },
   ];
 
@@ -100,6 +103,13 @@ export function App() {
               open(s.id);
             }}
           />
+        ) : tab === 'chords' ? (
+          <ChordsView
+            key={chordFocus ?? 'none'}
+            focus={chordFocus}
+            instrumentId={settings.chordInstrument}
+            onInstrument={(id) => set('chordInstrument', id)}
+          />
         ) : tab === 'tuner' ? (
           <Tuner tuningId={settings.tuning} onTuning={(id) => set('tuning', id)} />
         ) : current ? (
@@ -113,6 +123,7 @@ export function App() {
             fontSize={settings.fontSize}
             chordInstrument={settings.chordInstrument}
             onChordInstrument={(id) => set('chordInstrument', id)}
+            onShowChord={(name) => { setChordFocus(name); setTab('chords'); }}
             onChange={save}
             onAlign={(a) => set('align', a)}
             onSpeed={(n) => set('speed', n)}

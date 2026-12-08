@@ -1,6 +1,7 @@
 // Finds the easiest shape for any chord on any tuning: every string played, every chord note
 // present (the 5th may be left out), at most four fingers, as low on the neck as possible.
 import type { Fingering } from './types';
+import { assignFingers } from './fingers';
 import { Chord, parseChord } from '../lib/theory/chord';
 import { toNormal } from '../lib/theory/arrangement';
 
@@ -20,15 +21,6 @@ export function chordTones(c: Chord): number[] {
 
 const MAX_FRET = 12;
 const SPAN = 4; // frets above the lowest fretted note; wider shapes cost more, so they are a last resort
-
-function fingersNeeded(frets: number[]): number {
-  const fretted = frets.filter((f) => f > 0);
-  if (!fretted.length) return 0;
-  const low = Math.min(...fretted);
-  const atLow = fretted.filter((f) => f === low).length;
-  // Several strings on the lowest fret can share one finger (a barre).
-  return fretted.length - (atLow > 1 ? atLow - 1 : 0);
-}
 
 function cost(frets: number[]): number {
   const fretted = frets.filter((f) => f > 0);
@@ -53,7 +45,7 @@ export function findVoicing(tuning: number[], chord: Chord): Fingering | null {
         const sounding = new Set(frets.map((f, s) => (tuning[s] + f) % 12));
         const missing = tones.filter((t) => !sounding.has(t));
         if (missing.length > 1 || (missing.length === 1 && (missing[0] !== fifth || tones.length < 4))) return;
-        if (fingersNeeded(frets) > 4) return;
+        if (!assignFingers(frets)) return; // needs more than four fingers
         const c = cost(frets) + missing.length * 4;
         if (!best || c < best.cost) best = { frets: [...frets], cost: c };
         return;
@@ -64,10 +56,9 @@ export function findVoicing(tuning: number[], chord: Chord): Fingering | null {
   }
   if (!best) return null;
   const found: number[] = (best as { frets: number[] }).frets;
-  const fretted = found.filter((f) => f > 0);
-  const low = fretted.length ? Math.min(...fretted) : 0;
-  const barre = fretted.filter((f) => f === low).length > 2 && low > 0 ? low : undefined;
-  return barre ? { frets: found, barre } : { frets: found };
+  const fingers = assignFingers(found)!;
+  const barreFret = fingers.filter((x) => x === 1).length > 1 ? found[fingers.indexOf(1)] : undefined;
+  return barreFret ? { frets: found, barre: barreFret } : { frets: found };
 }
 
 /** Memoised lookup by chord name for one tuning. */

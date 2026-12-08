@@ -10,6 +10,8 @@ export interface Instrument {
   id: string;
   name: string;
   stringNames: string[];
+  /** Names used in instructions, e.g. "low E string" or "3rd pair (E)". */
+  stringLabels?: string[];
   /** Strings come in pairs (courses), drawn as double lines. */
   doubled?: boolean;
   voicing(chordName: string): Fingering | null;

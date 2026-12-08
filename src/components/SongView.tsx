@@ -25,6 +25,7 @@ interface Props {
   /** Instrument for the chord diagrams. */
   chordInstrument: string;
   onChordInstrument: (id: string) => void;
+  onShowChord: (name: string) => void;
   onChange: (s: Song) => void;
   onAlign: (a: AlignMode) => void;
   onSpeed: (n: number) => void;
@@ -322,9 +323,9 @@ export function SongView(p: Props) {
               {INSTRUMENTS.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}
             </select>
           </label>
-          {p.chordInstrument === 'charango' && <p className="hint">Each line is a pair of strings: press both.</p>}
+          <p className="hint">Numbers are fingers: 1 index, 2 middle, 3 ring, 4 pinky.{p.chordInstrument === 'charango' && ' Each double line is a pair of strings: press both.'} Tap a chord to see how to play it.</p>
           <div className="diagrams">
-            {view.used.map((n) => <ChordDiagram key={n} name={n} instrument={instrumentById(p.chordInstrument)} />)}
+            {view.used.map((n) => <ChordDiagram key={n} name={n} instrument={instrumentById(p.chordInstrument)} onOpen={() => p.onShowChord(n)} />)}
           </div>
         </SidePanel>
         )}
