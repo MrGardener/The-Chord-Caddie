@@ -125,6 +125,27 @@ try {
   await page.locator('.song-item', { hasText: 'Porch Light' }).click();
   check('edits are saved', (await chordsOf(page.locator('.chart .line').nth(0))) === 'G A');
 
+  // Count-in before scrolling
+  const chartTop = () => page.locator('.chart').evaluate((el) => el.scrollTop);
+  await page.getByLabel('Start after').selectOption('2');
+  await page.locator('.chart').evaluate((el) => (el.scrollTop = 0));
+  await page.getByRole('button', { name: 'Start scrolling' }).click();
+  check('count-in shows the seconds left', (await page.locator('.count-in span').innerText()) === '2');
+  await page.waitForTimeout(1200);
+  check('no scrolling during the count-in', (await chartTop()) === 0, String(await chartTop()));
+  await page.getByRole('button', { name: 'Pause scrolling' }).waitFor({ timeout: 3000 });
+  await page.waitForTimeout(800);
+  check('scrolling starts after the count-in', (await chartTop()) > 0, String(await chartTop()));
+  await page.getByRole('button', { name: 'Pause scrolling' }).click();
+  await page.getByRole('button', { name: 'Start scrolling' }).click();
+  await page.getByRole('button', { name: 'Cancel count-in' }).click();
+  await page.waitForTimeout(2500);
+  check('pressing during the count-in cancels it', await page.getByRole('button', { name: 'Start scrolling' }).isVisible());
+  await page.reload();
+  await page.locator('.song-item', { hasText: 'Porch Light' }).click();
+  check('count-in setting is remembered', (await page.getByLabel('Start after').inputValue()) === '2');
+  await page.getByLabel('Start after').selectOption('0');
+
   // Smart chorus: bare [Chorus] jumps up, then returns
   const refTop = await page.locator('.section.ref').evaluate((e) => e.offsetTop);
   await page.locator('.chart').evaluate((el, top) => (el.scrollTop = top - el.clientHeight * 0.3 - 30), refTop);

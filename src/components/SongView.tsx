@@ -19,10 +19,13 @@ interface Props {
   library: Song[];
   align: AlignMode;
   speed: number;
+  /** Seconds to count in before scrolling starts. */
+  startDelay: number;
   fontSize: number;
   onChange: (s: Song) => void;
   onAlign: (a: AlignMode) => void;
   onSpeed: (n: number) => void;
+  onStartDelay: (n: number) => void;
   onFontSize: (n: number) => void;
   onOpen: (id: string) => void;
   onFindSong: (title: string, artist: string) => void;
@@ -50,11 +53,23 @@ export function SongView(p: Props) {
     return () => portrait.removeEventListener('change', onTurn);
   }, []);
 
+  // Count-in: seconds left before scrolling starts, or null.
+  const [countdown, setCountdown] = useState<number | null>(null);
+  useEffect(() => {
+    if (countdown === null) return;
+    if (countdown <= 0) { setCountdown(null); setPlaying(true); return; }
+    const t = window.setTimeout(() => setCountdown(countdown - 1), 1000);
+    return () => window.clearTimeout(t);
+  }, [countdown, setPlaying]);
+
   const toggleScroll = () => {
-    if (!playing && window.matchMedia('(orientation: landscape)').matches && !document.fullscreenElement) {
+    if (countdown !== null) { setCountdown(null); return; } // cancel the count-in
+    if (playing) { setPlaying(false); return; }
+    if (window.matchMedia('(orientation: landscape)').matches && !document.fullscreenElement) {
       document.documentElement.requestFullscreen?.().catch(() => undefined);
     }
-    setPlaying(!playing);
+    if (p.startDelay > 0) setCountdown(p.startDelay);
+    else setPlaying(true);
   };
 
   const setPrefs = (patch: Partial<SongPrefs>) => p.onChange({ ...song, prefs: { ...song.prefs, ...patch }, updatedAt: Date.now() });
@@ -195,6 +210,13 @@ export function SongView(p: Props) {
 
         {alignToggle}
 
+        <label className="group" title="Time to get ready after pressing Scroll">
+          Start after
+          <select aria-label="Start after" value={p.startDelay} onChange={(e) => p.onStartDelay(Number(e.target.value))}>
+            {[0, 2, 3, 5, 8, 10, 15].map((n) => <option key={n} value={n}>{n ? `${n} s` : 'Off'}</option>)}
+          </select>
+        </label>
+
         <div className="group" aria-label="Text size">
           <button aria-label="Smaller text" onClick={() => p.onFontSize(Math.max(11, p.fontSize - 1))}>A−</button>
           <button aria-label="Larger text" onClick={() => p.onFontSize(Math.min(28, p.fontSize + 1))}>A+</button>
@@ -287,6 +309,12 @@ export function SongView(p: Props) {
       )}
 
       {jumpNote && <div className="jump-note" role="status">{jumpNote}</div>}
+      {countdown !== null && countdown > 0 && (
+        <div className="count-in" role="status" aria-live="assertive">
+          <span>{countdown}</span>
+          <small>Get ready…</small>
+        </div>
+      )}
 
       <div className="playbar">
         {textEdit ? (
@@ -306,8 +334,8 @@ export function SongView(p: Props) {
           </>
         ) : (
           <>
-            <button className="primary" onClick={toggleScroll} aria-label={playing ? 'Pause scrolling' : 'Start scrolling'}>
-              {playing ? '❚❚ Pause' : '▶ Scroll'}
+            <button className="primary" onClick={toggleScroll} aria-label={countdown !== null ? 'Cancel count-in' : playing ? 'Pause scrolling' : 'Start scrolling'}>
+              {countdown !== null ? `✕ ${countdown}` : playing ? '❚❚ Pause' : '▶ Scroll'}
             </button>
             <button aria-label="Slower" onClick={() => p.onSpeed(Math.max(5, p.speed - 5))}>−</button>
             <span className="val">{p.speed} px/s</span>

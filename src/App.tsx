@@ -12,8 +12,8 @@ import { Handoff, readHandoff } from './lib/handoff';
 
 type Tab = 'library' | 'import' | 'song' | 'tuner';
 
-interface Settings { align: AlignMode; speed: number; fontSize: number; proxy: string; tuning: string }
-const DEFAULTS: Settings = { align: 'char', speed: 30, fontSize: 16, proxy: '', tuning: 'standard' };
+interface Settings { align: AlignMode; speed: number; startDelay: number; fontSize: number; proxy: string; tuning: string }
+const DEFAULTS: Settings = { align: 'char', speed: 30, startDelay: 5, fontSize: 16, proxy: '', tuning: 'standard' };
 
 export function App() {
   // A song sent by the page button or the share sheet arrives in the address.
@@ -109,10 +109,12 @@ export function App() {
             library={songs}
             align={settings.align}
             speed={settings.speed}
+            startDelay={settings.startDelay}
             fontSize={settings.fontSize}
             onChange={save}
             onAlign={(a) => set('align', a)}
             onSpeed={(n) => set('speed', n)}
+            onStartDelay={(n) => set('startDelay', n)}
             onFontSize={(n) => set('fontSize', n)}
             onOpen={open}
             onFindSong={(title, artist) => { setPrefill({ title, artist }); setTab('import'); }}

@@ -225,3 +225,11 @@ main { flex: 1; min-height: 0; overflow: auto; }
 .chart.editing .line .chords { min-height: 1.35em; }
 .text-edit { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: .5rem; padding: .5rem 1rem; }
 .text-edit textarea { flex: 1; min-height: 12rem; white-space: pre; overflow: auto; font-size: .95rem; line-height: 1.35; }
+
+/* ---------- Count-in before scrolling ---------- */
+.count-in {
+  position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: .25rem;
+  pointer-events: none; background: color-mix(in srgb, var(--bg) 55%, transparent);
+}
+.count-in span { font-size: clamp(4rem, 22vmin, 9rem); font-weight: 800; line-height: 1; color: var(--accent); }
+.count-in small { font-size: 1.1rem; font-weight: 700; }
