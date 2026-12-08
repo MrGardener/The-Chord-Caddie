@@ -289,9 +289,12 @@ try {
   await page.locator('.song-item', { hasText: 'Porch Light' }).click();
   check('strum pattern is remembered', (await page.getByLabel('Strumming pattern', { exact: true }).inputValue()) === 'folk');
   await page.getByRole('button', { name: /Practice/ }).click();
-  const nowA = await page.locator('[data-testid="strum-strip"] .now').count();
-  await page.waitForTimeout(900);
-  check('practice lights up the beat', nowA === 1 && (await page.locator('[data-testid="strum-strip"] .now').count()) === 1);
+  const lit = page.locator('[data-testid="strum-strip"] .now');
+  const litIndex = () => lit.evaluate((el) => [...el.parentElement.children].indexOf(el)).catch(() => -1);
+  const firstLit = await lit.waitFor({ timeout: 3000 }).then(litIndex, () => -1);
+  await page.waitForTimeout(500);
+  const laterLit = await litIndex();
+  check('practice lights up the beat and moves on', firstLit >= 0 && laterLit >= 0 && laterLit !== firstLit, `${firstLit} → ${laterLit}`);
   await page.getByRole('button', { name: /Practice|Stop/ }).first().click();
   await page.setViewportSize({ width: 844, height: 390 });
   await page.getByRole('button', { name: 'Scroll', exact: true }).click().catch(() => {});
