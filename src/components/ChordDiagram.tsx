@@ -1,4 +1,4 @@
-import type { Instrument } from '../instruments/types';
+import type { Fingering, Instrument } from '../instruments/types';
 import { assignFingers } from '../instruments/fingers';
 
 const FRETS = 5;
@@ -7,13 +7,15 @@ interface Props {
   name: string;
   instrument: Instrument;
   large?: boolean;
+  /** Shape to draw instead of the instrument's usual one. */
+  fingering?: Fingering | null;
   /** Makes the diagram a button (e.g. "show me how to play this"). */
   onOpen?: () => void;
 }
 
 /** Fretboard diagram for any instrument: dots carry finger numbers (1 index … 4 pinky). */
-export function ChordDiagram({ name, instrument, large, onOpen }: Props) {
-  const f = instrument.voicing(name);
+export function ChordDiagram({ name, instrument, large, onOpen, fingering }: Props) {
+  const f = fingering !== undefined ? fingering : instrument.voicing(name);
   const strings = instrument.stringNames.length;
   const w = 20 + (strings - 1) * 14 + 20;
   const h = 132;
@@ -25,7 +27,7 @@ export function ChordDiagram({ name, instrument, large, onOpen }: Props) {
   const body = !f ? (
     <div className="diagram-missing">No shape found</div>
   ) : (() => {
-    const fingers = assignFingers(f.frets) ?? f.frets.map(() => null);
+    const fingers = f.fingers ?? assignFingers(f.frets) ?? f.frets.map(() => null);
     const fretted = f.frets.filter((n): n is number => n !== null && n > 0);
     const maxFret = Math.max(0, ...fretted);
     const base = maxFret > FRETS ? Math.min(...fretted) : 1;

@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { INSTRUMENTS, instrumentById } from '../instruments';
 import { describeShape } from '../instruments/fingers';
+import { shapeOptions, oneFingerChords, ShapeKind } from '../instruments/options';
 import { ChordDiagram } from './ChordDiagram';
 import { parseChord, noteName } from '../lib/theory/chord';
 
@@ -29,9 +30,23 @@ function pickerParts(name: string): { root: string; type: string | null } {
 
 export function ChordsView({ instrumentId, onInstrument, focus }: Props) {
   const instrument = instrumentById(instrumentId);
-  const [name, setName] = useState(focus ?? 'C');
+  const [name, setNameState] = useState(focus ?? 'C');
+  const [pick, setPick] = useState(0);
   const parts = pickerParts(name);
-  const shape = instrument.voicing(name);
+  const options = useMemo(() => shapeOptions(instrument, name), [instrument, name]);
+  const chosen = options[Math.min(pick, options.length - 1)];
+  const shape = chosen?.fingering ?? null;
+  const oneFinger = useMemo(() => oneFingerChords(instrument), [instrument]);
+  const example = useMemo(() => {
+    const moved = shapeOptions(instrument, 'A').find((o) => o.title.startsWith('G shape'));
+    return moved ? { from: instrument.voicing('G'), to: moved.fingering } : null;
+  }, [instrument]);
+
+  const setName = (n: string, kind?: ShapeKind) => {
+    setNameState(n);
+    setPick(kind ? Math.max(0, shapeOptions(instrument, n).findIndex((o) => o.kind === kind)) : 0);
+  };
+  const toTop = () => document.querySelector('main')?.scrollTo({ top: 0, behavior: 'smooth' });
 
   return (
     <section className="chords-view">
@@ -55,9 +70,10 @@ export function ChordsView({ instrumentId, onInstrument, focus }: Props) {
       </div>
 
       <div className="chord-card">
-        <ChordDiagram name={name} instrument={instrument} large />
+        <ChordDiagram name={name} instrument={instrument} fingering={shape} large />
         <div>
           <h3>How to play {name} on the {instrument.name.toLowerCase()}</h3>
+          {chosen && options.length > 1 && <p className="way-note"><strong>{chosen.title}:</strong> {chosen.note}</p>}
           {shape ? (
             <ol className="steps">
               {describeShape(instrument, shape).map((s) => <li key={s}>{s}</li>)}
@@ -68,6 +84,20 @@ export function ChordsView({ instrumentId, onInstrument, focus }: Props) {
           <p className="hint">Press with your fingertips, arched so they don't touch the other strings. Play each string one by one to check it rings clearly, then strum.</p>
         </div>
       </div>
+
+      {options.length > 1 && (
+        <div className="ways">
+          <h3>Other ways to play {name}</h3>
+          <div className="diagrams ways-list" role="group" aria-label={`Ways to play ${name}`}>
+            {options.map((o, i) => (
+              <button key={o.title} className={`way ${i === pick ? 'on' : ''}`} aria-pressed={i === pick} onClick={() => setPick(i)}>
+                <ChordDiagram name={name} instrument={instrument} fingering={o.fingering} />
+                <span>{o.title}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       <details className="how-to-read" open={!focus}>
         <summary>How to read a chord diagram</summary>
@@ -84,9 +114,32 @@ export function ChordsView({ instrumentId, onInstrument, focus }: Props) {
         </div>
       </details>
 
+      <details className="how-to-read moving">
+        <summary>Moving a shape up the neck</summary>
+        <ul>
+          <li>Each fret is a half step. Slide a whole shape <strong>1 fret</strong> toward the body and you get the next chord up: G → G# → <strong>A</strong>. Two frets up = two half steps, so the <strong>G shape 2 frets up is an A</strong>.</li>
+          <li>Open strings can't slide with your hand, so your <strong>index finger lies across the neck</strong> where the open strings were (a barre), and your other fingers make the shape one number higher (1 → 2, 2 → 3, 3 → 4).</li>
+          <li>Shapes with no open strings simply slide as they are.</li>
+          <li>Every chord shows these under <strong>Other ways to play</strong>: the same chord higher on the neck, with the shape it comes from.</li>
+        </ul>
+        {example?.from && (
+          <div className="diagrams">
+            <ChordDiagram name="G" instrument={instrument} fingering={example.from} />
+            <span className="arrow" aria-hidden="true">→ 2 frets up →</span>
+            <ChordDiagram name="A" instrument={instrument} fingering={example.to} onOpen={() => { setName('A', 'moved'); toTop(); }} />
+          </div>
+        )}
+      </details>
+
       <h3>Start with these</h3>
       <div className="diagrams beginner">
-        {BEGINNER.map((c) => <ChordDiagram key={c} name={c} instrument={instrument} onOpen={() => { setName(c); document.querySelector('main')?.scrollTo({ top: 0, behavior: 'smooth' }); }} />)}
+        {BEGINNER.map((c) => <ChordDiagram key={c} name={c} instrument={instrument} onOpen={() => { setName(c); toTop(); }} />)}
+      </div>
+
+      <h3>One-finger chords</h3>
+      <p className="hint">Chords you can play with a single finger: one fingertip, or your index finger lying flat across several strings like a little bridge.</p>
+      <div className="diagrams beginner one-finger">
+        {oneFinger.map((c) => <ChordDiagram key={c.name} name={c.name} instrument={instrument} fingering={c.f} onOpen={() => { setName(c.name, 'one-finger'); toTop(); }} />)}
       </div>
     </section>
   );

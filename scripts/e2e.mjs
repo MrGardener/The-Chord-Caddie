@@ -203,14 +203,29 @@ try {
   await page.locator('.side .diagram-btn').first().click();
   const heading = await page.locator('.chord-card h3').innerText();
   check('tapping a song chord opens how to play it', heading === 'How to play G on the guitar', heading);
-  await page.locator('.how-to-read summary').click();
-  check('diagram legend explains the symbols', (await page.locator('.how-to-read').innerText()).includes("don't play"));
+  await page.locator('.how-to-read summary').first().click();
+  check('diagram legend explains the symbols', (await page.locator('.how-to-read').first().innerText()).includes("don't play"));
   await page.getByRole('group', { name: 'Root' }).getByRole('button', { name: 'D', exact: true }).click();
   const steps = await page.locator('.steps li').allTextContents();
   check('step-by-step fingers for D', steps[0] === 'Index finger (1): 2nd fret of the G string' && steps.some((x) => x.includes("Don't play")), steps.join(' | '));
   await page.getByRole('group', { name: 'Type' }).getByRole('button', { name: 'Minor' }).click();
   check('picker builds Dm', (await page.locator('.chord-card h3').innerText()) === 'How to play Dm on the guitar');
   await page.screenshot({ path: 'test-results/chords.png', fullPage: true });
+
+  // Other ways to play: easy, one finger, shapes moved up the neck
+  await page.getByRole('group', { name: 'Type' }).getByRole('button', { name: 'Major' }).click();
+  await page.getByRole('group', { name: 'Root' }).getByRole('button', { name: 'A', exact: true }).click();
+  const ways = await page.getByRole('group', { name: 'Ways to play A' }).locator('.way span').allTextContents();
+  check('A shows other ways, including the G shape moved up', ways[0] === 'Usual way' && ways.includes('G shape, 2 frets up'), ways.join(' | '));
+  await page.locator('.way', { hasText: 'G shape, 2 frets up' }).click();
+  const moved = await page.locator('.chord-card').innerText();
+  check('moved shape explains the barre', moved.includes('lay it flat across the 2nd fret') && moved.includes('where G had open strings'), moved);
+  await page.locator('.how-to-read.moving summary').click();
+  check('moving shapes explainer shows G to A', (await page.locator('.moving .diagram').count()) === 2);
+  await page.locator('.one-finger .diagram-btn', { hasText: 'Am' }).first().click();
+  const one = await page.locator('.chord-card').innerText();
+  check('one-finger chords open their one-finger way', one.includes('How to play Am') && one.includes('like a little bridge'), one);
+  await page.screenshot({ path: 'test-results/ways.png', fullPage: true });
   await page.locator('.chords-view select').selectOption('charango');
   const ch = await page.locator('.steps li').allTextContents();
   check('charango steps talk about pairs', ch.some((x) => x.includes('pair')), ch.join(' | '));

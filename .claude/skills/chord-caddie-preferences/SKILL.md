@@ -48,6 +48,7 @@ Whenever the owner gives an instruction, check whether it is reusable (a prefere
 
 ## Learning chords
 - The owner is learning guitar, ukulele and charango. Diagrams must explain themselves: finger numbers in every dot (1 index … 4 pinky), a "How to read a chord diagram" guide, and step-by-step instructions in words (`describeShape`).
+- Every chord offers **other ways to play** it on every instrument (`src/instruments/options.ts`): the usual shape, an easy version (fewer fingers; guitar may skip low strings), a one-finger version (one fingertip, or the index finger flat across strings "like a little bridge"), and open shapes moved up the neck (G shape 2 frets up = A, with the index finger as a barre where the open strings were). A "One-finger chords" list and a "Moving a shape up the neck" explainer live in the Chords tab.
 - Fingering rules (`src/instruments/fingers.ts`): separate fingers in fret order; barre only when a shape needs it and no open string lies under it; one finger per fret over a barre.
 
 ## Tuner

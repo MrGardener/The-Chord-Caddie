@@ -65,5 +65,7 @@ export const guitar: Instrument = {
   name: 'Guitar',
   stringNames: ['E', 'A', 'D', 'G', 'B', 'E'],
   stringLabels: ['low E string', 'A string', 'D string', 'G string', 'B string', 'high E string'],
+  tuning: [40, 45, 50, 55, 59, 64],
+  skipLowStrings: true,
   voicing: guitarVoicing,
 };

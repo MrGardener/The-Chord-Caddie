@@ -100,3 +100,4 @@ Phase 1 shipped in four verified increments: theory and parsing engine, then tun
 
 - **Chord complexity tie-break in version picking.** "Fewest distinct chords" alone couldn't tell `G D Em` from `Gmaj7 Dsus4/F# Em9`.
 - **`ignoreVary` in the service worker.** The hand-written worker missed cached assets when a host sends `Vary: Origin`. Found by the offline e2e check.
+- **Other ways to play a chord** (`src/instruments/options.ts`). No new chord tables. The easy and one-finger versions are searched from each instrument's tuning, and the "moved up the neck" versions reuse the instrument's own open shapes, sliding them up and turning the open strings into a barre. Kept as one small module working on any instrument with a tuning.

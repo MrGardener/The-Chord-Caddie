@@ -19,6 +19,29 @@ export function assignFingers(frets: (number | null)[]): Fingers | null {
   return place(frets, fretted, false) ?? place(frets, fretted, true);
 }
 
+/**
+ * The fewest fingers for a shape: a barre when it saves fingers (x02220: one finger across
+ * three strings), otherwise separate fingers.
+ */
+export function easiestFingers(frets: (number | null)[]): Fingers | null {
+  const fretted = frets.map((f, s) => ({ f: f ?? 0, s })).filter((n) => n.f > 0);
+  if (!fretted.length) return frets.map(() => null);
+  const separate = place(frets, fretted, false);
+  let barre = place(frets, fretted, true);
+  // Only a clean barre: no other finger presses a string under it.
+  if (barre) {
+    const under = barre.map((x, s) => (x === 1 ? s : -1)).filter((s) => s >= 0);
+    if (barre.slice(under[0], under[under.length - 1] + 1).some((x) => x !== 1)) barre = null;
+  }
+  if (!separate || !barre) return separate ?? barre;
+  return fingerCount(barre) < fingerCount(separate) ? barre : separate;
+}
+
+/** How many fingers a shape uses (a barre counts once). */
+export function fingerCount(fingers: Fingers): number {
+  return new Set(fingers.filter((x) => x !== null)).size;
+}
+
 function place(frets: (number | null)[], fretted: { f: number; s: number }[], barre: boolean): Fingers | null {
   const out: Fingers = frets.map(() => null);
   let rest = [...fretted];
@@ -59,7 +82,7 @@ const ordinal = (n: number) => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 ===
 
 /** The shape as numbered steps a beginner can follow. */
 export function describeShape(instrument: Instrument, f: Fingering): string[] {
-  const fingers = assignFingers(f.frets) ?? [];
+  const fingers = f.fingers ?? assignFingers(f.frets) ?? [];
   const label = (s: number) => instrument.stringLabels?.[s] ?? `${instrument.stringNames[s]} string`;
   const steps: string[] = [];
 
