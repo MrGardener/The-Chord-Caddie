@@ -200,7 +200,10 @@ try {
   await page.getByRole('button', { name: /Songs/ }).click();
 
   // Tuner: guitar, ukulele and charango
+  const locksBefore = await page.evaluate(() => window.__wakeLocks);
   await page.getByRole('button', { name: /Tuner/ }).click();
+  await page.waitForSelector('.tuner');
+  check('keeps the screen on while tuning', (await page.evaluate(() => window.__wakeLocks)) > locksBefore);
   const tuningCount = () => page.getByLabel('Tuning').locator('option').count();
   const stringCount = () => page.locator('.string-btn').count();
   check('tuner: six guitar tunings', (await tuningCount()) === 6 && (await stringCount()) === 6);

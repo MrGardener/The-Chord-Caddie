@@ -42,7 +42,7 @@ Whenever the owner gives an instruction, check whether it is reusable (a prefere
 
 ## Playing layout
 - Landscape song view = lyrics and chords only, full screen, plus the minimum play controls (scroll, speed) floating in a corner. Title, version/key tools, diagrams, matches and editing live in portrait.
-- The screen must never lock while a song is open (Screen Wake Lock).
+- The screen must never lock while a song or the tuner is open (Screen Wake Lock). Any new hands-busy screen needs it too.
 - In landscape, tapping the song pauses / continues scrolling.
 - Pressing Scroll counts in first (configurable, default 5 s) so the player can get ready before the first line moves.
 

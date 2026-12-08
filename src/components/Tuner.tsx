@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { detectPitch, midiName, Reading } from '../lib/tuner/pitch';
 import { PitchTracker, advise, Advice } from '../lib/tuner/stabilizer';
 import { TUNINGS, TUNER_INSTRUMENTS, tuningsFor } from '../lib/tuner/tunings';
+import { useWakeLock } from './useWakeLock';
 
 export function Tuner({ tuningId, onTuning }: { tuningId: string; onTuning: (id: string) => void }) {
   const tuning = TUNINGS.find((t) => t.id === tuningId) ?? TUNINGS[0];
@@ -16,6 +17,7 @@ export function Tuner({ tuningId, onTuning }: { tuningId: string; onTuning: (id:
   notesRef.current = tuning.notes;
   const tracker = useRef(new PitchTracker());
   const stopRef = useRef<() => void>(() => undefined);
+  useWakeLock(true); // keep the screen on while tuning
 
   useEffect(() => () => stopRef.current(), []);
   // A new target means old readings no longer apply.
