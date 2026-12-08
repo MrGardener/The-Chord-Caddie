@@ -11,6 +11,7 @@ import { addChord, deleteChord, renameChord, songToText } from '../lib/edit';
 import { guitar } from '../instruments/guitar';
 import { ChordDiagram } from './ChordDiagram';
 import { useAutoScroll } from './useAutoScroll';
+import { useWakeLock } from './useWakeLock';
 import { SidePanel } from './SidePanel';
 
 interface Props {
@@ -39,6 +40,22 @@ export function SongView(p: Props) {
   const [sel, setSel] = useState<{ li: number; ci: number } | null>(null);
   const [textEdit, setTextEdit] = useState<{ text: string; title: string; artist: string } | null>(null);
   const chProbe = useRef<HTMLSpanElement>(null);
+  useWakeLock(true); // keep the screen on while a song is open
+
+  // Landscape is for playing: going back to portrait leaves full screen.
+  useEffect(() => {
+    const portrait = window.matchMedia('(orientation: portrait)');
+    const onTurn = () => { if (portrait.matches && document.fullscreenElement) document.exitFullscreen().catch(() => undefined); };
+    portrait.addEventListener('change', onTurn);
+    return () => portrait.removeEventListener('change', onTurn);
+  }, []);
+
+  const toggleScroll = () => {
+    if (!playing && window.matchMedia('(orientation: landscape)').matches && !document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.().catch(() => undefined);
+    }
+    setPlaying(!playing);
+  };
 
   const setPrefs = (patch: Partial<SongPrefs>) => p.onChange({ ...song, prefs: { ...song.prefs, ...patch }, updatedAt: Date.now() });
 
@@ -125,7 +142,7 @@ export function SongView(p: Props) {
   const flats = keyUsesFlats(view.key);
 
   return (
-    <div className="song">
+    <div className={`song ${editing || textEdit ? 'edit' : 'play-mode'}`}>
       <header className="song-head">
         <div>
           <h2>{song.title}</h2>
@@ -289,13 +306,13 @@ export function SongView(p: Props) {
           </>
         ) : (
           <>
-            <button className="primary" onClick={() => setPlaying(!playing)} aria-label={playing ? 'Pause scrolling' : 'Start scrolling'}>
+            <button className="primary" onClick={toggleScroll} aria-label={playing ? 'Pause scrolling' : 'Start scrolling'}>
               {playing ? '❚❚ Pause' : '▶ Scroll'}
             </button>
             <button aria-label="Slower" onClick={() => p.onSpeed(Math.max(5, p.speed - 5))}>−</button>
             <span className="val">{p.speed} px/s</span>
             <button aria-label="Faster" onClick={() => p.onSpeed(Math.min(200, p.speed + 5))}>+</button>
-            <button onClick={() => { setPlaying(false); setEditing(true); }}>Edit chords</button>
+            <button className="portrait-only" onClick={() => { setPlaying(false); setEditing(true); }}>Edit chords</button>
           </>
         )}
       </div>

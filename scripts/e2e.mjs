@@ -24,6 +24,13 @@ const box = (page, sel) => page.locator(sel).first().boundingBox();
 const browser = await chromium.launch();
 try {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+  // Count screen wake lock requests (headless browsers have no real screen to keep on).
+  await ctx.addInitScript(() => {
+    window.__wakeLocks = 0;
+    Object.defineProperty(navigator, 'wakeLock', {
+      value: { request: async () => { window.__wakeLocks++; return { released: false, release: async () => {}, addEventListener() {} }; } },
+    });
+  });
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -32,6 +39,7 @@ try {
   // Portrait
   await page.getByRole('button', { name: 'Try the practice song' }).click();
   await page.waitForSelector('.chart .chord');
+  check('keeps the screen on while a song is open', (await page.evaluate(() => window.__wakeLocks)) >= 1);
   const [tabs, chart, side] = await Promise.all([box(page, '.tabs'), box(page, '.chart'), box(page, '.side')]);
   check('portrait: tabs at the bottom', tabs.y > 700, JSON.stringify(tabs));
   check('portrait: side panel below the chart', side.y > chart.y, JSON.stringify({ chart, side }));
@@ -130,10 +138,19 @@ try {
 
   // Landscape
   await page.setViewportSize({ width: 844, height: 390 });
-  const [lChart, lSide, lTabs] = await Promise.all([box(page, '.chart'), box(page, '.side'), box(page, '.tabs')]);
-  check('landscape: side panel right of the chart', lSide.x > lChart.x + lChart.width - 2, JSON.stringify({ lChart, lSide }));
-  check('landscape: tabs on top', lTabs.y < 10, JSON.stringify(lTabs));
+  const hidden = async (sel) => !(await page.locator(sel).first().isVisible());
+  check('landscape: only lyrics and chords (no tabs, title, tools, panel)',
+    (await hidden('.tabs')) && (await hidden('.song-head')) && (await hidden('.tools')) && (await hidden('.side')));
+  const lChart = await box(page, '.chart');
+  check('landscape: chart fills the screen', lChart.height >= 385 && lChart.width >= 840, JSON.stringify(lChart));
+  check('landscape: play button stays, edit button moves to portrait',
+    (await page.getByRole('button', { name: 'Start scrolling' }).isVisible()) && (await hidden('.portrait-only')));
   await page.screenshot({ path: 'test-results/landscape.png' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  check('portrait: everything comes back', (await page.locator('.tools').isVisible()) && (await page.locator('.tabs').isVisible()));
+  await page.getByRole('button', { name: /Songs/ }).click();
+  await page.setViewportSize({ width: 844, height: 390 });
+  check('landscape outside a song: tabs on top', (await box(page, '.tabs')).y < 10);
 
   // Tuner renders with all tunings
   await page.getByRole('button', { name: /Tuner/ }).click();

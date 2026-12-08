@@ -184,15 +184,21 @@ main { flex: 1; min-height: 0; overflow: auto; }
 .matches li { display: grid; gap: .1rem; }
 .matches small { color: var(--muted); }
 
-/* Portrait: chart first, the side panel folds below. Landscape: chart left, panel right. */
+/* Landscape while playing: only the lyrics and chords, with a small floating play control.
+   Everything else (title, tools, diagrams, matches, editing) lives in portrait. */
 @media (orientation: landscape) {
-  .song-body { flex-direction: row; }
-  .side { max-height: none; width: clamp(240px, 30vw, 360px); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+  .app:has(.song.play-mode) .tabs,
+  .song.play-mode .song-head, .song.play-mode .tools, .song.play-mode .mode-hint,
+  .song.play-mode .side, .song.play-mode .portrait-only { display: none; }
+  .song.play-mode .chart { border-top: 0; padding: .4rem 1rem; }
+  .song.play-mode .chart-end { height: 85%; }
+  .song.play-mode .playbar {
+    position: absolute; right: .75rem; bottom: .75rem; flex-wrap: nowrap; gap: .25rem; padding: .25rem;
+    border: 1px solid var(--line); border-radius: 999px; box-shadow: 0 2px 12px rgb(0 0 0 / .18); opacity: .94;
+  }
+  .song.play-mode .playbar button { min-height: 40px; border-radius: 999px; }
 }
 
-@media (orientation: landscape) {
-  .diagrams { flex-wrap: wrap; overflow-x: visible; }
-}
 /* Short landscape phones: give the chart every spare pixel. */
 @media (orientation: landscape) and (max-height: 500px) {
   .song-head { padding-top: .3rem; }

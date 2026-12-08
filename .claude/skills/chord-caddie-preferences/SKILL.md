@@ -40,6 +40,10 @@ Record cuts and simplifications in `docs/ARCHITECTURE.md`.
 ## Keeping this file current
 Whenever the owner gives an instruction, check whether it is reusable (a preference, a recurring feature pattern, a naming or style rule, a workflow change). If it is, add it to the right section here in the same change set, and mention the update in the commit message (`docs(skill): ...`). One-off task details don't belong here.
 
+## Playing layout
+- Landscape song view = lyrics and chords only, full screen, plus the minimum play controls (scroll, speed) floating in a corner. Title, version/key tools, diagrams, matches and editing live in portrait.
+- The screen must never lock while a song is open (Screen Wake Lock).
+
 ## Song sources
 - The owner imports Spanish-language charts (for example acordes.lacuerda.net). Keep the parser fluent in Spanish headings (Estrofa, Coro, Puente, Precoro, Final, Roman numerals) and in site quirks such as dashed chords (`D--D`) and notes written after the chords.
 - Imports are never perfect: every saved song must stay fully editable (rename, delete or add chords in the chart, and edit as text).

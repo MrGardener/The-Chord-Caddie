@@ -12,6 +12,7 @@ An offline-first chord chart app for beginner and everyday guitarists. It instal
 - **Fix a saved song:** tap *Edit chords*. Tap a chord to move, change or delete it, or tap above a word to add one. *Edit as text* lets you fix anything else: delete lines, correct chord lines, change title and artist.
 - **Move chords left or right:** tap *Edit chords*, tap a chord, then use ◀ ▶ (or the arrow keys). Choose *Letters* to move one character at a time, or *Beats* to snap to a beat grid. Positions are saved per song.
 - **Auto-scroll:** play, pause and change speed. When a song says `[Chorus]` without writing it out again, the view jumps back up to the chorus and returns afterwards. If the chorus is written out each time, it just keeps scrolling down.
+- **Made for playing:** the screen stays on while a song is open. Turn the phone sideways for a full-screen chart showing only lyrics and chords, with a small play/speed control. Everything else is in portrait.
 - **Tuner:** uses the microphone. Shows the note, the string, and a sharp/flat needle, and you can lock a string. Tunings: Standard, Drop D, Half-Step Down, Open G, Open D, DADGAD.
 - **Songs you can already play:** other saved songs that use the same chords or a related key.
 - **Find more songs (online):** well-known songs that pair with the current one. Search for the chart, then import it to play offline.
