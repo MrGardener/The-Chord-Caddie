@@ -9,6 +9,7 @@ Owner of every requirement and scope decision: **the user**. Never attribute a r
 
 ## Product focus
 - Beginner and everyday guitarists first. Every feature must make playing easier *right now*.
+- Songs are organized by labels, songbook and number, artist and genre. Setlists serve church services: a named list with a date and note, played in order, each song keeping its own key and strumming.
 - Offline-first installable PWA that works in portrait and landscape.
 - Guitar only for now. Keep `src/instruments/types.ts` as the seam for other instruments, and don't build other instruments speculatively.
 - Plain, friendly UI wording. Explain theory terms in one short line (example: "Fit to new key" rather than "reharmonize").
@@ -22,6 +23,8 @@ Owner of every requirement and scope decision: **the user**. Never attribute a r
 5. Tuner: Standard, Drop D, Half-Step Down, Open G, Open D, DADGAD. Shows note, string, cents needle and string lock.
 6. Auto-scroll with pause/resume/speed. Smart chorus: jump **up** to a chorus written only once, then return. Scroll **down** normally when choruses are written out.
 7. Offline "songs you can already play" matching, plus a separate online "Find more songs" panel.
+8. Duplicates: a new song at 80% or more alike to a saved one (compared by lyrics) warns, and the owner chooses: don't add, replace the old one (keeping its key, labels and setlist places), or keep both. Never discard silently.
+9. Online details (cover, album, year, genre, preview) only when the owner taps *Find details online*. Send only the title and artist.
 
 ## Workflow: the 5 Steps, in strict order, for every subsystem
 1. Make requirements less dumb: challenge each against real beginner use and record the user as the owner.
@@ -68,6 +71,7 @@ Whenever the owner gives an instruction, check whether it is reusable (a prefere
 ## Preference log
 - Wants work executed directly, without re-asking decisions that are already locked.
 - Wants explicit, numbered, step-by-step instructions for anything done on the phone (Android Chrome).
+- Wants big features planned with them and asked about first: "Plan, ask and then execute."
 - Wants role-based work: planning and review → implementation → tests → review → skill update.
 - No cloud accounts yet (no Cloudflare). Prefer solutions that need no server. A personal download relay plus batch import is deferred until they want an account.
 - Never build bot-check or captcha circumvention. Reading the page the owner is already viewing is the accepted route.

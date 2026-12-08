@@ -135,6 +135,11 @@ describe('splitPages', () => {
     expect(songs[1].text).toContain('Corre el rio hacia el mar');
   });
 
+  it('keeps the songbook number of each numbered title', () => {
+    const songs = songsFromOcr([[...song1(100), ...song2(400)]]);
+    expect(songs.map((s) => s.number)).toEqual([1, 2]);
+  });
+
   it('finds a title by its taller text when it has no number', () => {
     const songs = songsFromOcr([[
       row(100, 'Cantad Al Señor', { h: 34, cw: 16 }),

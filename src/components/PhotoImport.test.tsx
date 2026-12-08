@@ -47,4 +47,12 @@ describe('PhotoImport', () => {
     fireEvent.change(screen.getByLabelText('Choose photos'), { target: { files: [new File(['x'], 'a.jpg')] } });
     await waitFor(() => expect(screen.getByRole('alert').textContent).toContain("Couldn't read this photo"));
   });
+
+  it('lists chords that were guessed, until the player fixes them in the text', async () => {
+    const guessed = [{ title: 'Luz Del Alba', text: 'La     Fa#m\nDespierta mi alma', checks: [{ chord: 'Fa#m', read: 'Fam' }] }];
+    await pick(vi.fn().mockResolvedValue(guessed));
+    expect(screen.getByRole('note').textContent).toBe('Check these chords: Fa#m (read as Fam)');
+    fireEvent.change(screen.getByLabelText('Chart of song 1'), { target: { value: 'La     Fam\nDespierta mi alma' } });
+    expect(screen.queryByRole('note')).toBeNull();
+  });
 });

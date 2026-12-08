@@ -10,12 +10,16 @@ import { ARRANGEMENT_LABELS, Arrangement } from '../lib/theory/arrangement';
 import { keyName, keyUsesFlats } from '../lib/theory/key';
 import { noteName, formatChord, canonicalChordName, chordNameAs, ChordNaming } from '../lib/theory/chord';
 import { parseChart } from '../lib/parse/chart';
+import { PreviewButton } from './PreviewButton';
+import './info.css';
 import { addChord, deleteChord, renameChord, songToText } from '../lib/edit';
 import { INSTRUMENTS, instrumentById } from '../instruments';
 import { ChordDiagram } from './ChordDiagram';
 import { lineAt, useAutoScroll } from './useAutoScroll';
 import { useWakeLock } from './useWakeLock';
 import { SidePanel } from './SidePanel';
+import './info.css';
+import './setlists.css';
 
 interface Props {
   song: Song;
@@ -36,12 +40,29 @@ interface Props {
   onChordInstrument: (id: string) => void;
   onShowChord: (name: string) => void;
   onChange: (s: Song) => void;
+  /** Open the "About this song" screen. */
+  onInfo?: () => void;
   onAlign: (a: AlignMode) => void;
   onSpeed: (n: number) => void;
   onStartDelay: (n: number) => void;
   onFontSize: (n: number) => void;
   onOpen: (id: string) => void;
   onFindSong: (title: string, artist: string) => void;
+  /** Offer "Add to setlist" for this song. */
+  onAddToSetlist?: () => void;
+  /** Set while a setlist is being played. */
+  setlist?: {
+    name: string;
+    /** Position, starting at 0. */
+    index: number;
+    total: number;
+    /** Title of the next song, if there is one. */
+    nextTitle?: string;
+    hasPrev: boolean;
+    onPrev: () => void;
+    onNext: () => void;
+    onExit: () => void;
+  };
 }
 
 const START_CHOICES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].flatMap((pc) => [noteName(pc, pc === 10 || pc === 3 || pc === 8), noteName(pc, pc === 10 || pc === 3 || pc === 8) + 'm']);
@@ -100,6 +121,16 @@ export function SongView(p: Props) {
     if (p.startDelay > 0) setCountdown(p.startDelay);
     else setPlaying(true);
   };
+
+  // At the end of a song in a setlist: offer the next song rather than jumping to it.
+  const [offerNext, setOfferNext] = useState(false);
+  const wasPlaying = useRef(false);
+  useEffect(() => {
+    const el = chartRef.current;
+    if (wasPlaying.current && !playing && p.setlist?.nextTitle && el && el.scrollTop + el.clientHeight >= el.scrollHeight - 2) setOfferNext(true);
+    if (playing) setOfferNext(false);
+    wasPlaying.current = playing;
+  }, [playing, p.setlist?.nextTitle]);
 
   const setPrefs = (patch: Partial<SongPrefs>) => p.onChange({ ...song, prefs: { ...song.prefs, ...patch }, updatedAt: Date.now() });
 
@@ -218,15 +249,29 @@ export function SongView(p: Props) {
   return (
     <div className={`song ${editing || textEdit ? 'edit' : 'play-mode'}`}>
       <header className="song-head">
-        <div>
+        {song.artworkUrl && <img className="song-art" src={song.artworkUrl} alt="" width={44} height={44} onError={(e) => { e.currentTarget.style.display = 'none'; }} />}
+        <div className="head-text">
           <h2>{song.title}</h2>
           <p>{song.artist}</p>
+          {song.previewUrl && <PreviewButton url={song.previewUrl} />}
         </div>
+        <div className="head-side">
+        {p.onInfo && <button className="info-btn" onClick={p.onInfo}>Info</button>}
         <div className="key-badge" title="Key">
           Key {nm(keyName(view.key))}
           {changedKey ? <small> (was {nm(keyName(view.originalKey))})</small> : null}
         </div>
+        </div>
       </header>
+
+      {!editing && p.setlist && (
+        <div className="setlist-bar portrait-only" role="group" aria-label="Setlist">
+          <span className="where">Setlist: {p.setlist.name} · {p.setlist.index + 1} of {p.setlist.total}</span>
+          <button disabled={!p.setlist.hasPrev} onClick={p.setlist.onPrev}>◀ Previous song</button>
+          <button disabled={!p.setlist.nextTitle} onClick={p.setlist.onNext}>Next song ▶</button>
+          <button onClick={p.setlist.onExit}>End setlist</button>
+        </div>
+      )}
 
       {!editing && (
       <div className="tools" role="toolbar" aria-label="Song tools">
@@ -268,6 +313,8 @@ export function SongView(p: Props) {
         )}
 
         {alignToggle}
+
+        {p.onAddToSetlist && <button onClick={p.onAddToSetlist}>Add to setlist</button>}
 
         <div className="seg" role="radiogroup" aria-label="Chord names">
           <button role="radio" aria-checked={naming === 'letters'} className={naming === 'letters' ? 'on' : ''} onClick={() => p.onNaming('letters')} title="Show chords as C D E">C D E</button>
@@ -409,6 +456,10 @@ export function SongView(p: Props) {
         </div>
       )}
 
+      {offerNext && !editing && p.setlist?.nextTitle && (
+        <button className="setlist-next" onClick={() => { setOfferNext(false); p.setlist?.onNext(); }}>Next: {p.setlist.nextTitle} ▶</button>
+      )}
+
       <div className="playbar">
         {textEdit ? (
           <>
@@ -427,12 +478,18 @@ export function SongView(p: Props) {
           </>
         ) : (
           <>
+            {p.setlist && (
+              <button className="sl-nav" aria-label="Previous song in setlist" disabled={!p.setlist.hasPrev} onClick={p.setlist.onPrev}>◀</button>
+            )}
             <button className="primary" onClick={toggleScroll} aria-label={countdown !== null ? 'Cancel count-in' : playing ? 'Pause scrolling' : 'Start scrolling'}>
               {countdown !== null ? `✕ ${countdown}` : playing ? '❚❚ Pause' : '▶ Scroll'}
             </button>
             <button aria-label="Slower" onClick={() => p.onSpeed(Math.max(5, p.speed - 5))}>−</button>
             <span className="val">{p.speed} px/s</span>
             <button aria-label="Faster" onClick={() => p.onSpeed(Math.min(200, p.speed + 5))}>+</button>
+            {p.setlist && (
+              <button className="sl-nav" aria-label="Next song in setlist" disabled={!p.setlist.nextTitle} onClick={p.setlist.onNext}>Next ▶</button>
+            )}
             <button className="portrait-only" onClick={() => { setPlaying(false); setEditing(true); }}>Edit chords</button>
           </>
         )}

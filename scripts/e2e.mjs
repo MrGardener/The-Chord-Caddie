@@ -343,6 +343,72 @@ try {
   check('switch to C D E', /\bG\b/.test(await chartText()) && /\bD7\b/.test(await chartText()), await chartText());
   await page.getByRole('radio', { name: 'Do Re Mi' }).click();
 
+  // Organizing: search, info (songbook, labels), grouping
+  const songsTab = () => page.locator('.tabs button', { hasText: 'Songs' }).click();
+  await songsTab();
+  const search = page.getByLabel('Search songs', { exact: true });
+  await search.fill('luz del alba');
+  check('search finds a song without accents or capitals', (await page.locator('.song-item', { hasText: 'Luz Del Alba' }).count()) === 1 && (await page.locator('.song-item', { hasText: 'Porch Light' }).count()) === 0);
+  await search.fill('Lam');
+  check('search by chord (Do Re Mi) finds the song', (await page.locator('.song-item', { hasText: 'Rio De Paz' }).count()) === 1);
+  await search.fill('');
+  await page.getByRole('button', { name: 'Info for Porch Light' }).click();
+  await page.getByLabel('Songbook').fill('Himnario');
+  await page.getByLabel('Number').fill('13');
+  await page.getByPlaceholder('Add a label').fill('Domingo');
+  await page.getByPlaceholder('Add a label').press('Enter');
+
+  // Find details online (the music sites are simulated here)
+  await page.route('https://itunes.apple.com/**', (r) => r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ resultCount: 1, results: [
+    { trackName: 'Porch Light', artistName: 'The Chord Caddie', collectionName: 'Practice Songs', primaryGenreName: 'Folk', releaseDate: '2020-05-01T07:00:00Z', artworkUrl100: 'https://is1.example/a/100x100bb.jpg', previewUrl: 'https://audio.example/p.m4a', trackViewUrl: 'https://music.example/t' },
+  ] }) }));
+  await page.route('https://musicbrainz.org/**', (r) => r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ recordings: [] }) }));
+  await page.getByRole('button', { name: 'Find details online' }).click();
+  await page.getByRole('button', { name: 'Use this' }).first().click();
+  check('details found online fill the empty fields', (await page.getByLabel('Album').inputValue()) === 'Practice Songs' && (await page.getByLabel('Genre').inputValue()) === 'Folk');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await search.fill('#13');
+  check('search by songbook number', (await page.locator('.song-item', { hasText: 'Porch Light' }).count()) === 1);
+  await search.fill('');
+  await page.getByLabel('Group songs by').selectOption('label');
+  check('group by label', (await page.locator('.library-group').allTextContents()).includes('Domingo'));
+  await page.reload();
+  check('grouping is remembered', (await page.getByLabel('Group songs by').inputValue()) === 'label');
+  await page.getByLabel('Group songs by').selectOption('az');
+
+  // Duplicates: the same page read again is caught before saving
+  await readPhoto();
+  await page.getByRole('button', { name: 'Save 2 songs' }).click();
+  const dupe = page.getByRole('dialog', { name: 'This looks like a song you already have' });
+  check('duplicate warning shows how alike', (await dupe.innerText()).includes('% alike'));
+  await page.getByRole('button', { name: "Don't add" }).click();
+  await page.getByRole('button', { name: "Don't add" }).click();
+  await songsTab();
+  check("don't add keeps one copy", (await page.locator('.song-item', { hasText: 'Luz Del Alba' }).count()) === 1);
+  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('menuitem', { name: 'Check for duplicates' }).click();
+  check('duplicates list opens', await page.getByRole('heading', { name: 'Duplicate songs' }).isVisible());
+  await page.getByRole('button', { name: /Back/ }).click();
+
+  // Setlists: build one, play it in order
+  await page.getByRole('radio', { name: 'Setlists' }).click();
+  await page.getByRole('button', { name: 'New setlist' }).click();
+  await page.getByLabel('Setlist name').fill('Domingo');
+  await page.getByRole('button', { name: 'Add songs' }).click();
+  await page.locator('.sl-pick-list label', { hasText: 'Porch Light' }).click();
+  await page.locator('.sl-pick-list label', { hasText: 'Luz Del Alba' }).click();
+  await page.getByRole('button', { name: 'Add 2 songs' }).click();
+  check('setlist lists its songs in order', (await page.getByRole('list', { name: 'Songs in this setlist' }).innerText()).indexOf('Porch Light') < (await page.getByRole('list', { name: 'Songs in this setlist' }).innerText()).indexOf('Luz Del Alba'));
+  await page.getByRole('button', { name: '▶ Play from the start' }).click();
+  check('setlist plays song 1 of 2', (await page.locator('.where').innerText()).includes('1 of 2') && (await page.locator('.song-head h2').innerText()).includes('Porch Light'));
+  await page.getByRole('button', { name: 'Next song ▶' }).click();
+  check('next song in the setlist', (await page.locator('.where').innerText()).includes('2 of 2') && (await page.locator('.song-head h2').innerText()).includes('Luz Del Alba'));
+  await page.getByRole('button', { name: 'End setlist' }).click();
+  await page.reload();
+  await page.getByRole('radio', { name: 'Setlists' }).click();
+  check('setlist is saved', (await page.locator('.song-item', { hasText: 'Domingo' }).count()) === 1);
+  await page.getByRole('radio', { name: 'Songs' }).click();
+
   // Offline launch
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.reload();

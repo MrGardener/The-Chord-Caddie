@@ -1,0 +1,18 @@
+.library-tools { display: grid; gap: .5rem; margin-bottom: .5rem; }
+.library-menu { position: relative; }
+.library-menu-list {
+  position: absolute; right: 0; top: calc(100% + 4px); z-index: 5; display: grid; min-width: 14rem;
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: .25rem;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .15);
+}
+.library-menu-list button { border: 0; text-align: left; }
+.library-group { margin: 1rem 0 .2rem; font-size: .85rem; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.library-filters { display: flex; flex-wrap: wrap; gap: .4rem; }
+.library-filters .chip { padding: 0 .75rem; cursor: pointer; }
+.library-filters .chip[aria-pressed='true'] { background: var(--accent); color: var(--accent-ink); }
+.song-item .b { color: var(--muted); font-size: .85rem; }
+.song-item .tags { display: flex; flex-wrap: wrap; gap: .3rem; }
+.song-item .tag { font-size: .75rem; padding: .05rem .5rem; border-radius: 999px; border: 1px solid var(--line); }
+.song-item .why { font-size: .85rem; color: var(--muted); }
+.song-item .why mark { background: var(--warm); color: inherit; border-radius: 3px; padding: 0 .1rem; }
+.library-none { color: var(--muted); }

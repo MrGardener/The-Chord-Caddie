@@ -9,3 +9,5 @@
 .photo-card textarea { width: 100%; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .85rem; white-space: pre; overflow-x: auto; }
 .photo-check { display: flex; align-items: center; gap: .5rem; font-weight: 600; min-height: var(--tap); }
 .photo-check input { width: 1.3rem; height: 1.3rem; }
+.photo-book { display: grid; gap: .25rem; font-weight: 600; font-size: .9rem; }
+.photo-check-chords { margin: .25rem 0; padding: .4rem .6rem; border-left: 3px solid #c77d00; background: rgba(199, 125, 0, .1); font-size: .9rem; }

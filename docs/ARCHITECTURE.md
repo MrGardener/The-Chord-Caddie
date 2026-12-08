@@ -17,6 +17,11 @@ Requirement owner for every item below: **the user**.
 | Strumming patterns | A beginner needs the strum for a song, not a notation lesson. A long list of patterns overwhelms. | Built-in patterns ordered easiest first, shown as arrows with counts. One optional click, off by default. Custom patterns through a small editor. |
 | Photo import | Retyping a printed songbook is slow. A cloud reader needs accounts and a server. | On-device OCR (Spanish, self-hosted), lazy-loaded and cached for offline use. Review cards before anything is saved. |
 | Do Re Mi chord names | The owner's printed songbook uses solfège, which the parser didn't understand. | Songs store letter names. A global toggle changes the display, and a Do Re Mi chart switches it automatically. Typing accepts both. |
+| Finding songs in the library | A search that matches only titles misses songs remembered by a lyric, a chord or a songbook number. | One search box for title, lyrics snippet, labels, artist, songbook, `#13` and chords, ignoring accents, capitals and punctuation. The same search serves the library and the setlist picker. |
+| Duplicate songs | Saving the same chart twice clutters the list. Exact matching misses transposed copies and copies with a verse missing. | Compare lyrics (word 3-grams, the larger of overlap and containment), with title as a secondary signal. At 80% alike, warn and let the owner choose. Nothing is dropped silently. |
+| Details online | Lookups can reveal what is being sung, and an automatic lookup would send songs out unasked. | Lookup runs only when the owner taps *Find details online*, and sends only the title and artist. Apple's catalogue, then MusicBrainz. No account; disabled offline. |
+| Setlists | A service needs songs in order, but automatic advance could jump the leader to the wrong song mid-service. | An ordered list reordered with ▲ ▼. The next-song prompt waits for a tap. Each song keeps its own key, version and strumming. |
+| Photo chord reading | A songbook's `F#m` was read as `Fam7`. | Glyph shape separates a full-height # from a small raised ⁷, the chart's key breaks ties, and guessed chords are listed for review before saving. |
 
 ### Getting songs off websites (revisited, owner: the user)
 
@@ -50,6 +55,9 @@ Cut, with the reason. Anything here can come back if the 10% rule says so.
 - **Per-song alignment mode** → one global toggle (it's a feel preference, not a song property).
 - **Cloud reading service for photos** → cut. It needs accounts and a server. Reading happens on the phone.
 - **Handwriting in photos** → cut. Printed text only.
+- **Drag-and-drop setlist reordering** → ▲ ▼ buttons instead. Dragging is fiddly on a phone.
+- **Automatic background lookups** → lookups run only on tap, so songs are never sent anywhere unasked.
+- **Automatic setlist advance** → the next-song prompt waits for a tap. The app never jumps on its own.
 
 ## Step 3 — What survived (simplified)
 
@@ -68,6 +76,10 @@ src/
   lib/tuner/tunings.ts       Standard, Drop D, Half-Step Down, Open G, Open D, DADGAD
   lib/match.ts               offline same-chord / key / progression matching
   lib/catalog.ts             discover catalog
+  lib/library.ts             search, grouping and label filters (shared with the setlist picker)
+  lib/dupes.ts               lyric-based duplicate scoring
+  lib/lookup.ts              online details, only on tap
+  lib/setlist.ts             setlist store and playback order
   lib/db.ts                  IndexedDB wrapper
   lib/song.ts                song model + view pipeline
   instruments/               Instrument interface + guitar voicings
@@ -89,13 +101,22 @@ Line { id, kind, text, chords: { chord, col, beat }[] }
 
 The view pipeline is pure: `baseline chords → arrangement → (starting chord | transpose) → spelling`. Nudges edit `col` and `beat` on the stored line, so they survive every view change.
 
+Organizing fields (songbook and number, genre, album, year, labels) are stored on the song. Setlists live in their own store, added in database version 2; the upgrade keeps existing songs.
+
 ### Layout
 
-One stylesheet with an orientation media query. Portrait: the chart is full width, with tools below it and a bottom tab bar. Landscape: the chart is on the left with a side panel on the right, and the tab bar moves to a slim top bar. In landscape the strum pattern is reduced to a slim arrow row.
+One stylesheet with an orientation media query. Portrait: the chart is full width, with tools below it and a bottom tab bar. Landscape: the chart is on the left with a side panel on the right, and the tab bar moves to a slim top bar. In landscape the strum pattern is reduced to a slim arrow row. In setlist playback, portrait shows Previous and Next song; landscape keeps only ◀ and Next ▶ in the playbar.
 
 ### Photo import (simplified)
 
-Reading runs on the phone: a cleanup step whitens bleed-through, then tesseract.js (Spanish) returns words with positions. Chords are placed over the words beneath them, and common misreads are fixed on chord lines only. The result is rebuilt as chords-over-lyrics text and sent through the existing text importer, so there is no second song parser. Pages with several songs are split at numbered titles or large title text.
+Reading runs on the phone: a cleanup step whitens bleed-through, then tesseract.js (Spanish) returns words with positions. Chords are placed over the words beneath them, and common misreads are fixed on chord lines only. The result is rebuilt as chords-over-lyrics text and sent through the existing text importer, so there is no second song parser. Pages with several songs are split at numbered titles or large title text. Glyph shapes separate a full-height # from a small raised ⁷ (`src/lib/ocr/marks.ts`), and a chord's key breaks ties.
+
+### Library, duplicates, setlists and lookup (simplified)
+
+- One search function (`src/lib/library.ts`) serves the Songs list and the setlist song picker.
+- Duplicates (`src/lib/dupes.ts`) compare lyrics, not layout: word 3-grams, taking the larger of overlap and containment so a copy missing a verse still counts. Transposed copies match. Title is a secondary signal. Threshold: 80%.
+- Find details online (`src/lib/lookup.ts`) runs only when the owner taps. It sends the title and artist, and nothing else, to Apple's catalogue (iTunes Search, US and Mexico stores, JSONP fallback if the browser blocks it), then to MusicBrainz. Only empty fields are filled unless "Replace what's there" is ticked.
+- Setlists (`src/lib/setlist.ts`) entries point at saved songs, so each song keeps its own key, version and strumming. Deleting a song removes it from every setlist.
 
 ## Step 4 — Cycle time
 

@@ -1,0 +1,20 @@
+.dupe-overlay { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.5); display: flex; align-items: flex-end; justify-content: center; }
+.dupe-dialog { width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto; background: var(--panel); border-radius: var(--radius) var(--radius) 0 0; padding: 1rem; display: grid; gap: .75rem; }
+.dupe-dialog h2, .dupe-view h2 { margin: 0; font-size: 1.15rem; }
+.dupe-dialog p, .dupe-view p { margin: 0; }
+.dupe-pct { font-weight: 700; color: var(--accent); }
+.dupe-compare { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.dupe-side { border: 1px solid var(--line); border-radius: var(--radius); padding: .5rem; background: var(--bg); min-width: 0; display: grid; gap: .25rem; align-content: start; }
+.dupe-side .tag { font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.dupe-side .name { font-weight: 700; overflow-wrap: anywhere; }
+.dupe-side .by { color: var(--muted); font-size: .85rem; }
+.dupe-side ol { margin: 0; padding: 0; list-style: none; font-size: .8rem; display: grid; gap: .15rem; }
+.dupe-side li { overflow-wrap: anywhere; }
+.dupe-actions { display: grid; gap: .5rem; }
+.dupe-actions button { min-height: 52px; }
+.dupe-view { display: grid; gap: .75rem; }
+.dupe-view header { display: flex; align-items: center; gap: .5rem; }
+.dupe-pair { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); padding: .6rem; display: grid; gap: .5rem; }
+.dupe-pair .dupe-compare button { min-height: var(--tap); }
+.dupe-pair-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.dupe-pair-actions button { flex: 1; }

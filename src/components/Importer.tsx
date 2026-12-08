@@ -5,6 +5,8 @@ import { PhotoImport, type PhotoResult } from './PhotoImport';
 import { Handoff, bookmarkletHref, fromClipboardText, importHandoff, toClipboardText } from '../lib/handoff';
 
 interface Props {
+  /** Songbook name used last time, offered again for photo imports. */
+  lastBook?: string;
   proxy: string;
   onProxy: (p: string) => void;
   prefill?: { title: string; artist: string };
@@ -15,7 +17,7 @@ interface Props {
 
 const appUrl = () => location.origin + location.pathname;
 
-export function Importer({ proxy, onProxy, prefill, incoming, onSave, onSaveMany }: Props) {
+export function Importer({ lastBook, proxy, onProxy, prefill, incoming, onSave, onSaveMany }: Props) {
   const [url, setUrl] = useState(incoming?.url ?? '');
   const [text, setText] = useState('');
   const [title, setTitle] = useState(prefill?.title ?? '');
@@ -83,7 +85,7 @@ export function Importer({ proxy, onProxy, prefill, incoming, onSave, onSaveMany
     <section className="importer">
       <h2>Add a song</h2>
 
-      <PhotoImport onSaveMany={onSaveMany} />
+      <PhotoImport onSaveMany={onSaveMany} lastBook={lastBook} />
 
       {error && <p className="error" role="alert">{error}</p>}
 

@@ -101,12 +101,19 @@ interface Worker {
   recognize(img: unknown, opts: object, out: object): Promise<{ data: { blocks: RawBlock[] | null } }>;
   terminate(): Promise<unknown>;
 }
-interface RawWord { text: string; confidence: number; bbox: { x0: number; y0: number; x1: number; y1: number } }
+interface RawBox { x0: number; y0: number; x1: number; y1: number }
+interface RawWord { text: string; confidence: number; bbox: RawBox; symbols?: { text: string; bbox: RawBox }[] }
 interface RawBlock { paragraphs: { lines: { words: RawWord[] }[] }[] }
 
 export function blocksToLines(blocks: RawBlock[] | null | undefined): OcrLine[] {
   return (blocks ?? []).flatMap((b) =>
-    b.paragraphs.flatMap((p) => p.lines.map((l) => ({ words: l.words.map(({ text, confidence, bbox }) => ({ text, confidence, bbox })) }))),
+    b.paragraphs.flatMap((p) => p.lines.map((l) => ({ words: l.words.map(({ text, confidence, bbox, symbols }) => ({
+      text,
+      confidence,
+      bbox,
+      // Letter boxes tell a full-height # from a small raised 7.
+      ...(symbols?.length ? { symbols: symbols.map((s) => ({ text: s.text, bbox: s.bbox })) } : {}),
+    })) }))),
   );
 }
 

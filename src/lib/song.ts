@@ -19,6 +19,18 @@ export interface Song {
   title: string;
   artist: string;
   sourceUrl?: string;
+  /** Your own labels, for example "Sunday" or "Easy". */
+  tags?: string[];
+  /** Songbook or source name, and the song's number in it. */
+  book?: string;
+  number?: number;
+  genre?: string;
+  album?: string;
+  year?: number;
+  /** Filled in by the online lookup. */
+  artworkUrl?: string;
+  previewUrl?: string;
+  links?: { label: string; url: string }[];
   createdAt: number;
   updatedAt: number;
   lines: Line[];
@@ -27,13 +39,15 @@ export interface Song {
 
 export const DEFAULT_PREFS: SongPrefs = { arrangement: 'normal', transpose: 0, startMode: 'shift' };
 
-export function newSong(data: { title?: string; artist?: string; sourceUrl?: string; lines: Line[] }): Song {
+export function newSong(data: { title?: string; artist?: string; sourceUrl?: string; book?: string; number?: number; lines: Line[] }): Song {
   const now = Date.now();
   return {
     id: crypto.randomUUID(),
     title: data.title?.trim() || 'Untitled song',
     artist: data.artist?.trim() || '',
     sourceUrl: data.sourceUrl,
+    ...(data.book?.trim() ? { book: data.book.trim() } : {}),
+    ...(data.number !== undefined ? { number: data.number } : {}),
     createdAt: now,
     updatedAt: now,
     lines: data.lines,

@@ -1,10 +1,28 @@
 // Turns the words a photo reader found into chart lines: chords sit above the lyric
 // words they were printed over. Pure functions, no DOM.
-import { isChord } from '../theory/chord';
+import { canonicalChordName, isChord, parseChord, type Chord } from '../theory/chord';
+import { detectKey, isDiatonic } from '../theory/key';
+import { readMarks } from './marks';
 
 export interface OcrBox { x0: number; y0: number; x1: number; y1: number }
-export interface OcrWord { text: string; bbox: OcrBox; confidence: number }
+export interface OcrSymbol { text: string; bbox: OcrBox }
+export interface OcrWord { text: string; bbox: OcrBox; confidence: number; symbols?: OcrSymbol[] }
 export interface OcrLine { words: OcrWord[] }
+
+/**
+ * One chord whose spelling is not certain. `alt` is the other likely reading (F#m for Fam).
+ * Slots live inside chord lines so the song's key can settle them later.
+ */
+export interface ChordSlot {
+  name: string;
+  /** What the reader printed for this chord. */
+  read: string;
+  alt?: string;
+  /** Show this chord in the "check these" list. */
+  flag: boolean;
+  /** Decided from the picture (a sharp that was seen); the key may confirm it but not switch it. */
+  locked: boolean;
+}
 
 export interface PageLine {
   /** Chart text for this line. A lyric line carries its chord line above it, joined with "\n". */
@@ -16,43 +34,76 @@ export interface PageLine {
   chordsOnly: boolean;
   height: number;
   top: number;
+  /** Chords on this line that the key may still settle. */
+  slots?: ChordSlot[];
+  /** Rebuilds `text` after a slot changed its name. */
+  render?: () => string;
 }
 
 const DASHES = /^[-–—]+$/;
 const IGNORABLE = /^(\/+|[-–—]+|\(|\)|\|)$/;
 const SPECK = /^[^\p{L}\p{N}?'’!”"\-–—/()]+$/u;
 
+interface Fixed { name: string; strong: boolean; /** The other likely reading when the repair was a guess. */ alt?: string }
+
 /** Fix the usual reading mistakes of one chord part. Returns null when it is not a chord. */
-function fixPart(part: string, allowWeak: boolean): { name: string; strong: boolean } | null {
+function fixPart(part: string, allowWeak: boolean): Fixed | null {
   // So| → Sol, S0l → Sol, D0 → Do
   const p = part.replace(/^So[|!1Il]/, 'Sol').replace(/^S0l/, 'Sol').replace(/^D0/, 'Do');
   if (isChord(p)) return { name: p, strong: true };
   // # read as t, tt, 4t (or i before m); sus4 read as sus5 / suss
   if (allowWeak) {
     const sharp = /^(Do|Re|Mi|Fa|Sol|La|Si)(m?)(?:4t|tt|t|i)$/.exec(p);
-    if (sharp) return { name: sharp[1] + sharp[2] + '#', strong: false };
+    if (sharp) return { name: sharp[1] + sharp[2] + '#', strong: false, alt: sharp[2] ? sharp[1] + 'm7' : undefined };
     const mid = /^(Do|Re|Mi|Fa|Sol|La|Si)[4tiIlá]{1,3}(m.*)$/.exec(p);
     if (mid) {
       const rest = fixPart(mid[1] + mid[2], true);
-      if (rest) return { name: mid[1] + '#' + rest.name.slice(mid[1].length), strong: false };
+      if (rest) return { name: mid[1] + '#' + rest.name.slice(mid[1].length), strong: false, alt: rest.name };
     }
     if (p === 'So') return { name: 'Sol', strong: false };
     const sus = /^(.*sus)[s5e]$/.exec(p);
     if (sus && isChord(sus[1] + '4')) return { name: sus[1] + '4', strong: false };
   }
   // a small raised 7 read as one or two punctuation marks or look-alike letters
+  // (without the boxes of the letters, a # read as punctuation cannot be told from it: keep that as the other reading)
   const tail = /^(.*?[^\d])((?:[^\w\s]|[lI1yY]){1,2})$/.exec(p);
   if (tail && isChord(tail[1])) {
-    if (/^[?'’‘!”"“`´]+$/.test(tail[2])) return { name: tail[1] + '7', strong: true };
-    if (allowWeak) return { name: tail[1] + '7', strong: false };
+    const alt = tail[1] + '#';
+    if (/^[?'’‘!”"“`´]+$/.test(tail[2])) return { name: tail[1] + '7', strong: true, alt };
+    if (allowWeak) return { name: tail[1] + '7', strong: false, alt };
   }
   return null;
 }
 
-interface ChordToken { name: string; strong: boolean }
+/** A sharp minor chord of the songbook (F#m, C#m, G#m), in any spelling. */
+const sharpMinor = (name: string): boolean => /^(C|F|G)#m/.test(canonicalChordName(name) ?? '');
+/** Fam7 → Fa#m7 */
+const sharpOf = (name: string): string => name.replace(/^(Do|Fa|Sol)/, '$1#');
 
-/** One whitespace token as chords: "Sol", "(Re7)", "Sol-Do-Sol". Null when any part is not a chord. */
-function readToken(tok: string, allowWeak: boolean): ChordToken | null {
+/** A chord part that keeps the other readings open when a sharp minor is possible. */
+function toPart(read: string, f: Fixed, hidden: boolean): string | ChordSlot {
+  if (hidden && f.name.includes('#')) {
+    return { name: f.name, read, alt: f.name.replace('#', ''), flag: true, locked: true };
+  }
+  if (f.alt && (sharpMinor(f.name) || sharpMinor(f.alt))) {
+    return { name: f.name, read, alt: f.alt, flag: true, locked: false };
+  }
+  if (/^(Do|Fa|Sol)m/.test(f.name) && isChord(f.name)) {
+    return { name: f.name, read, alt: sharpOf(f.name), flag: false, locked: false };
+  }
+  return f.name;
+}
+
+type Part = string | ChordSlot;
+interface ChordToken { parts: Part[]; strong: boolean }
+const partText = (p: Part): string => (typeof p === 'string' ? p : p.name);
+const tokenText = (c: ChordToken): string => c.parts.map(partText).join('');
+
+/**
+ * One whitespace token as chords: "Sol", "(Re7)", "Sol-Do-Sol". Null when any part is not a chord.
+ * `symbols` are the character boxes of the whole token, when the reader gave them.
+ */
+function readToken(tok: string, allowWeak: boolean, symbols?: OcrSymbol[]): ChordToken | null {
   let t = tok;
   const open = /^\(/.test(t) ? '(' : '';
   const close = /\)$/.test(t) ? ')' : '';
@@ -62,20 +113,29 @@ function readToken(tok: string, allowWeak: boolean): ChordToken | null {
   const core = t.slice(dashed.length, t.length - dashedEnd.length);
   if (!core) return null;
   const parts = core.split(/([-–—]+)/);
-  const out: string[] = [];
+  const out: Part[] = [];
   let strong = true;
+  let at = open.length + dashed.length;
   for (const p of parts) {
     if (!p) continue;
+    const syms = symbols && symbols.length === tok.length ? symbols.slice(at, at + p.length) : undefined;
+    at += p.length;
     if (DASHES.test(p)) { out.push(p); continue; }
-    const f = fixPart(p, allowWeak);
+    const g = syms ? readMarks(syms) : null;
+    const f: Fixed | null = g?.sure && isChord(g.text) ? { name: g.text, strong: true } : (g && fixPart(g.text, allowWeak)) || fixPart(p, allowWeak);
     if (!f) return null;
     if (!f.strong) strong = false;
-    out.push(f.name);
+    out.push(toPart(p, f, g?.hidden ?? false));
   }
-  return { name: open + dashed + out.join('') + dashedEnd + close, strong };
+  return { parts: [open + dashed, ...out, dashedEnd + close].filter((x) => x !== ''), strong };
 }
 
-interface Tok { text: string; x0: number; x1: number; chord: boolean; height: number }
+interface Tok {
+  /** Pieces of the printed text; slots may still change their name. */
+  parts: Part[];
+  x0: number; x1: number; chord: boolean; height: number;
+}
+const tokText = (t: Tok): string => t.parts.map(partText).join('');
 
 /** Join a raised mark that was read as its own word ("Re" "7") to the chord before it. */
 function mergeRaised(words: OcrWord[], cw: number): OcrWord[] {
@@ -83,7 +143,8 @@ function mergeRaised(words: OcrWord[], cw: number): OcrWord[] {
   for (const w of words) {
     const prev = out[out.length - 1];
     if (prev && /^[7?'’!”"|1l]$/.test(w.text) && w.bbox.x0 - prev.bbox.x1 <= cw * 0.8 && isChord(prev.text)) {
-      out[out.length - 1] = { text: prev.text + w.text, bbox: { ...prev.bbox, x1: w.bbox.x1 }, confidence: prev.confidence };
+      const symbols = prev.symbols && w.symbols ? [...prev.symbols, ...w.symbols] : undefined;
+      out[out.length - 1] = { text: prev.text + w.text, bbox: { ...prev.bbox, x1: w.bbox.x1 }, confidence: prev.confidence, ...(symbols ? { symbols } : {}) };
     } else out.push(w);
   }
   return out;
@@ -95,7 +156,13 @@ const median = (xs: number[]): number => {
   return s[Math.floor(s.length / 2)];
 };
 
-const cleanWord = (w: OcrWord): OcrWord => ({ ...w, text: w.text.trim() });
+/** Trimmed text; the character boxes stay only when they spell exactly that text. */
+function cleanWord(w: OcrWord): OcrWord {
+  const text = w.text.trim();
+  const { symbols, ...rest } = w;
+  const kept = symbols?.filter((s) => s.text.trim());
+  return kept && kept.map((s) => s.text).join('') === text ? { ...rest, text, symbols: kept } : { ...rest, text };
+}
 
 const charWidth = (w: OcrWord): number => (w.bbox.x1 - w.bbox.x0) / Math.max(1, [...w.text].length);
 
@@ -170,11 +237,11 @@ function classify(row: Row): Classified {
   const read = (allowWeak: boolean): Read[] => {
     const all: Read[] = words.map((w) => ({
       w,
-      c: /^(\/+|[-–—]+)$/.test(w.text) ? 'mark' : IGNORABLE.test(w.text) || SPECK.test(w.text) ? 'drop' : readToken(w.text, allowWeak),
+      c: /^(\/+|[-–—]+)$/.test(w.text) ? 'mark' : IGNORABLE.test(w.text) || SPECK.test(w.text) ? 'drop' : readToken(w.text, allowWeak, w.symbols),
     }));
     // The book writes solfège: a lone English letter among solfège chords is a speck.
-    const solfege = all.filter((x) => x.c && typeof x.c === 'object' && SOLFEGE.test(x.c.name)).length;
-    return solfege < 2 ? all : all.map((x) => (x.c && typeof x.c === 'object' && !SOLFEGE.test(x.c.name) ? { ...x, c: 'drop' as const } : x));
+    const solfege = all.filter((x) => x.c && typeof x.c === 'object' && SOLFEGE.test(tokenText(x.c))).length;
+    return solfege < 2 ? all : all.map((x) => (x.c && typeof x.c === 'object' && !SOLFEGE.test(tokenText(x.c)) ? { ...x, c: 'drop' as const } : x));
   };
   const stats = (t: Read[]) => {
     const chords = t.filter((x) => x.c && typeof x.c === 'object') as { c: ChordToken }[];
@@ -196,7 +263,7 @@ function classify(row: Row): Classified {
     ? tried
         .filter((x) => x.c !== 'drop' && x.c !== null)
         .map(({ w, c }) => ({
-          text: typeof c === 'object' && c ? c.name : w.text,
+          parts: typeof c === 'object' && c ? c.parts : [w.text],
           x0: w.bbox.x0,
           x1: w.bbox.x1,
           chord: typeof c === 'object',
@@ -233,9 +300,15 @@ function chordLineText(tokens: Tok[], colOf: (t: Tok) => number): string {
   for (const t of tokens) {
     let col = colOf(t);
     if (out.length > 0) col = Math.max(col, out.length + 1);
-    out += ' '.repeat(Math.max(0, col - out.length)) + t.text;
+    out += ' '.repeat(Math.max(0, col - out.length)) + tokText(t);
   }
   return out;
+}
+
+/** The slots of a chord line, when it has any. */
+function slotsOf(tokens: Tok[], render: () => string): { slots?: ChordSlot[]; render?: () => string } {
+  const slots = tokens.flatMap((t) => t.parts.filter((p): p is ChordSlot => typeof p !== 'string'));
+  return slots.length ? { slots, render } : {};
 }
 
 const TITLE_LIKE = /^\s*\d{1,3}\s*[.)]\s+\S/;
@@ -275,9 +348,10 @@ export function layoutPage(lines: OcrLine[]): PageLine[] {
         let len = 0;
         words.forEach((w, k) => { offsets.push(len); len += [...w.text].length + (k < words.length - 1 ? 1 : 0); });
         const avg = median(words.map(charWidth)) || 8;
-        const chordsText = chordLineText(c.tokens, (t) => columnFor(t.x0, words, offsets, len, avg));
+        const render = () => chordLineText(c.tokens, (t) => columnFor(t.x0, words, offsets, len, avg)) + '\n' + lyricText;
         out.push({
-          text: chordsText + '\n' + lyricText,
+          text: render(),
+          ...slotsOf(c.tokens, render),
           lyric: lyricText,
           hasChords: true,
           chordsOnly: false,
@@ -286,10 +360,12 @@ export function layoutPage(lines: OcrLine[]): PageLine[] {
         });
         i++;
       } else {
-        const avg = median(c.tokens.map((t) => (t.x1 - t.x0) / Math.max(1, t.text.length))) || 8;
+        const avg = median(c.tokens.map((t) => (t.x1 - t.x0) / Math.max(1, tokText(t).length))) || 8;
         const left = c.tokens[0].x0;
+        const render = () => chordLineText(c.tokens, (t) => Math.round((t.x0 - left) / avg));
         out.push({
-          text: chordLineText(c.tokens, (t) => Math.round((t.x0 - left) / avg)),
+          text: render(),
+          ...slotsOf(c.tokens, render),
           lyric: '',
           hasChords: true,
           chordsOnly: true,
@@ -301,6 +377,54 @@ export function layoutPage(lines: OcrLine[]): PageLine[] {
       const text = c.row.words.map((w) => w.text).join(' ');
       out.push({ text, lyric: text, hasChords: false, chordsOnly: false, height: c.row.height, top: c.row.y0 });
     }
+  }
+  return out;
+}
+
+const parse = (name: string): Chord | null => parseChord(name);
+
+/**
+ * Settles the uncertain chords of one song from its key. Returns what the player should check.
+ * A sharp minor (F#m) is preferred over the plain minor (Fm) when only the sharp one fits the key.
+ */
+export function settleChords(lines: PageLine[]): { chord: string; read: string }[] {
+  const slots = lines.flatMap((l) => l.slots ?? []);
+  const names: string[] = [];
+  for (const l of lines) {
+    if (!l.hasChords) continue;
+    for (const w of l.text.split('\n')[0].split(/\s+/)) {
+      for (const part of w.replace(/[()]/g, '').split(/[-–—]+/)) if (part) names.push(part);
+    }
+  }
+  // Chords still in doubt do not vote on the key.
+  for (const s of slots) {
+    if (!s.alt || s.locked || !s.flag) continue;
+    const k = names.indexOf(s.name);
+    if (k >= 0) names.splice(k, 1);
+  }
+  const firm = names.map(parse).filter((c): c is Chord => !!c);
+  let changed = false;
+  if (firm.length >= 3) {
+    const key = detectKey(firm);
+    for (const s of slots) {
+      if (!s.alt) continue;
+      const here = parse(s.name), other = parse(s.alt);
+      if (!here || !other) continue;
+      const fits = isDiatonic(here, key), otherFits = isDiatonic(other, key);
+      if (!s.locked && !fits && otherFits) {
+        [s.name, s.alt] = [s.alt, s.name];
+        s.flag = true;
+        changed = true;
+      } else if (fits && !otherFits) s.flag = false;
+    }
+  }
+  if (changed) for (const l of lines) if (l.slots && l.render) l.text = l.render();
+  const seen = new Set<string>();
+  const out: { chord: string; read: string }[] = [];
+  for (const s of slots) {
+    if (!s.flag || s.name === s.read) continue;
+    const k = s.name + '|' + s.read;
+    if (!seen.has(k)) { seen.add(k); out.push({ chord: s.name, read: s.read }); }
   }
   return out;
 }

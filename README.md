@@ -5,7 +5,7 @@ An offline-first chord chart app for beginner and everyday guitarists. It instal
 ## What it does
 
 - **Add songs from any song page:** add the *Send to Chord Caddie* button to your bookmarks (setup steps are under *Add*), open a song page, and tap it. You can also share selected text to the app (Android), paste the chart or page source, or fetch a URL from sites that allow it. If a page has several versions, the simplest one is kept.
-- **Add from a photo:** take a photo of a printed songbook page (or choose several). The app reads the chords and lyrics on your phone, with no upload. The first use downloads about 6 MB once, then it works offline. Check each song card, then save them all. Handwriting isn't supported.
+- **Add from a photo:** take a photo of a printed songbook page (or choose several). The app reads the chords and lyrics on your phone, with no upload, and fills in the songbook number from numbered titles. The first use downloads about 6 MB once, then it works offline. Check each song card (any chord the reader had to guess is listed there), then save them all. Handwriting isn't supported.
 - **Three versions of every song:** *Simple* (open major/minor chords), *Normal* (as usually played), and *Most Complete* (7ths, slash chords, extensions).
 - **Do Re Mi chord names:** charts written as Do Re Mi (Sol, Lam, Re7, Sol#m7) are understood. Tap *C D E / Do Re Mi* to switch how chords are shown.
 - **Change key:** move the song up or down, or pick the chord you want to start on, then choose:
@@ -22,6 +22,10 @@ An offline-first chord chart app for beginner and everyday guitarists. It instal
 - **Other ways to play every chord:** an easy version with fewer fingers, a one-finger version (your index finger flat across several strings), and the same chord higher up the neck by sliding a shape you know (the G shape two frets up is an A). There's also a list of chords you can play with one finger.
 - **Songs you can already play:** other saved songs that use the same chords or a related key.
 - **Find more songs (online):** well-known songs that pair with the current one. Search for the chart, then import it to play offline.
+- **Organize your library:** every song has an *Info* screen (ⓘ in the Songs list, or *Info* in the song header) for title, artist, songbook and number, genre, album, year and as many labels as you like. The Songs list searches titles, lyrics, labels, artists, songbook names, numbers like `#13` and chords like `Lam`. Group by A–Z, artist, genre, label, songbook, recently added or key, and filter by label.
+- **Spot duplicates:** when a new song is 80% or more like one you already have, the app warns you and lets you choose: don't add it, replace the old one, or keep both. It also catches the same page photographed twice. *⋯ → Check for duplicates* lists saved pairs.
+- **Find details online:** in *Info*, tap *Find details online* to get the cover, album, year, genre and a 30-second preview from Apple's music catalogue or MusicBrainz. It fills empty fields, or replace them with *Replace what's there*. Nothing is searched unless you tap.
+- **Setlists:** in the Songs tab, switch to *Setlists* to build a named list for a service, with a date and note. Add songs, reorder them with ▲ ▼, and play from any song. Each song keeps its own key, version and strumming, and the app asks before moving to the next song.
 
 ## Install on your phone
 
