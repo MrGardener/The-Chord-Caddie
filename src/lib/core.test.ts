@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
-import { detectPitch, readTuning, midiToFreq } from './tuner/pitch';
+import { detectPitch, readTuning, midiToFreq, midiName } from './tuner/pitch';
 import { TUNINGS } from './tuner/tunings';
 import { db } from './db';
 import { newSong, viewSong } from './song';
@@ -38,9 +38,21 @@ describe('tuner', () => {
     expect(r.cents).toBe(-500);
   });
 
-  it('has the six required tunings', () => {
-    expect(TUNINGS.map((t) => t.id)).toEqual(['standard', 'drop-d', 'half-down', 'open-g', 'open-d', 'dadgad']);
-    expect(TUNINGS.every((t) => t.notes.length === 6)).toBe(true);
+  it('has the guitar, ukulele and charango tunings', () => {
+    const ids = (i: string) => TUNINGS.filter((t) => t.instrument === i).map((t) => t.id);
+    expect(ids('guitar')).toEqual(['standard', 'drop-d', 'half-down', 'open-g', 'open-d', 'dadgad']);
+    expect(ids('ukulele')).toEqual(['uke-standard', 'uke-low-g', 'uke-baritone', 'uke-d']);
+    expect(ids('charango')).toEqual(['charango']);
+    const notes = (id: string) => TUNINGS.find((t) => t.id === id)!.notes.map(midiName);
+    expect(notes('uke-standard')).toEqual(['G4', 'C4', 'E4', 'A4']);
+    expect(notes('charango')).toEqual(['G4', 'C5', 'E5', 'E4', 'A4', 'E5']);
+  });
+
+  it('detects the high strings of ukulele and charango', () => {
+    for (const f of [392, 523.25, 659.26]) {
+      const got = detectPitch(sine(f, 44100, 4096, true), 44100)!;
+      expect(Math.abs(got - f) / f).toBeLessThan(0.01);
+    }
   });
 });
 

@@ -62,6 +62,19 @@ export function SongView(p: Props) {
     return () => window.clearTimeout(t);
   }, [countdown, setPlaying]);
 
+  // Landscape: tap the song to pause or continue. Drags (scrolling by hand) are not taps.
+  const [tapNote, setTapNote] = useState('');
+  useEffect(() => {
+    if (!tapNote) return;
+    const t = window.setTimeout(() => setTapNote(''), 1500);
+    return () => window.clearTimeout(t);
+  }, [tapNote]);
+  const tapChart = () => {
+    if (editing || !window.matchMedia('(orientation: landscape)').matches) return;
+    if (playing || countdown !== null) setTapNote('❚❚ Paused · tap to continue');
+    toggleScroll();
+  };
+
   const toggleScroll = () => {
     if (countdown !== null) { setCountdown(null); return; } // cancel the count-in
     if (playing) { setPlaying(false); return; }
@@ -255,7 +268,7 @@ export function SongView(p: Props) {
         </div>
       ) : (
       <div className="song-body">
-        <div className={`chart ${editing ? 'editing' : ''} ${align}`} ref={chartRef} style={{ fontSize: p.fontSize }} data-testid="chart">
+        <div className={`chart ${editing ? 'editing' : ''} ${align}`} ref={chartRef} style={{ fontSize: p.fontSize }} data-testid="chart" onClick={tapChart}>
           <span ref={chProbe} className="ch-probe" aria-hidden="true">0</span>
           {song.lines.map((line, li) => {
             if (line.kind === 'blank') return <div key={line.id} data-line={li} className="blank" />;
@@ -308,7 +321,8 @@ export function SongView(p: Props) {
       </div>
       )}
 
-      {jumpNote && <div className="jump-note" role="status">{jumpNote}</div>}
+      {jumpNote && !tapNote && <div className="jump-note" role="status">{jumpNote}</div>}
+      {tapNote && <div className="jump-note" role="status">{tapNote}</div>}
       {countdown !== null && countdown > 0 && (
         <div className="count-in" role="status" aria-live="assertive">
           <span>{countdown}</span>

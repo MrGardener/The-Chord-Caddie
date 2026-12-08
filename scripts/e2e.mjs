@@ -167,15 +167,33 @@ try {
   check('landscape: play button stays, edit button moves to portrait',
     (await page.getByRole('button', { name: 'Start scrolling' }).isVisible()) && (await hidden('.portrait-only')));
   await page.screenshot({ path: 'test-results/landscape.png' });
+  await page.getByRole('button', { name: 'Start scrolling' }).click();
+  await page.getByRole('button', { name: 'Pause scrolling' }).waitFor({ timeout: 3000 });
+  await page.locator('.chart').click({ position: { x: 300, y: 150 } });
+  check('landscape: tap the song to pause', await page.getByRole('button', { name: 'Start scrolling' }).isVisible());
+  check('landscape: pause is confirmed on screen', (await page.locator('.jump-note').innerText()).includes('Paused'));
+  await page.locator('.chart').click({ position: { x: 300, y: 150 } });
+  check('landscape: tap again to continue', await page.getByRole('button', { name: 'Pause scrolling' }).isVisible());
+  await page.getByRole('button', { name: 'Pause scrolling' }).click();
+  check('landscape: scrolling goes full screen', await page.evaluate(() => !!document.fullscreenElement));
+  await page.evaluate(() => document.exitFullscreen()); // a phone leaves full screen when turned upright
   await page.setViewportSize({ width: 390, height: 844 });
   check('portrait: everything comes back', (await page.locator('.tools').isVisible()) && (await page.locator('.tabs').isVisible()));
   await page.getByRole('button', { name: /Songs/ }).click();
   await page.setViewportSize({ width: 844, height: 390 });
   check('landscape outside a song: tabs on top', (await box(page, '.tabs')).y < 10);
 
-  // Tuner renders with all tunings
+  // Tuner: guitar, ukulele and charango
   await page.getByRole('button', { name: /Tuner/ }).click();
-  check('tuner lists six tunings', (await page.locator('.tuner select option').count()) === 6);
+  const tuningCount = () => page.getByLabel('Tuning').locator('option').count();
+  const stringCount = () => page.locator('.string-btn').count();
+  check('tuner: six guitar tunings', (await tuningCount()) === 6 && (await stringCount()) === 6);
+  await page.getByLabel('Instrument').selectOption('ukulele');
+  check('tuner: ukulele has four tunings and four strings', (await tuningCount()) === 4 && (await stringCount()) === 4);
+  check('tuner: ukulele standard is G C E A', (await page.locator('.string-btn').allTextContents()).join(' ') === 'G4 C4 E4 A4');
+  await page.getByLabel('Instrument').selectOption('charango');
+  check('tuner: charango strings', (await page.locator('.string-btn').allTextContents()).join(' ') === 'G4 C5 E5 E4 A4 E5');
+  await page.getByLabel('Instrument').selectOption('guitar');
 
   // Send button: run the app's own button code on a song page from another site
   await page.getByRole('button', { name: /Add/ }).click();

@@ -24,6 +24,15 @@ The goal is to get any requested song off the site it lives on. Challenge: a pag
 - **iPhone Home Screen app** keeps its own storage, separate from Safari, so the clipboard bridges it: *Copy this song*, then *Paste from clipboard*.
 - **Deferred:** a personal download relay (needs an account; the owner has none yet), which would also enable batch import by URL. Not planned: anything that defeats bot checks.
 
+### Tuner stability (owner: the user)
+
+Raw autocorrelation readings jitter by ±15 cents and sometimes slip an octave, so the needle swung side to side. `src/lib/tuner/stabilizer.ts` adds:
+- a 1-D Kalman filter on cents (process noise 1, measurement noise 36: about a 0.1 s response at 60 frames/s),
+- a jump gate: a reading more than 60 cents from the estimate, or on another string, counts only after 4 frames in a row,
+- in-tune hysteresis (enter at ±4 cents, leave at ±7) and peg advice.
+
+The tuner (not the charts) also covers ukulele and charango.
+
 ## Step 2 — Delete
 
 Cut, with the reason. Anything here can come back if the 10% rule says so.

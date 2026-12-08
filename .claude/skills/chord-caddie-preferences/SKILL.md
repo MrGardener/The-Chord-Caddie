@@ -43,7 +43,12 @@ Whenever the owner gives an instruction, check whether it is reusable (a prefere
 ## Playing layout
 - Landscape song view = lyrics and chords only, full screen, plus the minimum play controls (scroll, speed) floating in a corner. Title, version/key tools, diagrams, matches and editing live in portrait.
 - The screen must never lock while a song is open (Screen Wake Lock).
+- In landscape, tapping the song pauses / continues scrolling.
 - Pressing Scroll counts in first (configurable, default 5 s) so the player can get ready before the first line moves.
+
+## Tuner
+- Instruments: guitar, ukulele (standard high G, low G, baritone, D) and charango (G C E A E, octave-paired middle course). The owner plays more than guitar: chord charts and diagrams for ukulele/charango are a likely next request (the `Instrument` interface is the seam).
+- The tuner must feel steady: Kalman-smoothed cents, one-off readings ignored, string changes confirmed, in-tune hysteresis, and plain advice ("tighten the peg a little / more", "loosen…").
 
 ## Song sources
 - The owner imports Spanish-language charts (for example acordes.lacuerda.net). Keep the parser fluent in Spanish headings (Estrofa, Coro, Puente, Precoro, Final, Roman numerals) and in site quirks such as dashed chords (`D--D`) and notes written after the chords.

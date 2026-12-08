@@ -95,14 +95,20 @@ main { flex: 1; min-height: 0; overflow: auto; }
 .gauge { width: min(320px, 80vw); }
 .gauge .arc { fill: none; stroke: var(--line); stroke-width: 6; }
 .gauge .tick { stroke: var(--muted); stroke-width: 2; }
-.gauge .needle { stroke: var(--chord); stroke-width: 4; stroke-linecap: round; transform-origin: 100px 100px; transition: transform .12s linear; }
+.gauge .needle { stroke: var(--chord); stroke-width: 4; stroke-linecap: round; transform-origin: 100px 100px; transition: transform .2s ease-out; }
 .gauge .hub { fill: var(--ink); }
-.meter.in-tune .needle { stroke: var(--accent); }
+.meter.in .needle { stroke: var(--accent); }
+.gauge .zone { fill: none; stroke: var(--accent); stroke-width: 6; opacity: .45; }
+.gauge .end { fill: var(--muted); font-size: 12px; }
+.meter .arrow { margin-right: .4rem; }
+.meter.low .verdict, .meter.high .verdict { color: var(--chord); }
+.tuner-pick { align-items: end; }
+.tuner-pick .field { flex: 1; margin: 0; }
 .meter .note { font-size: 3.2rem; font-weight: 800; line-height: 1; }
 .meter .detail { color: var(--muted); font-variant-numeric: tabular-nums; min-height: 1.4em; }
-.meter .verdict { font-weight: 700; min-height: 1.4em; }
-.meter.in-tune .verdict { color: var(--accent); }
-.strings { display: grid; grid-template-columns: repeat(6, 1fr); gap: .4rem; }
+.meter .verdict { font-weight: 700; min-height: 1.4em; font-size: 1.1rem; }
+.meter.in .verdict { color: var(--accent); }
+.strings { display: grid; gap: .4rem; }
 .string-btn { padding: 0; font-weight: 700; }
 .string-btn.active { border-color: var(--accent); color: var(--accent); }
 .string-btn.locked { background: var(--accent); color: var(--accent-ink); }
