@@ -183,6 +183,22 @@ try {
   await page.setViewportSize({ width: 844, height: 390 });
   check('landscape outside a song: tabs on top', (await box(page, '.tabs')).y < 10);
 
+  // Chord diagrams for other instruments (portrait: the panel lives there)
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator('.song-item', { hasText: 'Porch Light' }).click();
+  const fretsOf = () => page.locator('.diagram').first().locator('line.string').count();
+  check('guitar diagrams have six strings', (await fretsOf()) === 6);
+  await page.getByLabel('Chord shapes for').selectOption('ukulele');
+  check('ukulele diagrams have four strings', (await fretsOf()) === 4);
+  await page.getByLabel('Chord shapes for').selectOption('charango');
+  check('charango diagrams show five pairs (10 strings)', (await fretsOf()) === 10);
+  await page.locator('.side').screenshot({ path: 'test-results/charango.png' });
+  await page.reload();
+  await page.locator('.song-item', { hasText: 'Porch Light' }).click();
+  check('diagram instrument is remembered', (await page.getByLabel('Chord shapes for').inputValue()) === 'charango');
+  await page.getByLabel('Chord shapes for').selectOption('guitar');
+  await page.getByRole('button', { name: /Songs/ }).click();
+
   // Tuner: guitar, ukulele and charango
   await page.getByRole('button', { name: /Tuner/ }).click();
   const tuningCount = () => page.getByLabel('Tuning').locator('option').count();

@@ -8,7 +8,7 @@ import { keyName, keyUsesFlats } from '../lib/theory/key';
 import { noteName, formatChord, isChord } from '../lib/theory/chord';
 import { parseChart } from '../lib/parse/chart';
 import { addChord, deleteChord, renameChord, songToText } from '../lib/edit';
-import { guitar } from '../instruments/guitar';
+import { INSTRUMENTS, instrumentById } from '../instruments';
 import { ChordDiagram } from './ChordDiagram';
 import { useAutoScroll } from './useAutoScroll';
 import { useWakeLock } from './useWakeLock';
@@ -22,6 +22,9 @@ interface Props {
   /** Seconds to count in before scrolling starts. */
   startDelay: number;
   fontSize: number;
+  /** Instrument for the chord diagrams. */
+  chordInstrument: string;
+  onChordInstrument: (id: string) => void;
   onChange: (s: Song) => void;
   onAlign: (a: AlignMode) => void;
   onSpeed: (n: number) => void;
@@ -313,8 +316,15 @@ export function SongView(p: Props) {
 
         {!editing && (
         <SidePanel song={song} view={view} library={p.library} onOpen={p.onOpen} onFindSong={p.onFindSong}>
+          <label className="diagram-head">
+            Shapes for
+            <select aria-label="Chord shapes for" value={p.chordInstrument} onChange={(e) => p.onChordInstrument(e.target.value)}>
+              {INSTRUMENTS.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}
+            </select>
+          </label>
+          {p.chordInstrument === 'charango' && <p className="hint">Each line is a pair of strings: press both.</p>}
           <div className="diagrams">
-            {view.used.map((n) => <ChordDiagram key={n} name={n} instrument={guitar} />)}
+            {view.used.map((n) => <ChordDiagram key={n} name={n} instrument={instrumentById(p.chordInstrument)} />)}
           </div>
         </SidePanel>
         )}

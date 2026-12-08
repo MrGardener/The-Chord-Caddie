@@ -47,6 +47,7 @@ Whenever the owner gives an instruction, check whether it is reusable (a prefere
 - Pressing Scroll counts in first (configurable, default 5 s) so the player can get ready before the first line moves.
 
 ## Tuner
+- The owner plays a charango (10 strings in 5 pairs). Chord diagrams exist for guitar, ukulele and charango (shapes found from the tuning by `src/instruments/search.ts`; charango drawn as paired lines).
 - Instruments: guitar, ukulele (standard high G, low G, baritone, D) and charango (G C E A E, octave-paired middle course). The owner plays more than guitar: chord charts and diagrams for ukulele/charango are a likely next request (the `Instrument` interface is the seam).
 - The tuner must feel steady: Kalman-smoothed cents, one-off readings ignored, string changes confirmed, in-tune hysteresis, and plain advice ("tighten the peg a little / more", "loosen…").
 

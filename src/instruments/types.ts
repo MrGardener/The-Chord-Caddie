@@ -10,5 +10,7 @@ export interface Instrument {
   id: string;
   name: string;
   stringNames: string[];
+  /** Strings come in pairs (courses), drawn as double lines. */
+  doubled?: boolean;
   voicing(chordName: string): Fingering | null;
 }

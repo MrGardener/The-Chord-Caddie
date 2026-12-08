@@ -114,7 +114,7 @@ export function Tuner({ tuningId, onTuning }: { tuningId: string; onTuning: (id:
         {tuning.notes.map((note, i) => (
           <button
             key={i}
-            className={`string-btn ${reading?.string === i ? 'active' : ''} ${lock === i ? 'locked' : ''}`}
+            className={`string-btn ${reading && tuning.notes[reading.string] === note ? 'active' : ''} ${lock === i ? 'locked' : ''}`}
             aria-pressed={lock === i}
             onClick={() => setLock(lock === i ? null : i)}
           >
@@ -126,7 +126,7 @@ export function Tuner({ tuningId, onTuning }: { tuningId: string; onTuning: (id:
         {lock === null
           ? 'Finds the string by itself. Tap a string to lock it.'
           : `Locked to ${midiName(tuning.notes[lock])}. Tap it again to unlock.`}
-        {tuning.instrument === 'charango' && ' The middle course is an octave pair: tune one string to E4 and the other to E5.'}
+        {tuning.instrument === 'charango' && ' Pluck one string at a time, resting a finger lightly on its partner. The middle pair is an octave: one string E4, the other E5.'}
       </p>
 
       <button className="primary big" onClick={() => (listening ? stopRef.current() : start())}>

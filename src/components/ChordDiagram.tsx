@@ -7,7 +7,7 @@ export function ChordDiagram({ name, instrument }: { name: string; instrument: I
   const f = instrument.voicing(name);
   const strings = instrument.stringNames.length;
   const w = 20 + (strings - 1) * 14 + 20;
-  const h = 118;
+  const h = 132;
   const x = (s: number) => 20 + s * 14;
   const top = 34;
   const gap = 16;
@@ -38,8 +38,16 @@ export function ChordDiagram({ name, instrument }: { name: string; instrument: I
         {Array.from({ length: FRETS + 1 }, (_, i) => (
           <line key={'f' + i} x1={x(0)} x2={x(strings - 1)} y1={top + i * gap} y2={top + i * gap} className="fret" />
         ))}
-        {Array.from({ length: strings }, (_, s) => (
-          <line key={'s' + s} x1={x(s)} x2={x(s)} y1={top} y2={top + FRETS * gap} className="string" />
+        {Array.from({ length: strings }, (_, s) =>
+          instrument.doubled ? (
+            // a pair of strings (one course)
+            [-1.6, 1.6].map((d) => <line key={`s${s}${d}`} x1={x(s) + d} x2={x(s) + d} y1={top} y2={top + FRETS * gap} className="string" />)
+          ) : (
+            <line key={'s' + s} x1={x(s)} x2={x(s)} y1={top} y2={top + FRETS * gap} className="string" />
+          ),
+        )}
+        {instrument.stringNames.map((n, s) => (
+          <text key={'n' + s} x={x(s)} y={top + FRETS * gap + 13} textAnchor="middle" className="string-name">{n}</text>
         ))}
         {f.barre !== undefined && (() => {
           const covered = f.frets.map((n, i) => (n === f.barre ? i : -1)).filter((i) => i >= 0);

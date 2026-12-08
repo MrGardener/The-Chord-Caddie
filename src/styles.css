@@ -184,6 +184,7 @@ main { flex: 1; min-height: 0; overflow: auto; }
 .diagram .nut { fill: var(--ink); }
 .diagram .dot { fill: var(--ink); }
 .diagram .open { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.diagram .string-name { fill: var(--muted); font-size: 9px; font-family: system-ui; }
 .diagram .marker, .diagram .fret-label { fill: var(--muted); font-size: 11px; font-family: system-ui; }
 .diagram-missing { font-size: .8rem; color: var(--muted); }
 .matches { list-style: none; padding: 0; margin: 0; display: grid; gap: .6rem; }
@@ -239,3 +240,6 @@ main { flex: 1; min-height: 0; overflow: auto; }
 }
 .count-in span { font-size: clamp(4rem, 22vmin, 9rem); font-weight: 800; line-height: 1; color: var(--accent); }
 .count-in small { font-size: 1.1rem; font-weight: 700; }
+
+.diagram-head { display: flex; align-items: center; gap: .5rem; margin-bottom: .25rem; }
+.diagram-head select { min-height: 34px; font-size: .9rem; }

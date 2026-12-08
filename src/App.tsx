@@ -12,8 +12,8 @@ import { Handoff, readHandoff } from './lib/handoff';
 
 type Tab = 'library' | 'import' | 'song' | 'tuner';
 
-interface Settings { align: AlignMode; speed: number; startDelay: number; fontSize: number; proxy: string; tuning: string }
-const DEFAULTS: Settings = { align: 'char', speed: 30, startDelay: 5, fontSize: 16, proxy: '', tuning: 'standard' };
+interface Settings { align: AlignMode; speed: number; startDelay: number; fontSize: number; proxy: string; tuning: string; chordInstrument: string }
+const DEFAULTS: Settings = { align: 'char', speed: 30, startDelay: 5, fontSize: 16, proxy: '', tuning: 'standard', chordInstrument: 'guitar' };
 
 export function App() {
   // A song sent by the page button or the share sheet arrives in the address.
@@ -111,6 +111,8 @@ export function App() {
             speed={settings.speed}
             startDelay={settings.startDelay}
             fontSize={settings.fontSize}
+            chordInstrument={settings.chordInstrument}
+            onChordInstrument={(id) => set('chordInstrument', id)}
             onChange={save}
             onAlign={(a) => set('align', a)}
             onSpeed={(n) => set('speed', n)}
