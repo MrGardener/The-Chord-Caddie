@@ -12,6 +12,7 @@ Owner of every requirement and scope decision: **the user**. Never attribute a r
 - Songs are organized by labels, songbook and number, artist and genre. Setlists serve church services: a named list with a date and note, played in order, each song keeping its own key and strumming.
 - Offline-first installable PWA that works in portrait and landscape.
 - Guitar only for now. Keep `src/instruments/types.ts` as the seam for other instruments, and don't build other instruments speculatively.
+- A large built-in catalog of Christian songs in English and Spanish, from old hymns to new. Only public-domain or openly licensed songs ship.
 - Plain, friendly UI wording. Explain theory terms in one short line (example: "Fit to new key" rather than "reharmonize").
 - Strumming stays beginner-first: the easiest pattern is listed first, the click sound is off by default, and a new song starts with All downs unless the chart names a rhythm (ritmo, rhythm, vals, waltz, 6/8, balada).
 
@@ -25,6 +26,8 @@ Owner of every requirement and scope decision: **the user**. Never attribute a r
 7. Offline "songs you can already play" matching, plus a separate online "Find more songs" panel.
 8. Duplicates: a new song at 80% or more alike to a saved one (compared by lyrics) warns, and the owner chooses: don't add, replace the old one (keeping its key, labels and setlist places), or keep both. Never discard silently.
 9. Online details (cover, album, year, genre, preview) only when the owner taps *Find details online*. Send only the title and artist.
+10. Song catalog: ship only public-domain or openly licensed songs, with `rights` recorded per song. Songs with doubtful rights stay fully prepared in `catalog-review/`, with owner references, for a later owner decision. They are not dropped. Modern copyrighted songs are added by the player for personal use and stay on the device.
+11. Favorites: ☆/★ on every song. Favorites are always listed first inside every group and in search results.
 
 ## Workflow: the 5 Steps, in strict order, for every subsystem
 1. Make requirements less dumb: challenge each against real beginner use and record the user as the owner.
@@ -76,3 +79,4 @@ Whenever the owner gives an instruction, check whether it is reusable (a prefere
 - No cloud accounts yet (no Cloudflare). Prefer solutions that need no server. A personal download relay plus batch import is deferred until they want an account.
 - Never build bot-check or captcha circumvention. Reading the page the owner is already viewing is the accepted route.
 - Verification means real checks: unit tests for logic and browser checks (`npm run e2e`) for layout, scrolling and offline behaviour.
+- Wants the catalog kept legal to ship, but doubtful songs documented for a later decision rather than deleted.

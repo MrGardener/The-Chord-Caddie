@@ -20,11 +20,14 @@ interface Props {
   onCheckDuplicates?: () => void;
   /** When given, each song gets an "Add to setlist" button. */
   onAddToSetlist?: (id: string) => void;
+  /** When given, each song gets a star and the list gets a Favorites filter. */
+  onToggleFavorite?: (id: string) => void;
 }
 
-export function Library({ songs, onOpen, onDelete, onAdd, onDemo, onInfo, groupBy = 'az', onGroupBy, onCheckDuplicates, onAddToSetlist }: Props) {
+export function Library({ songs, onOpen, onDelete, onAdd, onDemo, onInfo, groupBy = 'az', onGroupBy, onCheckDuplicates, onAddToSetlist, onToggleFavorite }: Props) {
   const [q, setQ] = useState('');
   const [label, setLabel] = useState<string | null>(null);
+  const [favOnly, setFavOnly] = useState(false);
   const [menu, setMenu] = useState(false);
   const [localGroup, setLocalGroup] = useState<GroupBy>(groupBy);
   const group = onGroupBy ? groupBy : localGroup;
@@ -32,7 +35,10 @@ export function Library({ songs, onOpen, onDelete, onAdd, onDemo, onInfo, groupB
   const labels = useMemo(() => allLabels(songs), [songs]);
   // A label that no song uses any more clears itself.
   const activeLabel = label && labels.some((l) => l.toLowerCase() === label.toLowerCase()) ? label : null;
-  const pool = useMemo(() => (activeLabel ? songs.filter((s) => hasLabel(s, activeLabel)) : songs), [songs, activeLabel]);
+  const pool = useMemo(
+    () => songs.filter((s) => (!favOnly || s.favorite) && (!activeLabel || hasLabel(s, activeLabel))),
+    [songs, activeLabel, favOnly],
+  );
   const searching = q.trim().length > 0;
   const hits = useMemo(() => (searching ? searchSongs(pool, q) : []), [pool, q, searching]);
   const groups = useMemo(() => (searching ? [] : groupSongs(pool, group)), [pool, group, searching]);
@@ -69,6 +75,17 @@ export function Library({ songs, onOpen, onDelete, onAdd, onDemo, onInfo, groupB
         </button>
         {onInfo && (
           <button className="icon" aria-label={`Info for ${s.title}`} title="Song info" onClick={() => onInfo(s.id)}>ⓘ</button>
+        )}
+        {onToggleFavorite && (
+          <button
+            className={`icon star ${s.favorite ? 'on' : ''}`}
+            aria-pressed={!!s.favorite}
+            aria-label={s.favorite ? 'Remove from favorites' : 'Add to favorites'}
+            title={`${s.favorite ? 'Remove from favorites' : 'Add to favorites'}: ${s.title}`}
+            onClick={() => onToggleFavorite(s.id)}
+          >
+            {s.favorite ? '★' : '☆'}
+          </button>
         )}
         {onAddToSetlist && (
           <button className="icon" aria-label={`Add ${s.title} to a setlist`} title="Add to setlist" onClick={() => onAddToSetlist(s.id)}>☰+</button>
@@ -113,8 +130,11 @@ export function Library({ songs, onOpen, onDelete, onAdd, onDemo, onInfo, groupB
             </select>
           </label>
         )}
-        {labels.length > 0 && (
+        {(labels.length > 0 || onToggleFavorite) && (
           <div className="library-filters" role="group" aria-label="Filter by label">
+            {onToggleFavorite && (
+              <button type="button" className="chip" aria-pressed={favOnly} onClick={() => setFavOnly(!favOnly)}>★ Favorites</button>
+            )}
             {labels.map((l) => (
               <button
                 key={l}
@@ -144,7 +164,7 @@ export function Library({ songs, onOpen, onDelete, onAdd, onDemo, onInfo, groupB
           </div>
         ))
       ) : (
-        <p className="library-none">No songs with this label.</p>
+        <p className="library-none">{favOnly && !activeLabel ? 'No favorites yet. Tap the star on a song to add it here.' : 'No songs with this label.'}</p>
       )}
     </section>
   );

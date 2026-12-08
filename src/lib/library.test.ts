@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Song } from './song';
 import { newSong } from './song';
 import { parseChart } from './parse/chart';
-import { addTag, allLabels, groupSongs, hasLabel, normalize, searchSongs } from './library';
+import { favoritesFirst, addTag, allLabels, groupSongs, hasLabel, normalize, searchSongs } from './library';
 
 function song(title: string, extra: Partial<Song> = {}, chart = 'Sol    Do\nLa luz de la mañana'): Song {
   return { ...newSong({ title, lines: parseChart(chart).lines }), ...extra };
@@ -127,5 +127,24 @@ describe('labels', () => {
     const s = [song('x', { tags: ['Fácil', 'Domingo'] }), song('y', { tags: ['facil'] })];
     expect(allLabels(s)).toEqual(['Domingo', 'Fácil']);
     expect(hasLabel(s[1], 'FÁCIL')).toBe(true);
+  });
+});
+
+describe('favorites', () => {
+  it('lists favorites first and keeps the rest in order', () => {
+    const list = [song('A'), song('B', { favorite: true }), song('C'), song('D', { favorite: true })];
+    expect(favoritesFirst(list).map((s) => s.title)).toEqual(['B', 'D', 'A', 'C']);
+  });
+
+  it('puts favorites first inside every group', () => {
+    const songs = [song('Apple'), song('Avocado', { favorite: true }), song('Apricot')];
+    expect(names(groupSongs(songs, 'az'))).toEqual(['A:Avocado,Apple,Apricot']);
+    const byArtist = [song('X', { artist: 'Ana' }), song('Y', { artist: 'Ana', favorite: true })];
+    expect(names(groupSongs(byArtist, 'artist'))).toEqual(['Ana:Y,X']);
+  });
+
+  it('puts favorites first in search results', () => {
+    const songs = [song('Luz del mundo'), song('Luz de vida', { favorite: true })];
+    expect(searchSongs(songs, 'luz').map((h) => h.song.title)).toEqual(['Luz de vida', 'Luz del mundo']);
   });
 });

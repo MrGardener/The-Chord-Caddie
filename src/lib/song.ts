@@ -27,6 +27,10 @@ export interface Song {
   genre?: string;
   album?: string;
   year?: number;
+  /** Starred by the owner; favorites are listed first. */
+  favorite?: boolean;
+  /** Set when the song was added from the built-in catalog (the catalog song's id). */
+  catalogId?: string;
   /** Filled in by the online lookup. */
   artworkUrl?: string;
   previewUrl?: string;

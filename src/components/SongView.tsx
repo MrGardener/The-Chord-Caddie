@@ -50,6 +50,8 @@ interface Props {
   onFindSong: (title: string, artist: string) => void;
   /** Offer "Add to setlist" for this song. */
   onAddToSetlist?: () => void;
+  /** When given, a star shows in the portrait header. */
+  onToggleFavorite?: () => void;
   /** Set while a setlist is being played. */
   setlist?: {
     name: string;
@@ -256,6 +258,16 @@ export function SongView(p: Props) {
           {song.previewUrl && <PreviewButton url={song.previewUrl} />}
         </div>
         <div className="head-side">
+        {p.onToggleFavorite && (
+          <button
+            className={`icon star portrait-only ${song.favorite ? 'on' : ''}`}
+            aria-pressed={!!song.favorite}
+            aria-label={song.favorite ? 'Remove from favorites' : 'Add to favorites'}
+            onClick={p.onToggleFavorite}
+          >
+            {song.favorite ? '★' : '☆'}
+          </button>
+        )}
         {p.onInfo && <button className="info-btn" onClick={p.onInfo}>Info</button>}
         <div className="key-badge" title="Key">
           Key {nm(keyName(view.key))}

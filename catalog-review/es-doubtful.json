@@ -1,0 +1,976 @@
+{
+ "version": 1,
+ "songs": [
+  {
+   "id": "es-oh-que-amigo-nos-es-cristo",
+   "title": "¡Oh, qué amigo nos es Cristo!",
+   "lang": "es",
+   "kind": "hymn",
+   "authors": {
+    "words": "Joseph Scriven (1855)",
+    "music": "Charles C. Converse (1868)",
+    "translator": "Leandro Garza Mora"
+   },
+   "rights": "unverified",
+   "rightsNote": "English words 1855 and music 1868 are public domain; the Spanish translator and date are unverified. Chord chart by The Chord Caddie.",
+   "source": {
+    "name": "Himnario Presbiteriano text, A16016344/himnariop #520",
+    "url": "https://github.com/A16016344/himnariop/blob/master/himno/520.html"
+   },
+   "chordsBy": "The Chord Caddie",
+   "tags": [
+    "Oración",
+    "Confianza"
+   ],
+   "text": "Estrofa 1\nG              C\n¡Oh, qué amigo nos es Cristo!\nG        D\nÉl llevó nuestro dolor,\nEm     C\nél nos manda que llevemos\nD7     G\ntodo a Dios en oración.\nG        C\n¿Está el hombre desprovisto\nG            D\nde paz, gozo y santo amor?\nEm      C\nEsto es porque no llevamos\nD      G\ntodo a Dios en oración.\n\nEstrofa 2\nG            C\n¿Estás débil y cargado\nG           D\nde cuidados y temor?\nEm       C\nA Jesús, refugio eterno,\nD7        G\ndile todo en oración.\nG              C\n¿Te desprecian tus amigos?\nG             D\nCuéntaselo en oración;\nEm            C\nen sus brazos de amor tierno,\nD          G\npaz tendrá tu corazón.\n\nEstrofa 3\nG             C\nJesucristo es nuestro amigo:\nG       D\nde esto prueba nos mostró,\nEm        C\npues para llevar consigo\nD7           G\nal culpable, se humanó.\nG          C\nEl castigo de su pueblo\nG     D\nen su muerte él sufrió;\nEm        C\nCristo es un amigo eterno,\nD       G\nsólo en él confío yo.\n",
+   "doubt": "Translator Leandro Garza Mora: first-publication date and death year not given in the source. Settles if the translation appears in a Spanish hymnal printed before 1930 or his heirs confirm.",
+   "owners": "Translator Leandro Garza Mora (Methodist hymn translator); hymnal published by Casa Unida de Publicaciones. Spanish text: Himnario Presbiteriano (Casa Unida de Publicaciones; hymnal copyright covers its edits and arrangements); source https://github.com/A16016344/himnariop/blob/master/himno/520.html"
+  },
+  {
+   "id": "es-cuan-firme-cimiento",
+   "title": "¡Cuán firme cimiento!",
+   "lang": "es",
+   "kind": "hymn",
+   "authors": {
+    "words": "Attributed to Robert Keene, in Selection of Hymns (1787)",
+    "music": "American melody (Funk, Genuine Church Music, 1832), altered",
+    "translator": "Vicente Mendoza"
+   },
+   "rights": "unverified",
+   "rightsNote": "English words 1787 and melody 1832 are public domain; the Spanish translation is by Mendoza and the hymnal marks the tune as altered. Chord chart by The Chord Caddie.",
+   "source": {
+    "name": "Himnario Presbiteriano text, A16016344/himnariop #379",
+    "url": "https://github.com/A16016344/himnariop/blob/master/himno/379.html"
+   },
+   "chordsBy": "The Chord Caddie",
+   "tags": [
+    "Fe",
+    "Confianza"
+   ],
+   "text": "Estrofa 1\nG           C\n¡Cuán firme cimiento\nG          D\nse ha dado a la fe,\nEm      C\nde Dios en su eterna\nD7         G\npalabra de amor!\nG        C\n¿Qué más él pudiera\nG     D\nen su libro añadir,\nEm      C\nsi todo a sus hijos\nD     G\nlo ha dicho el Señor?\n\nEstrofa 2\nG         C\n“No temas por nada,\nG          D\ncontigo yo soy;\nEm      C\ntu Dios yo soy sólo,\nD7       G\ntu ayuda seré;\nG         C\ntu fuerza y firmeza\nG     D\nen mi diestra estarán,\nEm   C\ny en ella sostén\nD       G\ny poder te daré.”\n\nEstrofa 3\nG          C\n“No habrán de anegarte\nG         D\nlas ondas del mar,\nEm    C\nsi en aguas profundas\nD7        G\nte ordeno salir;\nG            C\npues siempre contigo\nG            D\nen angustias seré\nEm      C\ny todas sus penas\nD     G\npodré bendecir.”\n\nEstrofa 4\nG         C\n“La llama no puede\nG       D\ndañarte jamás\nEm    C\nsi en medio del fuego\nD7        G\nte ordeno pasar;\nG      C\nel oro de tu alma\nG        D\nmás puro será,\nEm        C\npues sólo la escoria\nD        G\nse habrá de quemar.”\n\nEstrofa 5\nG        C\n“Mi amor siempre puro,\nG           D\ninvariable, eternal,\nEm       C\nen todos los tiempos\nD7       G\nte habrá de guardar;\nG        C\nseré con mi pueblo\nG        D\npaciente Pastor,\nEm     C\nque es de sus ovejas\nD       G\nel fiel protector.”\n\nEstrofa 6\nG        C\n“Al alma que anhele\nG          D\nla paz que hay en mí,\nEm       C\njamás en sus luchas\nD7       G\nla habré de dejar;\nG          C\naún cuando el infierno\nG         D\nla quiera perder,\nEm        C\nyo nunca, no, nunca\nD        G\nla habré de olvidar.”\n",
+   "doubt": "Mendoza translation undated and the hymnal tune is marked \"alt.\" (hymnal committee edits). Vicente Mendoza (d. 1955). The source hymnal does not date this translation; it settles if the Spanish text is found in a hymnal printed before 1930 (then public domain in the US) or if Mendoza's heirs / Casa Bautista de Publicaciones confirm open use.",
+   "owners": "Translator Vicente Mendoza; Casa Bautista de Publicaciones printed many of his translations. Spanish text: Himnario Presbiteriano (Casa Unida de Publicaciones; hymnal copyright covers its edits and arrangements); source https://github.com/A16016344/himnariop/blob/master/himno/379.html"
+  },
+  {
+   "id": "es-dios-cuidara-de-ti",
+   "title": "Dios cuidará de ti",
+   "lang": "es",
+   "kind": "hymn",
+   "authors": {
+    "words": "Civilla D. Martin (1905)",
+    "music": "W. Stillman Martin (1905)",
+    "translator": "Vicente Mendoza"
+   },
+   "rights": "unverified",
+   "rightsNote": "English words/music 1905 are public domain; Spanish by Mendoza, date unknown. Chord chart by The Chord Caddie.",
+   "source": {
+    "name": "Himnario Presbiteriano text, A16016344/himnariop #366",
+    "url": "https://github.com/A16016344/himnariop/blob/master/himno/366.html"
+   },
+   "chordsBy": "The Chord Caddie",
+   "tags": [
+    "Confianza"
+   ],
+   "text": "Estrofa 1\nG               C\nEn tus afanes y en tu dolor\nG            D\nDios cuidará de ti;\nEm               C\nvive amparado en su inmenso amor,\nD            G\nDios cuidará de ti.\n\nCoro\nG            C\nDios cuidará de ti\nG     D\ny por doquier contigo irá;\nEm           C\nDios cuidará de ti,\nG\nnada te faltará.\n\nEstrofa 2\nG              C\nSi desfalleces en tu labor\nG            D\nDios cuidará de ti;\nEm     C\nsi ves peligros en derredor,\nD            G\nDios cuidará de ti.\n\nEstrofa 3\nG        C\nNunca en la prueba sucumbirás,\nG            D\nDios cuidará de ti;\nEm    C\nen su regazo te apoyarás,\nD            G\nDios cuidará de ti.\n",
+   "doubt": "Mendoza translation is undated in the source. Vicente Mendoza (d. 1955). The source hymnal does not date this translation; it settles if the Spanish text is found in a hymnal printed before 1930 (then public domain in the US) or if Mendoza's heirs / Casa Bautista de Publicaciones confirm open use.",
+   "owners": "Translator Vicente Mendoza. Spanish text: Himnario Presbiteriano (Casa Unida de Publicaciones; hymnal copyright covers its edits and arrangements); source https://github.com/A16016344/himnariop/blob/master/himno/366.html"
+  },
+  {
+   "id": "es-maestro-se-encrespan-las-aguas",
+   "title": "¡Maestro, se encrespan las aguas!",
+   "lang": "es",
+   "kind": "hymn",
+   "authors": {
+    "words": "Mary A. Baker (1874)",
+    "music": "Horatio R. Palmer (1874)",
+    "translator": "Vicente Mendoza"
+   },
+   "rights": "unverified",
+   "rightsNote": "English words/music 1874 are public domain; Spanish by Mendoza, date unknown. Chord chart by The Chord Caddie.",
+   "source": {
+    "name": "Himnario Presbiteriano text, A16016344/himnariop #369",
+    "url": "https://github.com/A16016344/himnariop/blob/master/himno/369.html"
+   },
+   "chordsBy": "The Chord Caddie",
+   "tags": [
+    "Confianza"
+   ],
+   "text": "Estrofa 1\nG            C\n¡Maestro, se encrespan las aguas\nG      D\ny ruge la tempestad!\nEm           C\n¡Los grandes abismos del cielo\nD7        G\nse cubren de obscuridad!\nG       C\n¿No ves que aquí perecemos?\nG              D\n¿Puedes dormir así,\nEm            C\ncuando el mar agitado nos abre\nD                 G\nprofundo sepulcro aquí?\n\nCoro\nG            C\nLos vientos, las ondas\nG        D\noirán tu voz:\nEm       C\n“¡Sea la paz!”\nD7              G\nCalmas las iras del negro mar,\nG          C\nlas luchas del alma\nG         D\nlas haces cesar,\nEm     C\ny así, la barquilla\nD7    G\ndo va el Señor,\nG           C\nhundirse no puede\nG     D\nen el mar traidor.\nEm         C\nDoquier se cumple tu voluntad:\nD7             G\n“¡Sea la paz!” “¡Sea la paz!”\nG      C\nTu voz resuena en la\nG D\ninmensidad:\nG\n“¡Sea la paz!”\n\nEstrofa 2\nG           C\nMaestro, mi ser angustiado\nG        D\nte busca con ansiedad;\nEm            C\nde mi alma en los antros profundos,\nD7       G\nse libra cruel tempestad;\nG       C\npasa el pecado a torrentes\nG        D\nsobre mi frágil ser,\nEm          C\n¡y perezco, perezco, Maestro!\nD             G\n¡Oh, quiéreme socorrer!\n\nEstrofa 3\nG             C\nMaestro, pasó la tormenta,\nG           D\nlos vientos no rugen ya,\nEm                 C\ny sobre el cristal de las aguas\nD7     G\nel sol resplandecerá;\nG                 C\nMaestro, prolonga esta calma,\nG     D\nno me abandones más,\nEm          C\ncruzaré los abismos contigo,\nD               G\ngozando bendita paz.\n",
+   "doubt": "Mendoza translation is undated in the source. Vicente Mendoza (d. 1955). The source hymnal does not date this translation; it settles if the Spanish text is found in a hymnal printed before 1930 (then public domain in the US) or if Mendoza's heirs / Casa Bautista de Publicaciones confirm open use.",
+   "owners": "Translator Vicente Mendoza. Spanish text: Himnario Presbiteriano (Casa Unida de Publicaciones; hymnal copyright covers its edits and arrangements); source https://github.com/A16016344/himnariop/blob/master/himno/369.html"
+  },
+  {
+   "id": "es-el-vino-a-mi-corazon",
+   "title": "Él vino a mi corazón",
+   "lang": "es",
+   "kind": "hymn",
+   "authors": {
+    "words": "Rufus H. McDaniel (1914)",
+    "music": "Charles H. Gabriel (1914)",
+    "translator": "Vicente Mendoza"
+   },
+   "rights": "unverified",
+   "rightsNote": "English words/music 1914 are public domain; Spanish by Mendoza, date unknown. Chord chart by The Chord Caddie.",
+   "source": {
+    "name": "Himnario Presbiteriano text, A16016344/himnariop #279",
+    "url": "https://github.com/A16016344/himnariop/blob/master/himno/279.html"
+   },
+   "chordsBy": "The Chord Caddie",
+   "tags": [
+    "Testimonio"
+   ],
+   "text": "Estrofa 1\nG             C\nCuán glorioso es el cambio\nG          D\noperado en mi ser\nEm            C\nviniendo a mi vida el Señor;\nD7        G\nhay en mi alma una paz\nG      C\nque yo ansiaba tener,\nD             G\nla paz que me trajo su amor.\n\nCoro\nG       C\nÉl vino a mi corazón,\nG       D\nél vino a mi corazón;\nEm        C\nsoy feliz con la vida\nD7         G\nque Cristo me dio\nG\ncuando él vino a mi corazón.\n\nEstrofa 2\nG         C\nYa no voy por la senda\nG      D\nque el mal me trazó,\nEm      C\ndo sólo encontré confusión;\nD7          G\nmis errores pasados\nG         C\nJesús los borró\nD              G\ncuando él vino a mi corazón.\n\nEstrofa 3\nG      C\nNi una sombra de duda\nG           D\noscurece su amor,\nEm          C\namor que me trajo el perdón;\nD7           G\nla esperanza que aliento\nG       C\nla debo al Señor\nD              G\ncuando él vino a mi corazón.\n",
+   "doubt": "Mendoza translation is undated in the source. Vicente Mendoza (d. 1955). The source hymnal does not date this translation; it settles if the Spanish text is found in a hymnal printed before 1930 (then public domain in the US) or if Mendoza's heirs / Casa Bautista de Publicaciones confirm open use.",
+   "owners": "Translator Vicente Mendoza. Spanish text: Himnario Presbiteriano (Casa Unida de Publicaciones; hymnal copyright covers its edits and arrangements); source https://github.com/A16016344/himnariop/blob/master/himno/279.html"
+  },
+  {
+   "id": "es-oh-cuan-dulce-es-fiar-en-cristo",
+   "title": "¡Oh, cuán dulce es fiar en Cristo!",
+   "lang": "es",
+   "kind": "hymn",
+   "authors": {
+    "words": "Louisa M. R. Stead (1882)",
+    "music": "William J. Kirkpatrick (1882)",
+    "translator": "Vicente Mendoza"
+   },
+   "rights": "unverified",
+   "rightsNote": "English words/music 1882 are public domain; Spanish by Mendoza, date unknown. Chord chart by The Chord Caddie.",
+   "source": {
+    "name": "Himnario Presbiteriano text, A16016344/himnariop #323",
+    "url": "https://github.com/A16016344/himnariop/blob/master/himno/323.html"
+   },
+   "chordsBy": "The Chord Caddie",
+   "tags": [
+    "Confianza"
+   ],
+   "text": "Estrofa 1\nG         C\n¡Oh, cuán dulce es\nG       D\nfiar en Cristo,\nEm           C\ny entregarse todo a él;\nD7         G\nesperar en sus promesas,\nD        G\ny en sus sendas serle fiel!\n\nCoro\nG           C\nJesucristo, Jesucristo,\nG          D\nya tu amor probaste en mí;\nEm          C\nJesucristo, Jesucristo,\nG\nsiempre quiero fiar en ti.\n\nEstrofa 2\nG      C\nEs muy dulce\nG       D\nfiar en Cristo\nEm        C\ny cumplir su voluntad,\nD7         G\nno dudando su palabra,\nD             G\nque es la luz y la verdad.\n\nEstrofa 3\nG          C\nSiempre es grato\nG       D\nfiar en Cristo,\nEm           C\ncuando busca el corazón\nD7          G\nlos tesoros celestiales\nD         G\nde la paz y del perdón.\n\nEstrofa 4\nG          C\nSiempre en ti\nG          D\nconfiar yo quiero,\nEm          C\nmi precioso Salvador;\nD7           G\nen la vida y en la muerte,\nD             G\nprotección me dé tu amor.\n",
+   "doubt": "Mendoza translation is undated in the source. Vicente Mendoza (d. 1955). The source hymnal does not date this translation; it settles if the Spanish text is found in a hymnal printed before 1930 (then public domain in the US) or if Mendoza's heirs / Casa Bautista de Publicaciones confirm open use.",
+   "owners": "Translator Vicente Mendoza. Spanish text: Himnario Presbiteriano (Casa Unida de Publicaciones; hymnal copyright covers its edits and arrangements); source https://github.com/A16016344/himnariop/blob/master/himno/323.html"
+  },
+  {
+   "id": "es-oh-amor-que-no-me-dejaras",
+   "title": "Oh, amor que no me dejarás",
+   "lang": "es",
+   "kind": "hymn",
+   "authors": {
+    "words": "George Matheson (1882)",
+    "music": "Albert L. Peace (1884)",
+    "translator": "Vicente Mendoza"
+   },
+   "rights": "unverified",
+   "rightsNote": "English words 1882 and music 1884 are public domain; Spanish by Mendoza, date unknown. Chord chart by The Chord Caddie.",
+   "source": {
+    "name": "Himnario Presbiteriano text, A16016344/himnariop #316",
+    "url": "https://github.com/A16016344/himnariop/blob/master/himno/316.html"
+   },
+   "chordsBy": "The Chord Caddie",
+   "tags": [
+    "Confianza"
+   ],
+   "text": "Estrofa 1\nG            C\nOh, amor que no me dejarás,\nG                D\ndescansa mi alma siempre en ti;\nEm        C\nes tuya y tú la guardarás,\nD7             G\ny en el océano de tu amor\nD        G\nmás rica al fin será.\n\nEstrofa 2\nG              C\nOh, luz que en mi sendero vas,\nG                 D\nmi antorcha débil rindo a ti;\nEm     C\nsu luz apaga el corazón,\nD7        G\nseguro de encontrar en ti\nD         G\nmás bello resplandor.\n\nEstrofa 3\nG              C\nOh, gozo que a buscarme a mí\nG           D\nviniste con mortal dolor;\nEm                C\ntras la tormenta, el arco vi,\nD7              G\ny ya el mañana, yo lo sé,\nD            G\nsin lágrimas será.\n\nEstrofa 4\nG            C\nOh, cruz que miro sin cesar,\nG           D\nmi orgullo, gloria y vanidad,\nEm       C\nal polvo dejo, por hallar\nD7             G\nla vida que en su sangre dio\nD         G\nJesús, mi Salvador.\n",
+   "doubt": "Mendoza translation is undated in the source. Vicente Mendoza (d. 1955). The source hymnal does not date this translation; it settles if the Spanish text is found in a hymnal printed before 1930 (then public domain in the US) or if Mendoza's heirs / Casa Bautista de Publicaciones confirm open use.",
+   "owners": "Translator Vicente Mendoza. Spanish text: Himnario Presbiteriano (Casa Unida de Publicaciones; hymnal copyright covers its edits and arrangements); source https://github.com/A16016344/himnariop/blob/master/himno/316.html"
+  },
+  {
+   "id": "es-para-andar-con-jesus",
+   "title": "Para andar con Jesús",
+   "lang": "es",
+   "kind": "hymn",
+   "authors": {
+    "words": "John H. Samis (1887)",
+    "music": "Daniel B. Towner (1887)",
+    "translator": "Vicente Mendoza"
+   },
+   "rights": "unverified",
+   "rightsNote": "English words/music 1887 are public domain; Spanish by Mendoza, date unknown. Chord chart by The Chord Caddie.",
+   "source": {
+    "name": "Himnario Presbiteriano text, A16016344/himnariop #358",
+    "url": "https://github.com/A16016344/himnariop/blob/master/himno/358.html"
+   },
+   "chordsBy": "The Chord Caddie",
+   "tags": [
+    "Consagración"
+   ],
+   "text": "Estrofa 1\nG          C\nPara andar con Jesús\nG      D\nno hay sendero mejor\nEm  C\nque guardar\nD7           G\nsus mandatos de amor;\nG            C\nobedientes a él\nG                D\nsiempre habremos de ser\nEm C\ny tendremos\nD         G\nde Cristo el poder.\n\nCoro\nG          C\nObedecer y confiar en Jesús,\nG     D\nes la regla marcada\nG\npara andar en la luz.\n\nEstrofa 2\nG            C\nCuando vamos así,\nG            D\n¡cómo brilla la luz,\nEm    C\nen la senda,\nD7       G\nal andar con Jesús!\nG          C\nSu promesa de estar\nG       D\ncon los suyos es fiel,\nEm C\nsi obedecen\nD         G\ny esperan en él.\n\nEstrofa 3\nG              C\nQuien siguiere a Jesús\nG      D\nni una sombra verá,\nEm C\nsi confiado\nD7      G\nsu vida le da;\nG            C\nni terrores, ni afán,\nG            D\nni ansiedad, ni dolor,\nEm      C\npues lo cuida\nD         G\nsu amante Señor.\n\nEstrofa 4\nG       C\nMas sus dones de amor\nG             D\nnunca habréis de alcanzar\nEm C\nsi rendidos\nD7      G\nno vais a su altar;\nG           C\npues su paz y su amor\nG        D\nsólo son para aquel\nEm    C\nque a sus leyes divinas\nD  G\nes fiel.\n",
+   "doubt": "Mendoza translation is undated in the source. Vicente Mendoza (d. 1955). The source hymnal does not date this translation; it settles if the Spanish text is found in a hymnal printed before 1930 (then public domain in the US) or if Mendoza's heirs / Casa Bautista de Publicaciones confirm open use.",
+   "owners": "Translator Vicente Mendoza. Spanish text: Himnario Presbiteriano (Casa Unida de Publicaciones; hymnal copyright covers its edits and arrangements); source https://github.com/A16016344/himnariop/blob/master/himno/358.html"
+  },
+  {
+   "id": "es-a-solas-con-jesus",
+   "title": "A solas con Jesús",
+   "lang": "es",
+   "kind": "hymn",
+   "authors": {
+    "words": "C. Austin Miles (1912)",
+    "music": "C. Austin Miles (1912)",
+    "translator": "Vicente Mendoza"
+   },
+   "rights": "unverified",
+   "rightsNote": "English words/music 1912 are public domain; Spanish by Mendoza, date unknown. Chord chart by The Chord Caddie.",
+   "source": {
+    "name": "Himnario Presbiteriano text, A16016344/himnariop #512",
+    "url": "https://github.com/A16016344/himnariop/blob/master/himno/512.html"
+   },
+   "chordsBy": "The Chord Caddie",
+   "tags": [
+    "Devoción"
+   ],
+   "text": "Estrofa 1\nG          C\nA solas al huerto yo voy\nG             D\ncuando duerme aún la floresta,\nEm             C\ny en quietud y paz con Jesús estoy,\nD              G\noyendo absorto allí su voz.\n\nCoro\nG                      C\nÉl conmigo está, puedo oír su voz,\nG     D\ny que suyo, dice, seré;\nEm               C\ny el encanto que hallo con él allí,\nG\ncon nadie tener podré.\n\nEstrofa 2\nG               C\nTan dulce es la voz del Señor,\nG       D\nque las aves guardan silencio,\nEm            C\ny tan sólo se oye su voz de amor,\nD               G\nque inmensa paz al alma da.\n\nEstrofa 3\nG      C\nCon él encantado yo estoy,\nG               D\naunque en torno llegue la noche;\nEm                   C\nmás me ordena ir,que a escuchar yo voy,\nD              G\nsu voz doquier la pena esté.\n",
+   "doubt": "Mendoza translation is undated in the source. Vicente Mendoza (d. 1955). The source hymnal does not date this translation; it settles if the Spanish text is found in a hymnal printed before 1930 (then public domain in the US) or if Mendoza's heirs / Casa Bautista de Publicaciones confirm open use.",
+   "owners": "Translator Vicente Mendoza. Spanish text: Himnario Presbiteriano (Casa Unida de Publicaciones; hymnal copyright covers its edits and arrangements); source https://github.com/A16016344/himnariop/blob/master/himno/512.html"
+  },
+  {
+   "id": "es-que-mi-vida-entera-este",
+   "title": "Que mi vida entera esté",
+   "lang": "es",
+   "kind": "hymn",
+   "authors": {
+    "words": "Frances R. Havergal (1874)",
+    "music": "William G. Fischer (d. 1912)",
+    "translator": "Vicente Mendoza"
+   },
+   "rights": "unverified",
+   "rightsNote": "English words 1874 and music are public domain; Spanish by Mendoza, date unknown. Chord chart by The Chord Caddie.",
+   "source": {
+    "name": "Himnario Presbiteriano text, A16016344/himnariop #539",
+    "url": "https://github.com/A16016344/himnariop/blob/master/himno/539.html"
+   },
+   "chordsBy": "The Chord Caddie",
+   "tags": [
+    "Consagración"
+   ],
+   "text": "Estrofa 1\nG      C\nQue mi vida entera esté\nG            D\nconsagrada a ti, Señor;\nEm      C\nque mis manos pueda guiar\nD          G\nel impulso de tu amor.\n\nCoro\nG            C\nLávame en la sangre del Señor,\nG           D\nlímpiame de toda maldad;\nEm       C\ntraigo a ti mi vida\nD7        G\npara ser, Señor,\nG\ntuya por la eternidad.\n\nEstrofa 2\nG                C\nQue mis pies tan sólo en pos\nG     D\nde lo santo puedan ir;\nEm          C\ny que a ti, Señor, mi voz\nD            G\nse complazca en bendecir.\n\nEstrofa 3\nG       C\nQue mis labios al hablar\nG           D\nhablen sólo de tu amor;\nEm      C\nque mis bienes ocultar\nD            G\nno los pueda a ti, Señor.\n\nEstrofa 4\nG      C\nQue mi tiempo todo esté\nG            D\nconsagrado a tu loor;\nEm         C\ny mi mente y su poder\nD           G\nsean usados en tu honor.\n\nEstrofa 5\nG        C\nToma, oh Dios, mi voluntad,\nG       D\ny hazla tuya, nada más;\nEm        C\ntoma, sí, mi corazón,\nD          G\ny tu trono en él tendrás.\n",
+   "doubt": "Mendoza translation is undated in the source. Vicente Mendoza (d. 1955). The source hymnal does not date this translation; it settles if the Spanish text is found in a hymnal printed before 1930 (then public domain in the US) or if Mendoza's heirs / Casa Bautista de Publicaciones confirm open use.",
+   "owners": "Translator Vicente Mendoza. Spanish text: Himnario Presbiteriano (Casa Unida de Publicaciones; hymnal copyright covers its edits and arrangements); source https://github.com/A16016344/himnariop/blob/master/himno/539.html"
+  },
+  {
+   "id": "es-jesus-es-mi-rey-soberano",
+   "title": "Jesús es mi Rey soberano",
+   "lang": "es",
+   "kind": "hymn",
+   "authors": {
+    "words": "Vicente Mendoza",
+    "music": "Vicente Mendoza",
+    "translator": "Vicente Mendoza (original Spanish words and music)"
+   },
+   "rights": "unverified",
+   "rightsNote": "Original Spanish words and music by Mendoza (d. 1955), publication date not given. Chord chart by The Chord Caddie.",
+   "source": {
+    "name": "Himnario Presbiteriano text, A16016344/himnariop #303",
+    "url": "https://github.com/A16016344/himnariop/blob/master/himno/303.html"
+   },
+   "chordsBy": "The Chord Caddie",
+   "tags": [
+    "Alabanza"
+   ],
+   "text": "Estrofa 1\nG        C\nJesús es mi Rey soberano,\nG          D\nmi gozo es cantar su loor;\nEm          C\nes Rey y me ve cual hermano,\nD7          G\nes Rey y me imparte su amor.\nG          C\nDejando su trono de gloria\nG               D\nme vino a sacar de la escoria,\nEm   C\ny yo soy feliz,\nD        G\ny yo soy feliz por él.\n\nEstrofa 2\nG        C\nJesús es mi amigo anhelado\nG              D\ny en sombras o en luz siempre va,\nEm                 C\npaciente y humilde a mi lado,\nD7        G\ny ayuda y consuelo me da;\nG       C\npor eso constante lo sigo,\nG               D\nporque él es mi Rey y mi amigo,\nEm   C\ny yo soy feliz,\nD        G\ny yo soy feliz por él.\n\nEstrofa 3\nG           C\nSeñor, ¿qué pudiera yo darte\nG         D\npor tanta bondad para mí?\nEm        C\n¿Me basta servirte y amarte?\nD7                  G\n¿Es todo entregarme yo a ti?\nG                C\nEntonces, acepta mi vida\nG        D\nque a ti solo queda rendida;\nEm      C\npues yo soy feliz,\nD           G\npues yo soy feliz por ti.\n",
+   "doubt": "Mendoza (d. 1955): original words and music; publication year unknown, so not shown to be before 1930 nor 70 years after death. Settles with a pre-1930 printing or a grant from his heirs / Casa Bautista de Publicaciones.",
+   "owners": "Author and composer Vicente Mendoza. Spanish text: Himnario Presbiteriano (Casa Unida de Publicaciones; hymnal copyright covers its edits and arrangements); source https://github.com/A16016344/himnariop/blob/master/himno/303.html"
+  },
+  {
+   "id": "es-todas-las-promesas",
+   "title": "Todas las promesas",
+   "lang": "es",
+   "kind": "hymn",
+   "authors": {
+    "words": "R. Kelso Carter (1891)",
+    "music": "R. Kelso Carter (1891)",
+    "translator": "Vicente Mendoza"
+   },
+   "rights": "unverified",
+   "rightsNote": "English words/music 1891 are public domain; Spanish by Mendoza, date unknown. Chord chart by The Chord Caddie.",
+   "source": {
+    "name": "Himnario Presbiteriano text, A16016344/himnariop #151",
+    "url": "https://github.com/A16016344/himnariop/blob/master/himno/151.html"
+   },
+   "chordsBy": "The Chord Caddie",
+   "tags": [
+    "Fe"
+   ],
+   "text": "Estrofa 1\nG         C\nTodas las promesas\nG         D\ndel Señor Jesús\nEm                 C\nson apoyo poderoso de mi fe;\nD7             G\nmientras luche aquí\nG           C\nbuscando yo su luz,\nD          G\nsiempre en sus promesas confiaré.\n\nCoro\nG                C\nGrandes, fieles, las promesas\nG            D\nque el Señor Jesús ha dado;\nEm      C\ngrandes fieles,\nG\nen ellas para siempre confiaré.\n\nEstrofa 2\nG         C\nTodas las promesas\nG       D\npara el hombre fiel,\nEm       C\nel Señor en sus bondades\nD7 G\ncumplirá,\nG          C\ny confiado sé\nG        D\nque para siempre en él,\nD          G\npaz eterna mi alma gozará.\n\nEstrofa 3\nG         C\nTodas las promesas\nG         D\ndel Señor serán\nEm     C\ngozo y fuerza\nD7         G\nen nuestra vida terrenal;\nG        C\nellas en la dura lid\nG   D\nnos sostendrán\nEm         C\ny triunfar podremos\nD        G\nsobre el mal.\n",
+   "doubt": "Mendoza translation is undated in the source. Vicente Mendoza (d. 1955). The source hymnal does not date this translation; it settles if the Spanish text is found in a hymnal printed before 1930 (then public domain in the US) or if Mendoza's heirs / Casa Bautista de Publicaciones confirm open use.",
+   "owners": "Translator Vicente Mendoza. Spanish text: Himnario Presbiteriano (Casa Unida de Publicaciones; hymnal copyright covers its edits and arrangements); source https://github.com/A16016344/himnariop/blob/master/himno/151.html"
+  },
+  {
+   "id": "es-del-santo-amor-de-cristo",
+   "title": "Del Santo amor de Cristo",
+   "lang": "es",
+   "kind": "hymn",
+   "authors": {
+    "words": "Lelia N. Morris",
+    "music": "Lelia N. Morris",
+    "translator": "Vicente Mendoza"
+   },
+   "rights": "unverified",
+   "rightsNote": "English words/music public domain (Morris d. 1929); Spanish by Mendoza, date unknown. Chord chart by The Chord Caddie.",
+   "source": {
+    "name": "Himnario Presbiteriano text, A16016344/himnariop #150",
+    "url": "https://github.com/A16016344/himnariop/blob/master/himno/150.html"
+   },
+   "chordsBy": "The Chord Caddie",
+   "tags": [
+    "Evangelio"
+   ],
+   "text": "Estrofa 1\nG         C\nDel santo amor de Cristo\nG      D\nQue no tendrá su igual,\nEm    C\nDe su divina gracia,\nD7        G\nSublime y eternal;\nG     C\nDe su misericordia,\nG            D\nInmensa como el mar\nEm     C\nY cual los cielos alta,\nD        G\nCon gozo he de cantar.\n\nCoro\nG       C\nEl amor de mi Señor\nG                 D\nGrande y dulce es más y más;\nEm               C\nRico e inefable, nada es comparable,\nG\nAl amor de mi Jesús.\n\nEstrofa 2\nG               C\nCuando él vivió en el mundo\nG        D\nLa gente le siguió\nEm      C\nY todas sus angustias\nD7    G\nEn El depositó,\nG        C\nEntonces bondadoso,\nG       D\nSu amor brotó en raudal\nEm            C\nIncontenible, inmenso,\nD            G\nSanando todo mal.\n\nEstrofa 3\nG       C\nEl puso en las pupilas\nG         D\nDel ciego nueva luz,\nEm        C\nLa eterna luz de vida\nD7            G\nQue centelleó en la cruz,\nG       C\nY dio a las almas todas\nG         D\nLa gloria de su ser,\nEm          C\nAl impartir su gracia,\nD           G\nSu espíritu y su poder.\n\nEstrofa 4\nG        C\nSu amor, por las edades\nG         D\nDel mundo es el fanal,\nEm        C\nQue marca esplendoroso\nD7       G\nLa senda del ideal;\nG         C\nY el paso de los años,\nG           D\nLo hará más dulce y más\nEm          C\nPrecioso al darle al alma,\nD               G\nSu incomparable paz.\n",
+   "doubt": "Mendoza translation is undated in the source. Vicente Mendoza (d. 1955). The source hymnal does not date this translation; it settles if the Spanish text is found in a hymnal printed before 1930 (then public domain in the US) or if Mendoza's heirs / Casa Bautista de Publicaciones confirm open use.",
+   "owners": "Translator Vicente Mendoza. Spanish text: Himnario Presbiteriano (Casa Unida de Publicaciones; hymnal copyright covers its edits and arrangements); source https://github.com/A16016344/himnariop/blob/master/himno/150.html"
+  },
+  {
+   "id": "es-cristo-mi-piloto-se",
+   "title": "Cristo, mi piloto sé",
+   "lang": "es",
+   "kind": "hymn",
+   "authors": {
+    "words": "Edward Hopper (1871)",
+    "music": "John E. Gould (1871)",
+    "translator": "Vicente Mendoza"
+   },
+   "rights": "unverified",
+   "rightsNote": "English words/music 1871 are public domain; Spanish by Mendoza, date unknown. Chord chart by The Chord Caddie.",
+   "source": {
+    "name": "Himnario Presbiteriano text, A16016344/himnariop #365",
+    "url": "https://github.com/A16016344/himnariop/blob/master/himno/365.html"
+   },
+   "chordsBy": "The Chord Caddie",
+   "tags": [
+    "Confianza"
+   ],
+   "text": "Estrofa 1\nG          C\nCristo, mi piloto sé\nG     D\nen el tempestuoso mar;\nEm           C\nfieras ondas mi bajel\nD7    G\nvan a hacerlo zozobrar;\nG      C\nmas si tú, conmigo vas,\nG        D\nsalvo al puerto llegaré.\nEm              C\nCarta y brújula hallo en ti,\nD           G\n¡Cristo, mi piloto sé!\n\nEstrofa 2\nG          C\nTodo agita el huracán\nG            D\ncon indómito furor,\nEm      C\nmas los vientos cesarán\nD7         G\nal mandato de tu voz;\nG                C\ny al decir: “que sea la paz”,\nG             D\ncederá sumiso el mar.\nEm           C\nDe las aguas tú el Señor,\nD           G\nguíame cual piloto fiel.\n\nEstrofa 3\nG             C\nCuando al fin ya cerca esté\nG     D\nde la playa celestial,\nEm    C\nsi el abismo ruge aún\nD7              G\nentre el puerto y mi bajel,\nG     C\nen tu pecho al descansar\nG            D\nquiero oírte así decir:\nEm           C\n“¡Nada temas ya del mar,\nD         G\ntu piloto siempre soy!”\n",
+   "doubt": "Mendoza translation is undated in the source. Vicente Mendoza (d. 1955). The source hymnal does not date this translation; it settles if the Spanish text is found in a hymnal printed before 1930 (then public domain in the US) or if Mendoza's heirs / Casa Bautista de Publicaciones confirm open use.",
+   "owners": "Translator Vicente Mendoza. Spanish text: Himnario Presbiteriano (Casa Unida de Publicaciones; hymnal copyright covers its edits and arrangements); source https://github.com/A16016344/himnariop/blob/master/himno/365.html"
+  },
+  {
+   "id": "es-la-gloria-de-cristo-el-senor-cantare",
+   "title": "La gloria de Cristo el Señor cantaré",
+   "lang": "es",
+   "kind": "hymn",
+   "authors": {
+    "words": "Charles H. Gabriel",
+    "music": "Charles H. Gabriel",
+    "translator": "Vicente Mendoza"
+   },
+   "rights": "unverified",
+   "rightsNote": "English words/music by Gabriel (d. 1932), published before 1930; Spanish by Mendoza, date unknown. Chord chart by The Chord Caddie.",
+   "source": {
+    "name": "Himnario Presbiteriano text, A16016344/himnariop #395",
+    "url": "https://github.com/A16016344/himnariop/blob/master/himno/395.html"
+   },
+   "chordsBy": "The Chord Caddie",
+   "tags": [
+    "Alabanza"
+   ],
+   "text": "Estrofa 1\nG         C\nLa gloria de Cristo\nG        D\nel Señor cantaré,\nEm         C\npues llena mi vida\nD7      G\nde gozo y de paz;\nG          C\ncallar los favores\nG      D\nque de él alcancé,\nD        G\nmi labio no puede jamás.\n\nCoro\nG       C\nEs todo bondad para mí,\nG      D\ncon él nada puedo desear,\nEm         C\npues todos mis altos\nD7      G\nanhelos aquí\nG\ntan sólo él los puede llenar.\n\nEstrofa 2\nG        C\nEn horas de angustia\nG          D\nconmigo él está,\nEm      C\ny puedo escuchar\nD7           G\nsu dulcísima voz\nG            C\nque me habla y su paz\nG           D\ninefable me da,\nD      G\nla paz infinita de Dios.\n\nEstrofa 3\nG    C\nSi a rudos conflictos\nG       D\nme mira que voy,\nEm      C\nsu mano me tiende,\nD7       G\nme ayuda a luchar;\nG           C\n“no temas”, me dice,\nG           D\n“contigo yo estoy”,\nD          G\nsocorro me viene a prestar.\n\nEstrofa 4\nG              C\nTambién cuando gozo\nG       D\nlo miro llegar,\nEm         C\ny entonces mi dicha\nD7         G\nla aumenta el Señor,\nG        C\nya llena mi copa,\nG      D\nla veo rebosar,\nD             G\ncon todos sus dones de amor.\n",
+   "doubt": "Mendoza translation is undated in the source. Vicente Mendoza (d. 1955). The source hymnal does not date this translation; it settles if the Spanish text is found in a hymnal printed before 1930 (then public domain in the US) or if Mendoza's heirs / Casa Bautista de Publicaciones confirm open use.",
+   "owners": "Translator Vicente Mendoza. Spanish text: Himnario Presbiteriano (Casa Unida de Publicaciones; hymnal copyright covers its edits and arrangements); source https://github.com/A16016344/himnariop/blob/master/himno/395.html"
+  },
+  {
+   "id": "es-recibi-salvacion",
+   "title": "Recibí salvación",
+   "lang": "es",
+   "kind": "hymn",
+   "authors": {
+    "words": "Horatio G. Spafford (1873)",
+    "music": "Philip P. Bliss (1876)",
+    "translator": "Pedro Grado; stanza 4 and chorus adapted by the hymnal committee"
+   },
+   "rights": "unverified",
+   "rightsNote": "English words 1873 and music 1876 are public domain; Spanish text partly adapted by the hymnal committee. Chord chart by The Chord Caddie.",
+   "source": {
+    "name": "Himnario Presbiteriano text, A16016344/himnariop #285",
+    "url": "https://github.com/A16016344/himnariop/blob/master/himno/285.html"
+   },
+   "chordsBy": "The Chord Caddie",
+   "tags": [
+    "Confianza"
+   ],
+   "text": "Estrofa 1\nG      C\nDe paz inundada\nG        D\nmi senda ya esté,\nEm           C\no cúbrala un mar de aflicción,\nD7        G\nmi suerte cualquiera\nG        C\nque sea, diré:\nD              G\nrecibí, recibí salvación.\n\nCoro\nG      C\nRecibí salvación.\nG\n¡Aleluya, estoy bien con mi Dios!\n\nEstrofa 2\nG        C\nYa venga la prueba\nG    D\no me tiente Satán,\nEm                C\nno amenguan mi fe ni mi amor;\nD7          G\npues Cristo comprende\nG           C\nmis luchas, mi afán\nD                  G\ny su sangre vertió en mi favor.\n\nEstrofa 3\nG        C\nFeliz yo me siento\nG        D\nal saber que Jesús\nEm         C\nlibróme de yugo opresor,\nD7       G\nquitó mi pecado,\nG          C\nclavólo en la cruz:\nD             G\n¡Gloria demos al buen Salvador!\n\nEstrofa 4\nG     C\nLa fe justifica\nG     D\ny paz tengo yo,\nEm         C\ncamino con Cristo Jesús,\nD7        G\nél marcha a mi lado,\nG       C\nme guía su luz,\nG               D\n¡aleluya! estoy bien\nD      G\ncon mi Dios.\n",
+   "doubt": "Translator Pedro Grado, and stanza 4 and chorus are adapted by the hymnal committee (later, copyrightable edits). Pedro Grado: translation date and death year not given in the source. Settles if first printed before 1930 or the estate confirms.",
+   "owners": "Translator Pedro Grado; adaptation by the hymnal committee (Casa Unida de Publicaciones). Spanish text: Himnario Presbiteriano (Casa Unida de Publicaciones; hymnal copyright covers its edits and arrangements); source https://github.com/A16016344/himnariop/blob/master/himno/285.html"
+  },
+  {
+   "id": "es-sublime-gracia",
+   "title": "Sublime gracia",
+   "lang": "es",
+   "kind": "hymn",
+   "authors": {
+    "words": "John Newton (1779); stanza 4 from Collection of Sacred Ballads (1790)",
+    "music": "American melody (Virginia Harmony, 1831), arr. Edwin O. Excell",
+    "translator": "Cristóbal E. Morales"
+   },
+   "rights": "unverified",
+   "rightsNote": "English words/melody are public domain; the Spanish translator Cristóbal E. Morales is unverified. Chord chart by The Chord Caddie.",
+   "source": {
+    "name": "Himnario Presbiteriano text, A16016344/himnariop #278",
+    "url": "https://github.com/A16016344/himnariop/blob/master/himno/278.html"
+   },
+   "chordsBy": "The Chord Caddie",
+   "tags": [
+    "Gracia",
+    "Evangelio"
+   ],
+   "text": "Estrofa 1\nG              C\nSublime gracia del Señor\nG      D\nque un infeliz salvó;\nEm            C\nfui ciego mas hoy miro yo,\nD         G\nperdido y él me halló.\n\nEstrofa 2\nG            C\nSu gracia me enseñó a temer,\nG         D\nmis dudas ahuyentó;\nEm                     C\n¡oh, cuán precioso fue a mi ser,\nD         G\ncuando él me transformó!\n\nEstrofa 3\nG      C\nEn los peligros o aflicción\nG      D\nque yo he tenido aquí,\nEm        C\nsu gracia siempre me libró\nD    G\ny me guiará feliz.\n\nEstrofa 4\nG                C\nY cuando en Sion por siglos mil\nG              D\nbrillando esté cual sol,\nEm         C\nyo cantaré por siempre allí\nD       G\nsu amor que me salvó.\n",
+   "doubt": "Translator Cristóbal E. Morales: translation date and death year unknown. Settles if the Spanish text is found in a pre-1930 hymnal or the translator or his publisher confirms.",
+   "owners": "Translator Cristóbal E. Morales. Spanish text: Himnario Presbiteriano (Casa Unida de Publicaciones; hymnal copyright covers its edits and arrangements); source https://github.com/A16016344/himnariop/blob/master/himno/278.html"
+  },
+  {
+   "id": "es-grande-es-tu-fidelidad",
+   "title": "Grande es tu fidelidad",
+   "lang": "es",
+   "kind": "hymn",
+   "authors": {
+    "words": "Thomas O. Chisholm (1923)",
+    "music": "William M. Runyan (1923)",
+    "translator": "Honorato T. Reza"
+   },
+   "rights": "unverified",
+   "rightsNote": "English words and music first published 1923 (Hope Publishing Company); Spanish translation by Reza, date unknown. Chord chart by The Chord Caddie.",
+   "source": {
+    "name": "Himnario Presbiteriano text, A16016344/himnariop #50",
+    "url": "https://github.com/A16016344/himnariop/blob/master/himno/050.html"
+   },
+   "chordsBy": "The Chord Caddie",
+   "tags": [
+    "Alabanza",
+    "Fidelidad"
+   ],
+   "text": "Estrofa 1\nG        C\nOh, Dios eterno,\nG  D\nTu misericordia\nEm     C\nNi una sombra\nD7      G\nDe duda tendrá;\nG  C\nTu compasión\nG        D\nY bondad nunca fallan\nEm    C\nY por los siglos\nD        G\nEl mismo serás.\n\nCoro\nG       C\n¡Oh, tu fidelidad!\nG       D\n¡Oh, tu fidelidad!\nEm   C\nCada momento\nD7     G\nLa veo en mí;\nG       C\nNada me falta,\nG         D\nPues todo provees.\nEm       C\n¡Grande, Señor,\nG\nEs tu fidelidad!\n\nEstrofa 2\nG        C\nLa noche oscura,\nG      D\nEl sol y la luna\nEm  C\nLas estaciones\nD7      G\nDel año también,\nG       C\nUnen su canto,\nG           D\nCual fieles criaturas,\nEm          C\nPorque eres bueno,\nD           G\nPor siempre eres fiel.\n\nEstrofa 3\nG     C\nTú me perdonas,\nG           D\nMe impartes el gozo,\nEm        C\nTierno me guías\nD7         G\nPor sendas de paz;\nG       C\nEres mi fuerza,\nG      D\nMi fe, mi reposo,\nEm    C\nY por los siglos\nD        G\nMi Padre serás.\n",
+   "doubt": "English 1923 text is public domain in the US since 2019, but the music and the Spanish translation by Honorato T. Reza (probably mid-20th century) may still be in copyright. Settles with the translation date and the publisher's position.",
+   "owners": "English: Hope Publishing Company (Runyan 1923). Spanish text: Himnario Presbiteriano (Casa Unida de Publicaciones; hymnal copyright covers its edits and arrangements); source https://github.com/A16016344/himnariop/blob/master/himno/050.html"
+  },
+  {
+   "id": "es-alabad-al-gran-rey",
+   "title": "¡Alabad al gran Rey!",
+   "lang": "es",
+   "kind": "hymn",
+   "authors": {
+    "words": "Fanny J. Crosby (1875)",
+    "music": "William H. Doane (1875)",
+    "translator": "Roberto C. Savage"
+   },
+   "rights": "unverified",
+   "rightsNote": "English words/music 1875 are public domain; Spanish by Roberto C. Savage, date unknown. Chord chart by The Chord Caddie.",
+   "source": {
+    "name": "Himnario Presbiteriano text, A16016344/himnariop #63",
+    "url": "https://github.com/A16016344/himnariop/blob/master/himno/063.html"
+   },
+   "chordsBy": "The Chord Caddie",
+   "tags": [
+    "Alabanza"
+   ],
+   "text": "Estrofa 1\nG        C\nSolemnes resuenen\nG         D\nLas voces de amor\nEm       C\nCon gran regocijo\nD7       G\nTributen loor\nG      C\nAl rey soberano,\nG       D\nAl buen salvador;\nEm           C\nDignísimo es él\nD       G\nDel más alto honor.\n\nCoro\nG        C\n¡Alabad, alabad,\nG         D\nAlabad al gran Rey!\nEm       C\n¡Adorad, adorad,\nD7          G\nAdoradle su grey!\nG          C\nEs nuestro escudo,\nG          D\nBaluarte y sostén\nEm C\nEl Omnipotente\nG\nPor siglos. Amén.\n\nEstrofa 2\nG       C\nSu amor infinito,\nG           D\n¿qué lengua dirá?\nEm       C\nY ¿quién sus bondades\nD7    G\nJamás sondeará\nG  C\nSu misericordia\nG        D\nNo puede falta,\nEm         C\nMil himnos alaben\nD         G\nSu nombre sin par.\n\nEstrofa 3\nG          C\nInmensa la obra\nG         D\nDe Cristo en la cruz,\nEm        C\nEnorme la culpa\nD7    G\nSe ve por su luz.\nG        C\nAl mundo él vino,\nG   D\nNos iluminó,\nEm    C\nY por nuestras culpas\nD        G\nEl Justo murió.\n\nEstrofa 4\nG             C\nVelad, fieles todos,\nG         D\nVelad con fervor,\nEm        C\nQue viene muy pronto\nD7        G\nJesús, el Señor.\nG         C\nCon notas alegres\nG        D\nVendrá a reinar;\nEm   C\nA su eterna gloria\nD     G\nOs ha de llevar.\n",
+   "doubt": "Translator Roberto C. Savage: translation date and death year not given in the source. Settles if printed before 1930 or the estate confirms.",
+   "owners": "Translator Roberto C. Savage. Spanish text: Himnario Presbiteriano (Casa Unida de Publicaciones; hymnal copyright covers its edits and arrangements); source https://github.com/A16016344/himnariop/blob/master/himno/063.html"
+  },
+  {
+   "id": "es-halle-un-buen-amigo",
+   "title": "Hallé un buen amigo",
+   "lang": "es",
+   "kind": "hymn",
+   "authors": {
+    "words": "Charles W. Fry",
+    "music": "William S. Hays, adapted by Charles W. Fry",
+    "translator": "Enrique Turrall"
+   },
+   "rights": "unverified",
+   "rightsNote": "English words/music public domain (Fry d. 1882); Spanish by Turrall, date unknown. Chord chart by The Chord Caddie.",
+   "source": {
+    "name": "Himnario Presbiteriano text, A16016344/himnariop #293",
+    "url": "https://github.com/A16016344/himnariop/blob/master/himno/293.html"
+   },
+   "chordsBy": "The Chord Caddie",
+   "tags": [
+    "Confianza"
+   ],
+   "text": "Estrofa 1\nG        C\nHallé un buen amigo:\nG        D\nmi amado Salvador;\nEm         C\ncontaré lo que él\nD7       G\nha hecho para mí.\nG          C\nHallándome perdido\nG         D\ne indigno pecador,\nEm       C\nme salvó y hoy\nD7        G\nme guarda para sí.\nG        C\nMe salva del pecado,\nG         D\nme guarda de Satán,\nEm            C\npromete estar conmigo\nD7       G\nhasta el fin;\nG           C\nél consuela en la tristeza,\nG        D\nme quita todo afán.\nEm       C\n¡Grandes cosas\nD         G\nCristo ha hecho para mí!\n\nEstrofa 2\nG           C\nJesús jamás me falta,\nG        D\njamás me dejará;\nEm    C\nes mi fuerte y\nD7       G\npoderoso protector.\nG       C\nDel mal yo me separo\nG    D\ny de la vanidad\nEm   C\npara consagrar\nD7      G\nmi vida al Señor.\nG     C\nSi el mundo me persigue,\nG        D\nsi sufro tentación,\nEm           C\nconfiando en Cristo\nD7    G\npuedo resistir;\nG           C\nla victoria me es segura\nG       D\ny elevo mi canción:\nEm       C\n¡Grandes cosas\nD         G\nCristo ha hecho para mí!\n\nEstrofa 3\nG     C\nYo sé que Jesucristo\nG          D\nmuy pronto volverá,\nEm      C\ny entre tanto,\nD7         G\nme prepara un hogar\nG          C\nen la casa de mi Padre,\nG          D\nmansión de luz y paz,\nEm    C\ndo el creyente fiel\nD7     G\ncon él ha de morar.\nG             C\nY cuando esté en la gloria\nG            D\nningún pesar tendré,\nEm             C\ncontemplaré su rostro\nD7      G\nsiempre allí.\nG       C\nCon los santos redimidos\nG      D\ngozoso cantaré:\nEm       C\n¡Grandes cosas\nD         G\nCristo ha hecho para mí!\n",
+   "doubt": "Enrique S. Turrall: translation date and death year not given in the source. Settles if first printed before 1930 (e.g. in an early Himnario Evangélico) or if the translator's estate confirms.",
+   "owners": "Translator Enrique S. Turrall. Spanish text: Himnario Presbiteriano (Casa Unida de Publicaciones; hymnal copyright covers its edits and arrangements); source https://github.com/A16016344/himnariop/blob/master/himno/293.html"
+  },
+  {
+   "id": "es-avivanos-senor",
+   "title": "Avívanos, Señor",
+   "lang": "es",
+   "kind": "hymn",
+   "authors": {
+    "words": "Albert Midlane (1859)",
+    "music": "William H. Doane",
+    "translator": "Enrique S. Turrall"
+   },
+   "rights": "unverified",
+   "rightsNote": "English words 1859, music by Doane (d. 1915); Spanish by Turrall, date unknown. Chord chart by The Chord Caddie.",
+   "source": {
+    "name": "Himnario Presbiteriano text, A16016344/himnariop #474",
+    "url": "https://github.com/A16016344/himnariop/blob/master/himno/474.html"
+   },
+   "chordsBy": "The Chord Caddie",
+   "tags": [
+    "Avivamiento"
+   ],
+   "text": "Estrofa 1\nG         C\nAvívanos, Señor,\nG           D\nsintamos el poder\nEm        C\ndel Santo Espíritu de Dios\nD       G\nen todo nuestro ser.\n\nCoro\nG         C\nAvívanos, Señor,\nG         D\ncon nueva bendición;\nEm               C\ninflama el fuego de tu amor\nG\nen cada corazón.\n\nEstrofa 2\nG         C\nAvívanos, Señor,\nG           D\ntenemos sed de ti,\nEm        C\nla lluvia de tu bendición\nD             G\nderrama ahora aquí.\n\nEstrofa 3\nG         C\nAvívanos, Señor,\nG             D\ndespierta más amor,\nEm            C\nmás celo y fe en tu pueblo aquí\nD       G\nen bien del pecador.\n",
+   "doubt": "Enrique S. Turrall: translation date and death year not given in the source. Settles if first printed before 1930 (e.g. in an early Himnario Evangélico) or if the translator's estate confirms.",
+   "owners": "Translator Enrique S. Turrall. Spanish text: Himnario Presbiteriano (Casa Unida de Publicaciones; hymnal copyright covers its edits and arrangements); source https://github.com/A16016344/himnariop/blob/master/himno/474.html"
+  },
+  {
+   "id": "es-cual-pendon-hermoso",
+   "title": "Cual pendón hermoso",
+   "lang": "es",
+   "kind": "hymn",
+   "authors": {
+    "words": "Daniel W. Whittle (1884)",
+    "music": "James McGranahan (1884)",
+    "translator": "Enrique Turrall"
+   },
+   "rights": "unverified",
+   "rightsNote": "English words/music 1884 are public domain; Spanish by Turrall, date unknown. Chord chart by The Chord Caddie.",
+   "source": {
+    "name": "Himnario Presbiteriano text, A16016344/himnariop #602",
+    "url": "https://github.com/A16016344/himnariop/blob/master/himno/602.html"
+   },
+   "chordsBy": "The Chord Caddie",
+   "tags": [
+    "Servicio"
+   ],
+   "text": "Estrofa 1\nG           C\nCual pendón hermoso\nG            D\ndespleguemos hoy\nEm         C\nla bandera de la cruz,\nD7        G\nla verdad del evangelio,\nG  C\nel blasón\nD           G\ndel soldado de Jesús.\n\nCoro\nG         C\nAdelante, adelante\nG      D\nen pos de nuestro Salvador;\nEm           C\ncon ardiente fe y lealtad,\nG\nadelante con valor.\n\nEstrofa 2\nG           C\nPrediquemos siempre\nG      D\nlo que dice Dios\nEm    C\nde la sangre de Jesús;\nD7          G\ncómo limpia del pecado\nG  C\nal mortal\nD    G\ny le compra la salud.\n\nEstrofa 3\nG     C\nEn el mundo\nG               D\nproclamemos con fervor\nEm            C\nesta historia de la cruz;\nD7             G\nbendigamos sin cesar\nG  C\nal Redentor\nD              G\nque nos dio su paz y luz.\n\nEstrofa 4\nG     C\nEn el cielo\nG               D\nnuestro cántico será:\nEm         C\n“Aleluya a Jesús”.\nD7      G\nNuestro corazón\nG    C\nallí rebosará\nD       G\nde amor y gratitud.\n",
+   "doubt": "Enrique S. Turrall: translation date and death year not given in the source. Settles if first printed before 1930 (e.g. in an early Himnario Evangélico) or if the translator's estate confirms.",
+   "owners": "Translator Enrique S. Turrall. Spanish text: Himnario Presbiteriano (Casa Unida de Publicaciones; hymnal copyright covers its edits and arrangements); source https://github.com/A16016344/himnariop/blob/master/himno/602.html"
+  },
+  {
+   "id": "es-a-la-batalla-oh-cristiano",
+   "title": "¡A la batalla, oh cristiano!",
+   "lang": "es",
+   "kind": "hymn",
+   "authors": {
+    "words": "Lelia N. Morris",
+    "music": "Lelia N. Morris",
+    "translator": "Enrique S. Turrall"
+   },
+   "rights": "unverified",
+   "rightsNote": "English words/music public domain (Morris d. 1929); Spanish by Turrall, date unknown. Chord chart by The Chord Caddie.",
+   "source": {
+    "name": "Himnario Presbiteriano text, A16016344/himnariop #601",
+    "url": "https://github.com/A16016344/himnariop/blob/master/himno/601.html"
+   },
+   "chordsBy": "The Chord Caddie",
+   "tags": [
+    "Servicio",
+    "Victoria"
+   ],
+   "text": "Estrofa 1\nG  C\n¡A combatir!,\nG          D\nresuena la guerrea voz\nEm       C\ndel buen Jesús,\nD7      G\nque hoy llamando está;\nG   C\nsin desmayar,\nG                D\nseguidle siempre con valor,\nD             G\ny la victoria plena os dará.\n\nCoro\nG     C\n¡A la batalla, oh cristiano!\nG             D\ncon el escudo de la cruz;\nEm                    C\nsé buen soldado, pues a tu lado\nD7      G\nestá el príncipe Jesús.\nG         C\nÉl con su gracia te sostiene,\nG     D\ny con potencia sin igual\nEm                C\nsu brazo extiende y te defiende\nG\nen esta lucha contra el mal.\n\nEstrofa 2\nG  C\n¡A combatir!,\nG         D\nnos llama nuestro Salvador;\nEm            C\nsalid, luchad con nuestro capitán;\nD7    G\nen la constante lid\nG          C\nseguid sin vacilar\nG D\ny venceréis\nD           G\nlas huestes de Satán.\n",
+   "doubt": "Enrique S. Turrall: translation date and death year not given in the source. Settles if first printed before 1930 (e.g. in an early Himnario Evangélico) or if the translator's estate confirms.",
+   "owners": "Translator Enrique S. Turrall. Spanish text: Himnario Presbiteriano (Casa Unida de Publicaciones; hymnal copyright covers its edits and arrangements); source https://github.com/A16016344/himnariop/blob/master/himno/601.html"
+  },
+  {
+   "id": "es-me-guia-el",
+   "title": "Me guía Él",
+   "lang": "es",
+   "kind": "hymn",
+   "authors": {
+    "words": "Joseph H. Gilmore (1862)",
+    "music": "William B. Bradbury (1864)",
+    "translator": "Epigmenio Velasco"
+   },
+   "rights": "unverified",
+   "rightsNote": "English words 1862 and music 1864 are public domain; Spanish by Velasco, date unknown. Chord chart by The Chord Caddie.",
+   "source": {
+    "name": "Himnario Presbiteriano text, A16016344/himnariop #346",
+    "url": "https://github.com/A16016344/himnariop/blob/master/himno/346.html"
+   },
+   "chordsBy": "The Chord Caddie",
+   "tags": [
+    "Confianza",
+    "Guía"
+   ],
+   "text": "Estrofa 1\nG           C\nMe guía él, con cuanto amor\nG       D\nme guía siempre mi Señor,\nEm                 C\nal ver mi esfuerzo en serle fiel\nD               G\ncon cuánto amor me guía él.\n\nCoro\nG           C\nMe guía él, me guía él,\nG               D\ncon cuánto amor me guía él;\nEm        C\nno abrigo dudas ni temor,\nG\npues me conduce el buen Pastor.\n\nEstrofa 2\nG     C\nEn el abismo del dolor\nG                 D\no en donde brille el sol mejor;\nEm             C\nen dulce paz o en lucha cruel,\nD               G\ncon gran bondad me guía él.\n\nEstrofa 3\nG       C\nTu mano quiero yo tomar,\nG        D\nJesús, y nunca desmayar,\nEm             C\nmi senda junto a ti correr,\nD            G\npues eres tú mi guía fiel.\n\nEstrofa 4\nG    C\nY mi carrera al terminar,\nG        D\ny así mi triunfo al realizar,\nEm          C\nno habré ni dudas ni temor,\nD              G\npues me guiará el buen Pastor.\n",
+   "doubt": "Epigmenio Velasco (Mexican Methodist translator): death year and first-publication date of this translation are not given in the source. Settles if printed before 1930 or his heirs confirm.",
+   "owners": "Translator Epigmenio Velasco. Spanish text: Himnario Presbiteriano (Casa Unida de Publicaciones; hymnal copyright covers its edits and arrangements); source https://github.com/A16016344/himnariop/blob/master/himno/346.html"
+  },
+  {
+   "id": "es-tu-reino-amo-oh-dios",
+   "title": "Tu reino amo, oh Dios",
+   "lang": "es",
+   "kind": "hymn",
+   "authors": {
+    "words": "Timothy Dwight (1800)",
+    "music": "Aaron Williams (1770)",
+    "translator": "Epigmenio Velasco"
+   },
+   "rights": "unverified",
+   "rightsNote": "English words 1800 and music 1770 are public domain; Spanish by Velasco, date unknown. Chord chart by The Chord Caddie.",
+   "source": {
+    "name": "Himnario Presbiteriano text, A16016344/himnariop #402",
+    "url": "https://github.com/A16016344/himnariop/blob/master/himno/402.html"
+   },
+   "chordsBy": "The Chord Caddie",
+   "tags": [
+    "Iglesia"
+   ],
+   "text": "Estrofa 1\nG        C\nTu reino amo, oh Dios,\nG       D\ntu casa de oración,\nEm              C\ny al pueblo que en Jesús halló\nD        G\ncompleta redención.\n\nEstrofa 2\nG           C\nTu iglesia, mi Señor,\nG          D\nsu templo, su ritual;\nEm         C\nla iglesia que guiando vas\nD        G\ncon mano paternal.\n\nEstrofa 3\nG       C\nUn gozo sin igual\nG        D\nme causa en ella estar;\nEm          C\npor siempre allí tu comunión\nD      G\nanhelo disfrutar.\n\nEstrofa 4\nG     C\nYo sé que durará,\nG        D\nmi Dios, cual tu verdad,\nEm           C\ny victoriosa llegará\nD        G\nhasta la eternidad.\n",
+   "doubt": "Epigmenio Velasco (Mexican Methodist translator): death year and first-publication date of this translation are not given in the source. Settles if printed before 1930 or his heirs confirm.",
+   "owners": "Translator Epigmenio Velasco. Spanish text: Himnario Presbiteriano (Casa Unida de Publicaciones; hymnal copyright covers its edits and arrangements); source https://github.com/A16016344/himnariop/blob/master/himno/402.html"
+  },
+  {
+   "id": "es-pronto-la-noche-viene",
+   "title": "Pronto la noche viene",
+   "lang": "es",
+   "kind": "hymn",
+   "authors": {
+    "words": "Annie L. Coghill (1854)",
+    "music": "Lowell Mason (1864)",
+    "translator": "Epigmenio Velasco"
+   },
+   "rights": "unverified",
+   "rightsNote": "English words 1854 and music 1864 are public domain; Spanish by Velasco, date unknown. Chord chart by The Chord Caddie.",
+   "source": {
+    "name": "Himnario Presbiteriano text, A16016344/himnariop #603",
+    "url": "https://github.com/A16016344/himnariop/blob/master/himno/603.html"
+   },
+   "chordsBy": "The Chord Caddie",
+   "tags": [
+    "Servicio"
+   ],
+   "text": "Estrofa 1\nG         C\nPronto la noche viene,\nG         D\ntiempo es de trabajar;\nEm      C\nlos que lucháis por Cristo,\nD7     G\nno hay que descansar;\nG         C\ncuando la vida es sueño,\nG            D\ngozo, vigor, salud,\nEm   C\ny es la mañana hermosa\nD     G\nde la juventud.\n\nEstrofa 2\nG         C\nPronto la noche viene,\nG         D\ntiempo es de trabajar,\nEm          C\npara salvar al mundo\nD7      G\nhay que batallar,\nG         C\ncuando la vida alcanza\nG       D\ntoda su esplendidez,\nEm        C\ncuando es el medio día\nD     G\nde la madurez.\n\nEstrofa 3\nG         C\nPronto la noche viene,\nG         D\ntiempo es de trabajar,\nEm    C\nsi el pecador perece,\nD7     G\nidlo a rescatar,\nG     C\naún a la edad provecta\nG       D\ndébil y sin salud,\nEm    C\naún a la misma tarde\nD     G\nde la senectud.\n\nEstrofa 4\nG         C\nPronto la noche viene,\nG          D\n¡listos, a trabajar!\nEm            C\n¡listos!, que muchas almas\nD7      G\nhay que rescatar,\nG            C\n¿quién de la vida el día\nG     D\npuede desperdiciar?\nEm        C\n“Viene la noche cuando\nD           G\nnadie puede obrar”.\n",
+   "doubt": "Epigmenio Velasco (Mexican Methodist translator): death year and first-publication date of this translation are not given in the source. Settles if printed before 1930 or his heirs confirm.",
+   "owners": "Translator Epigmenio Velasco. Spanish text: Himnario Presbiteriano (Casa Unida de Publicaciones; hymnal copyright covers its edits and arrangements); source https://github.com/A16016344/himnariop/blob/master/himno/603.html"
+  },
+  {
+   "id": "es-ama-el-pastor-sus-ovejas",
+   "title": "Ama el Pastor sus ovejas",
+   "lang": "es",
+   "kind": "hymn",
+   "authors": {
+    "words": "Mary B. Wingate",
+    "music": "William J. Kirkpatrick (d. 1921)",
+    "translator": "Epigmenio Velasco"
+   },
+   "rights": "unverified",
+   "rightsNote": "English words/music public domain; Spanish by Velasco, date unknown. Chord chart by The Chord Caddie.",
+   "source": {
+    "name": "Himnario Presbiteriano text, A16016344/himnariop #238",
+    "url": "https://github.com/A16016344/himnariop/blob/master/himno/238.html"
+   },
+   "chordsBy": "The Chord Caddie",
+   "tags": [
+    "Confianza",
+    "Niños"
+   ],
+   "text": "Estrofa 1\nG      C\nAma el Pastor sus ovejas\nG      D\ncon un amor paternal;\nEm     C\nama el Pastor su rebaño\nD7     G\ncon un amor sin igual;\nG             C\nama el Pastor a las otras,\nG                D\nque descarriadas están\nEm          C\ny conmovido las busca\nD               G\npor dondequiera que van.\n\nCoro\nG      C\nPor el desierto, errabundas,\nG            D\nvense sufrir penas mil,\nEm   C\ny al encontrarlas, en hombros\nG\nllévalas tierno al redil.\n\nEstrofa 2\nG      C\nAma el Pastor sus corderos,\nG             D\námalos tierno el Pastor;\nEm        C\na los que a veces, perdidos,\nD7      G\nse oyen gemir de dolor;\nG      C\nved al Pastor conmovido\nG       D\npor los collados vagar,\nEm    C\ny los corderos en hombros,\nD              G\nvedlo llevando al hogar.\n\nEstrofa 3\nG       C\nAma las noventa y nueve\nG      D\nque en el aprisco guardó,\nEm      C\nama las que descarriadas\nD7     G\npor el desierto dejó.\nG         C\n“¡Oh, mis ovejas perdidas!”,\nG              D\nclama doliente el Pastor,\nEm                C\n“¿quiénes vendrán en mi ayuda\nD               G\npara salvarlas, Señor?”\n\nEstrofa 4\nG             C\nSon delicados tus pastos,\nG         D\ny quietas tus aguas son;\nEm         C\nhenos aquí ¡oh, Maestro!,\nD7        G\ndanos hoy tu comisión;\nG       C\nhaz que sirvamos fervientes,\nG           D\nllénanos de un santo amor\nEm      C\npor las ovejas perdidas\nD     G\nde tu redil, buen Señor.\n",
+   "doubt": "Epigmenio Velasco (Mexican Methodist translator): death year and first-publication date of this translation are not given in the source. Settles if printed before 1930 or his heirs confirm.",
+   "owners": "Translator Epigmenio Velasco. Spanish text: Himnario Presbiteriano (Casa Unida de Publicaciones; hymnal copyright covers its edits and arrangements); source https://github.com/A16016344/himnariop/blob/master/himno/238.html"
+  },
+  {
+   "id": "es-hubo-quien-por-mis-culpas",
+   "title": "Hubo quien por mis culpas",
+   "lang": "es",
+   "kind": "hymn",
+   "authors": {
+    "words": "Based on Romans 5:8",
+    "music": "Grant C. Tullar (d. 1950)",
+    "translator": "Pedro Grado"
+   },
+   "rights": "unverified",
+   "rightsNote": "Music by Tullar (d. 1950, published before 1930); Spanish by Grado, date unknown. Chord chart by The Chord Caddie.",
+   "source": {
+    "name": "Himnario Presbiteriano text, A16016344/himnariop #161",
+    "url": "https://github.com/A16016344/himnariop/blob/master/himno/161.html"
+   },
+   "chordsBy": "The Chord Caddie",
+   "tags": [
+    "Semana Santa",
+    "Evangelio"
+   ],
+   "text": "Estrofa 1\nG                  C\nHubo quién por mis culpas muriera en la cruz,\nG                D\nAunque indigno y vil como soy:\nEm                C\nSoy feliz pues su sangre vertió mi Jesús,\nD          G\nY con ella mis culpas borró.\n\nCoro\nG                     C\nMis pecados llevó, en la cruz do murió\nG           D\nEl sublime, el tierno Jesús;\nEm                       C\nLos desprecios sufrió, y mi alma salvó\nG\nEl cambió mis tinieblas en luz.\n\nEstrofa 2\nG              C\nEl es tierno y amante cual nadie lo fue,\nG              D\nPues convierte al infiel corazón;\nEm                  C\nY por esa paciencia y ternura yo sé,\nD       G\nQue soy libre de condenación.\n\nEstrofa 3\nG                      C\nEs mi anhelo constante a Cristo seguir,\nG         D\nMi camino su ejemplo marcó;\nEm             C\nY por darme la vida él quiso morir,\nD          G\nEn su cruz mi pecado clavó.\n",
+   "doubt": "Pedro Grado: translation date and death year not given in the source. Settles if first printed before 1930 or the estate confirms.",
+   "owners": "Translator Pedro Grado. Spanish text: Himnario Presbiteriano (Casa Unida de Publicaciones; hymnal copyright covers its edits and arrangements); source https://github.com/A16016344/himnariop/blob/master/himno/161.html"
+  },
+  {
+   "id": "es-me-hirio-el-pecado-fui-a-jesus",
+   "title": "Me hirió el pecado, fui a Jesús",
+   "lang": "es",
+   "kind": "hymn",
+   "authors": {
+    "words": "Isaac Watts, based on John 3:14-15",
+    "music": "Ralph E. Hudson (d. 1901)",
+    "translator": "Pedro Grado"
+   },
+   "rights": "unverified",
+   "rightsNote": "Words (d. 1748) and music (d. 1901) are public domain; Spanish by Grado, date unknown. Chord chart by The Chord Caddie.",
+   "source": {
+    "name": "Himnario Presbiteriano text, A16016344/himnariop #172",
+    "url": "https://github.com/A16016344/himnariop/blob/master/himno/172.html"
+   },
+   "chordsBy": "The Chord Caddie",
+   "tags": [
+    "Semana Santa",
+    "Evangelio"
+   ],
+   "text": "Estrofa 1\nG                   C\nMe hirió el pecado, fui a Jesús\nG           D\nMostréle mi dolor;\nEm                C\nPerdido, errante, vi su luz,\nD            G\nBendíjome en su amor.\n\nCoro\nG                       C\nEn la cruz, en la cruz, do primero vi la luz,\nG                D\nY las manchas de mi alma yo lavé;\nEm              C\nFue allí por la fe do vi a Jesús,\nG\nY feliz para siempre seré.\n\nEstrofa 2\nG               C\nSobre una cruz, mi buen Señor,\nG         D\nSu sangre derramó\nEm       C\nPor este pobre pecador\nD       G\nA quién así salvó.\n\nEstrofa 3\nG         C\nVenció la muerte con poder,\nG    D\nY el Padre lo exaltó;\nEm          C\nEspero sólo en su poder,\nD        G\nMorir no temo yo.\n\nEstrofa 4\nG            C\nAunque él se fue, conmigo está,\nG       D\nEl gran Consolador,\nEm     C\nPor él entrada tengo ya,\nD        G\nAl reino del Señor.\n",
+   "doubt": "Pedro Grado: translation date and death year not given in the source. Settles if first printed before 1930 or the estate confirms.",
+   "owners": "Translator Pedro Grado. Spanish text: Himnario Presbiteriano (Casa Unida de Publicaciones; hymnal copyright covers its edits and arrangements); source https://github.com/A16016344/himnariop/blob/master/himno/172.html"
+  },
+  {
+   "id": "es-dulce-comunion",
+   "title": "Dulce comunión",
+   "lang": "es",
+   "kind": "hymn",
+   "authors": {
+    "words": "Elisha A. Hoffman (1887)",
+    "music": "Anthony J. Showalter (1887)",
+    "translator": "Pedro Grado"
+   },
+   "rights": "unverified",
+   "rightsNote": "English words/music 1887 are public domain; Spanish by Grado, date unknown. Chord chart by The Chord Caddie.",
+   "source": {
+    "name": "Himnario Presbiteriano text, A16016344/himnariop #511",
+    "url": "https://github.com/A16016344/himnariop/blob/master/himno/511.html"
+   },
+   "chordsBy": "The Chord Caddie",
+   "tags": [
+    "Confianza"
+   ],
+   "text": "Estrofa 1\nG     C\nDulce comunión\nG      D\nla que gozo ya\nEm            C\nen los brazos de mi Salvador,\nD7        G\n¡Qué gran bendición\nG     C\nen su paz me da!\nG       D\n¡Oh! yo siento en mí\nD         G\nsu tierno amor.\n\nCoro\nG      C\nLibre, salvo\nG                D\n(libre de penas, salvo de dudas)\nEm          C\nde cuidados y temor;\nD7     G\nlibre, salvo\nG                C\n(libre de penas, salvo de dudas)\nG\nen los brazos de mi Salvador.\n\nEstrofa 2\nG           C\n¡Cuán dulce es vivir,\nG          D\ncuán dulce es gozar!\nEm            C\nEn los brazos de mi Salvador;\nD7          G\nquiero allí vivir,\nG            C\nsiempre allí morar,\nG      D\nsiendo objeto\nD     G\nde su tierno amor.\n\nEstrofa 3\nG     C\nNunca temeré,\nG  D\nni desconfiaré\nEm            C\nen los brazos de mi Salvador;\nD7         G\nmuy seguro allí\nG          C\nsiempre yo estaré\nG      D\nde los lazos\nD   G\ndel engañador.\n",
+   "doubt": "Pedro Grado: translation date and death year not given in the source. Settles if first printed before 1930 or the estate confirms.",
+   "owners": "Translator Pedro Grado. Spanish text: Himnario Presbiteriano (Casa Unida de Publicaciones; hymnal copyright covers its edits and arrangements); source https://github.com/A16016344/himnariop/blob/master/himno/511.html"
+  },
+  {
+   "id": "es-de-tal-manera-dios-amo",
+   "title": "De tal manera Dios amó",
+   "lang": "es",
+   "kind": "hymn",
+   "authors": {
+    "words": "Henry G. Jackson",
+    "music": "Adapted from Edward Miller (d. 1807)",
+    "translator": "Henry G. Jackson (original Spanish words)"
+   },
+   "rights": "unverified",
+   "rightsNote": "Music public domain (Miller d. 1807); Spanish words by H. G. Jackson, date unknown. Chord chart by The Chord Caddie.",
+   "source": {
+    "name": "Himnario Presbiteriano text, A16016344/himnariop #246",
+    "url": "https://github.com/A16016344/himnariop/blob/master/himno/246.html"
+   },
+   "chordsBy": "The Chord Caddie",
+   "tags": [
+    "Evangelio"
+   ],
+   "text": "Estrofa 1\nG      C\nDe tal manera Dios amó\nG         D\na nuestro mundo, que mandó\nEm           C\na Jesucristo a venir\nD     G\ny por su redención morir.\n\nEstrofa 2\nG          C\nMovido por el mismo amor,\nG        D\nal mundo vino el Salvador,\nEm                C\ntrocando el trono de la luz\nD             G\npor el madero de la cruz.\n\nEstrofa 3\nG            C\nJesús murió, y todo aquel\nG             D\nque presuroso viene a él,\nEm    C\nen él refugio hallará\nD      G\ny vida eterna gozará.\n",
+   "doubt": "Henry G. Jackson: translation date and death year not given in the source. Settles if printed before 1930 or the estate confirms.",
+   "owners": "Author Henry G. Jackson. Spanish text: Himnario Presbiteriano (Casa Unida de Publicaciones; hymnal copyright covers its edits and arrangements); source https://github.com/A16016344/himnariop/blob/master/himno/246.html"
+  },
+  {
+   "id": "es-ven-de-todo-bien-la-fuente",
+   "title": "Ven, de todo bien la fuente",
+   "lang": "es",
+   "kind": "hymn",
+   "authors": {
+    "words": "Robert Robinson (1758)",
+    "music": "Franz Joseph Haydn (d. 1809)",
+    "translator": "Henry G. Jackson"
+   },
+   "rights": "unverified",
+   "rightsNote": "Words 1758 and music public domain; Spanish by H. G. Jackson, date unknown. Chord chart by The Chord Caddie.",
+   "source": {
+    "name": "Himnario Presbiteriano text, A16016344/himnariop #290",
+    "url": "https://github.com/A16016344/himnariop/blob/master/himno/290.html"
+   },
+   "chordsBy": "The Chord Caddie",
+   "tags": [
+    "Alabanza"
+   ],
+   "text": "Estrofa 1\nG            C\nVen, de todo bien la fuente;\nG           D\nven, eterno Salvador.\nEm      C\nOh, que pueda yo cantarte\nD7            G\ndignos cantos de loor.\nG          C\nTú, Señor, por mí moriste,\nG         D\nquiero yo por ti vivir;\nEm      C\neres tú mi esperanza,\nD7      G\neres tú mi porvenir;\nG       C\neres tú mi esperanza,\nD       G\neres tú mi porvenir.\n\nEstrofa 2\nG             C\nTriste andaba y extraviado,\nG             D\ncuando Cristo me buscó;\nEm         C\ndel pecado por salvarme,\nD7    G\nél su sangre derramó.\nG     C\nEn su muerte redentora\nG      D\nvida y perdón hallé,\nEm       C\ny por él la vida eterna\nD7    G\nen el cielo gozaré;\nG        C\ny por él la vida eterna\nD     G\nen el cielo gozaré.\n\nEstrofa 3\nG     C\nDe tu gracia, Jesucristo,\nG         D\nun deudor continuo soy;\nEm          C\nmás y más a ti me atraes,\nD7            G\npor los lazos de tu amor.\nG            C\nVen, de todo bien la fuente,\nG         D\nfuente de mi salvación;\nEm    C\ndoy a ti mis alabanzas,\nD7    G\ndoy a ti mi corazón;\nG     C\ndoy a ti mis alabanzas,\nD     G\ndoy a ti mi corazón.\n",
+   "doubt": "Henry G. Jackson: translation date and death year not given in the source. Settles if printed before 1930 or the estate confirms.",
+   "owners": "Translator Henry G. Jackson. Spanish text: Himnario Presbiteriano (Casa Unida de Publicaciones; hymnal copyright covers its edits and arrangements); source https://github.com/A16016344/himnariop/blob/master/himno/290.html"
+  },
+  {
+   "id": "es-de-la-iglesia-el-fundamento",
+   "title": "De la iglesia el fundamento",
+   "lang": "es",
+   "kind": "hymn",
+   "authors": {
+    "words": "Samuel J. Stone (1866)",
+    "music": "Dutch melody, arr. Julius Röntgen (d. 1932)",
+    "translator": "Juan Bautista Cabrera (d. 1916)"
+   },
+   "rights": "unverified",
+   "rightsNote": "English words 1866 and Cabrera translation are public domain; the hymnal tune is an arrangement by Röntgen (d. 1932). Chord chart by The Chord Caddie.",
+   "source": {
+    "name": "Himnario Presbiteriano text, A16016344/himnariop #467",
+    "url": "https://github.com/A16016344/himnariop/blob/master/himno/467.html"
+   },
+   "chordsBy": "The Chord Caddie",
+   "tags": [
+    "Iglesia"
+   ],
+   "text": "Estrofa 1\nG     C\nDe la iglesia el fundamento\nG        D\nes Jesús el Salvador;\nEm          C\npor la obra de su gracia\nD7     G\nle dio vida su Señor;\nG            C\npara hacerla esposa, quiso\nG      D\nde los cielos descender,\nEm   C\ny su sangre, por limpiarla,\nD     G\nen la horrible cruz vertió.\n\nEstrofa 2\nG         C\nAunque el mundo, combatida\nG         D\ndel error por el vaivén\nEm   C\ny de cismas desgarrada,\nD7           G\nla contemple con desdén;\nG          C\nen vigilia están los santos\nG       D\ny jamás dejan de orar;\nEm        C\nlo que es hoy tristeza, pronto\nD           G\nserá júbilo y cantar.\n\nEstrofa 3\nG         C\nAl través de sufrimientos\nG         D\ny fatigas y dolor,\nEm          C\nel glorioso día espera\nD7     G\nen que vuelva su Señor;\nG            C\nconsumada su carrera\nG          D\ny perfecta su salud,\nEm            C\nentrará libre y triunfante\nD     G\nen la eterna beatitud.\n",
+   "doubt": "Tune arrangement by Julius Röntgen (d. 1932): arrangement may be protected where he died less than 70 years ago. Settles by pairing the text with the Aurelia tune (S. S. Wesley, d. 1876).",
+   "owners": "Words Stone / Cabrera; tune arrangement Julius Röntgen. Spanish text: Himnario Presbiteriano (Casa Unida de Publicaciones; hymnal copyright covers its edits and arrangements); source https://github.com/A16016344/himnariop/blob/master/himno/467.html"
+  },
+  {
+   "id": "es-senor-en-ti-yo-creo",
+   "title": "Señor, en ti yo creo",
+   "lang": "es",
+   "kind": "hymn",
+   "authors": {
+    "words": "Ernst Moritz Arndt",
+    "music": "\"E. Husband\" (composer unidentified)",
+    "translator": "Juan Bautista Cabrera (d. 1916)"
+   },
+   "rights": "unverified",
+   "rightsNote": "Words and Cabrera translation are public domain; the composer credited as E. Husband could not be identified. Chord chart by The Chord Caddie.",
+   "source": {
+    "name": "Himnario Presbiteriano text, A16016344/himnariop #326",
+    "url": "https://github.com/A16016344/himnariop/blob/master/himno/326.html"
+   },
+   "chordsBy": "The Chord Caddie",
+   "tags": [
+    "Fe"
+   ],
+   "text": "Estrofa 1\nG         C\nSeñor, en ti yo creo\nG         D\ny siempre creeré,\nEm          C\npues brilla en mi alma\nD7          G\nla antorcha de la fe.\nG         C\nAl cielo, ¡cuántas veces,\nG        D\nla vista en mi aflicción\nEm       C\nvolví, y dulce consuelo\nD         G\nbajaba al corazón!\n\nEstrofa 2\nG          C\nOh, cuando en torno miro,\nG            D\nno encuentro humano ser\nEm      C\nque mis dolores pueda\nD7         G\ncalmar, ni aún comprender.\nG           C\n¿Cómo curar la herida,\nG            D\ncómo aliviar la cruz,\nEm    C\nsi al alma no inundara\nD     G\nde fe la santa luz?\n\nEstrofa 3\nG         C\nEs grato, si sufrimos\nG        D\nen horas de ansiedad\nEm         C\nsaber que, desde el cielo,\nD7        G\nnos miras con piedad;\nG           C\nque cuentas nuestras penas,\nG       D\nque ves nuestro dolor,\nEm           C\nque escuchas nuestros ayes\nD        G\ny envías tu favor.\n",
+   "doubt": "Composer \"E. Husband\" could not be identified or dated. Settles by naming the composer or using another public-domain tune.",
+   "owners": "Words Arndt / Cabrera; composer E. Husband (unidentified). Spanish text: Himnario Presbiteriano (Casa Unida de Publicaciones; hymnal copyright covers its edits and arrangements); source https://github.com/A16016344/himnariop/blob/master/himno/326.html"
+  },
+  {
+   "id": "es-hoy-te-convida",
+   "title": "Hoy te convida",
+   "lang": "es",
+   "kind": "hymn",
+   "authors": {
+    "words": "Credited to Fanny J. Crosby (attribution unverified)",
+    "music": "George C. Stebbins",
+    "translator": "Thomas M. Westrup (d. 1909)"
+   },
+   "rights": "unverified",
+   "rightsNote": "Westrup (d. 1909) and Stebbins (published before 1930) are public domain; the attribution of the words is unverified. Chord chart by The Chord Caddie.",
+   "source": {
+    "name": "Himnario Presbiteriano text, A16016344/himnariop #586",
+    "url": "https://github.com/A16016344/himnariop/blob/master/himno/586.html"
+   },
+   "chordsBy": "The Chord Caddie",
+   "tags": [
+    "Evangelio",
+    "Invitación"
+   ],
+   "text": "Estrofa 1\nG               C\nCon voz benigna te llama Jesús,\nG             D\ninvitación de puro amor.\nEm                C\n¿Por qué le dejas en vano llamar?\nD            G\n¿Sordo serás pecador?\n\nCoro\nG      C\nHoy te convida,\nG      D\nhoy te convida;\nEm  C\nvoz bendecida,\nG\nbenigna convídate hoy.\n\nEstrofa 2\nG     C\nA los cansados convida Jesús,\nG             D\ncon compasión mira el dolor;\nEm        C\ntráele tu carga, te bendecirá;\nD          G\nte ayudará el Señor.\n\nEstrofa 3\nG                  C\nSiempre aguardando contempla a Jesús.\nG               D\n¡Tanto esperar! ¡Con tanto amor!\nEm                    C\nHasta sus plantas ven mísero, y trae\nD             G\ntu tentación, tu dolor.\n",
+   "doubt": "Source credits Crosby for the English words, but the text does not match any Crosby hymn I could confirm. Settles by identifying the English original and its date.",
+   "owners": "Translator Westrup. Spanish text: Himnario Presbiteriano (Casa Unida de Publicaciones; hymnal copyright covers its edits and arrangements); source https://github.com/A16016344/himnariop/blob/master/himno/586.html"
+  },
+  {
+   "id": "es-alabado-el-gran-manantial",
+   "title": "Alabado el gran manantial",
+   "lang": "es",
+   "kind": "hymn",
+   "authors": {
+    "words": "Thomas M. Westrup (d. 1909)",
+    "music": "Henry S. Perkins (d. 1914)",
+    "translator": "Thomas M. Westrup (original Spanish words)"
+   },
+   "rights": "unverified",
+   "rightsNote": "Words by Westrup (d. 1909), music by Perkins (d. 1914). Chord chart by The Chord Caddie.",
+   "source": {
+    "name": "Himnario Presbiteriano text, A16016344/himnariop #91",
+    "url": "https://github.com/A16016344/himnariop/blob/master/himno/091.html"
+   },
+   "chordsBy": "The Chord Caddie",
+   "tags": [
+    "Evangelio"
+   ],
+   "text": "Estrofa 1\nG           C\n¡Alabado el gran manantial\nG              D\nQue de sangre, Dios nos mostró!\nEm          C\n¡Alabado el Rey que murió!\nD7            G\nSu pasión nos libra del mal;\nG               C\nLejos del redil de mi Dueño\nG            D\nVime mísero, pequeño, vil.\nEm         C\nEl Cordero sangre vertió,\nD         G\nMe limpia sólo este raudal.\n\nCoro\nG      C\nSé que sólo en ti\nG  D\nMe emblaqueceré;\nEm        C\nLávame en tu sangre, Jesús,\nG\nY nívea blancura tendré.\n\nEstrofa 2\nG           C\nLa punzante insignia llevó,\nG          D\nEn la cruz dejó de vivir;\nEm            C\nGrandes males quiso sufrir,\nD7    G\nNo en vano empero sufrió;\nG       C\nAl gran manantial conducido,\nG                D\nQue de mi maldad ha sido fin,\nEm          C\n“lávame” le puede decir\nD       G\nY nívea blancura me dio.\n\nEstrofa 3\nG         C\nPadre, de ti lejos vagué,\nG             D\nExtravióse mi corazón;\nEm         C\nComo grana mis culpas son,\nD7     G\nNo con agua limpio seré;\nG    C\nA tu fuente magna acudí,\nG          D\nTu promesa creo, oh Jesús,\nEm               C\nLa eficaz virtud de tu don,\nD        G\nLa nívea blancura me dé.\n",
+   "doubt": "Text looks like an adaptation of an English hymn on the fountain filled with blood; wording is irregular and may be a later reworking. Settles by finding the original printing.",
+   "owners": "Westrup (words). Spanish text: Himnario Presbiteriano (Casa Unida de Publicaciones; hymnal copyright covers its edits and arrangements); source https://github.com/A16016344/himnariop/blob/master/himno/091.html"
+  },
+  {
+   "id": "es-salmo-46-dios-ampara",
+   "title": "Salmo 46: Dios ampara",
+   "lang": "es",
+   "kind": "hymn",
+   "authors": {
+    "words": "Thomas M. Westrup (d. 1909)",
+    "music": "Robert Harkness (1880-1961)",
+    "translator": "Thomas M. Westrup (original Spanish words)"
+   },
+   "rights": "unverified",
+   "rightsNote": "Words by Westrup (d. 1909); music by Robert Harkness (d. 1961). Chord chart by The Chord Caddie.",
+   "source": {
+    "name": "Himnario Presbiteriano text, A16016344/himnariop #674",
+    "url": "https://github.com/A16016344/himnariop/blob/master/himno/674.html"
+   },
+   "chordsBy": "The Chord Caddie",
+   "tags": [
+    "Salmos",
+    "Confianza"
+   ],
+   "text": "Estrofa 1\nG           C\nDios ampara y fortalece,\nG           D\nmuy cercano está;\nEm    C\nsi la tierra abierta fuese\nD      G\nno nos turbará.\n\nCoro\nG              C\nNuestro amparo fue,\nG              D\nnuestro amparo fue;\nEm         C\nes Dios de Jacob que siempre\nG\nnuestro amparo fue.\n\nEstrofa 2\nG              C\nEn el mar, los montes se hunden\nG        D\nentre el estridor;\nEm              C\nespumosas ondas cunden\nD        G\nsustos y temblor.\n\nEstrofa 3\nG             C\nConmociones y rugido\nG            D\ncesan porque habló;\nEm                C\nnuestro protector ha sido\nD       G\nel Dios de Jacob.\n\nEstrofa 4\nG              C\nQuietos, dice, conocedme,\nG    D\nsolo reinaré;\nEm         C\nes Dios de Jacob, que siempre\nD              G\nnuestro amparo fue.\n",
+   "doubt": "Harkness died 1961: the tune is public domain in the US only if first published before 1930, which the source does not show. Settles with the tune's first-publication date or a grant from the publisher.",
+   "owners": "Words Westrup; music Robert Harkness. Spanish text: Himnario Presbiteriano (Casa Unida de Publicaciones; hymnal copyright covers its edits and arrangements); source https://github.com/A16016344/himnariop/blob/master/himno/674.html"
+  },
+  {
+   "id": "es-con-canticos-senor",
+   "title": "Con cánticos, Señor",
+   "lang": "es",
+   "kind": "hymn",
+   "authors": {
+    "words": "James J. Cummings (1893)",
+    "music": "John Darwall (1770)",
+    "translator": "Merrel N. Hutchinson"
+   },
+   "rights": "unverified",
+   "rightsNote": "Words 1893 and music 1770 are public domain; the source dates the translation 1877, before the original, so the credit is unreliable. Chord chart by The Chord Caddie.",
+   "source": {
+    "name": "Himnario Presbiteriano text, A16016344/himnariop #79",
+    "url": "https://github.com/A16016344/himnariop/blob/master/himno/079.html"
+   },
+   "chordsBy": "The Chord Caddie",
+   "tags": [
+    "Alabanza"
+   ],
+   "text": "Estrofa 1\nG             C\nCon cánticos, Señor,\nG          D\nMi corazón y voz\nEm        C\nTe adoran con fervor,\nD         G\nOh trino, santo Dios.\n\nCoro\nG             C\nEn tu mansión yo te veré\nG\nY paz eterna gozaré.\n\nEstrofa 2\nG       C\nTu mano paternal\nG        D\nMarcó mi senda aquí;\nEm         C\nMis pasos, cada cual,\nD           G\nVelados son por ti.\n\nEstrofa 3\nG            C\nInnumerables son\nG          D\nTus bienes y sin par,\nEm    C\ny por tu compasión\nD        G\nlos gozo sin cesar.\n\nEstrofa 4\nG        C\nTú eres. Oh Señor,\nG        D\nMi sumo, todo bien;\nEm          C\nMil lenguas tu amor\nD                G\nCantando siempre estén.\n",
+   "doubt": "The source dates the translation (1877) earlier than the English words (1893); author credits are inconsistent. Settles by checking the original hymn and translation date.",
+   "owners": "Translator Merrel N. Hutchinson. Spanish text: Himnario Presbiteriano (Casa Unida de Publicaciones; hymnal copyright covers its edits and arrangements); source https://github.com/A16016344/himnariop/blob/master/himno/079.html"
+  },
+  {
+   "id": "es-santa-la-noche",
+   "title": "Santa la noche",
+   "lang": "es",
+   "kind": "hymn",
+   "authors": {
+    "words": "Placide Cappeau de Roquemaure (1847)",
+    "music": "Adolphe C. Adam (1847)",
+    "translator": "Unknown"
+   },
+   "rights": "unverified",
+   "rightsNote": "Words and music 1847 are public domain; the Spanish translator is not named. Chord chart by The Chord Caddie.",
+   "source": {
+    "name": "Himnario Presbiteriano text, A16016344/himnariop #139",
+    "url": "https://github.com/A16016344/himnariop/blob/master/himno/139.html"
+   },
+   "chordsBy": "The Chord Caddie",
+   "tags": [
+    "Navidad"
+   ],
+   "text": "Estrofa 1\nG        C\nSanta la noche,\nG            D\nhermosas las estrellas,\nEm              C\nla noche cuando nació el Señor.\nD7       G\nEl mundo envuelto\nG         C\nestuvo en sus querellas\nG         D\nhasta que Dios nos mandó\nEm C\nal Salvador.\nD7  G\nUna esperanza\nG       C\ntodo el mundo siente,\nG            D\nla luz de un nuevo día sin igual;\nEm  C\ncon gratitud,\nD7        G\npostrados adoradle;\nG              C\noíd de lo alto la voz angelical;\nD             G\n¡oíd, cantad! Nació el Salvador.\n\nEstrofa 2\nG        C\nHoy, por la fe\nG           D\nllegamos al pesebre\nEm           C\na contemplar al bendito Jesús,\nD7   G\ncomo también\nG         C\nlos magos del oriente\nG                D\nllegaron guiados por célica luz.\nEm      C\nFue por nacer así,\nD7 G\nhumildemente,\nG            C\nque nuestras pruebas\nG    D\nsabe comprender;\nEm          C\nhoy Emanuel es\nD7       G\n“Dios ya con nosotros”;\nG           C\ncantemos al Rey,\nG       D\na Jesús el Salvador;\nD                 G\n¡regocijad! Nació el Redentor.\n\nEstrofa 3\nG   C\nNos enseñó\nG         D\na amarnos tiernamente,\nEm             C\nnos dio su ley de amor y su paz.\nD7       G\nLibra al esclavo\nG      C\nque en cadenas gime,\nG      D\ny a su nombre huirá Satanás.\nEm           C\nCon cánticos de gozo alabemos\nD7     G\nal Rey de reyes,\nG       C\nnuestro Salvador;\nG       D\nhoy con amor\nEm       C\ncantemos reverentes,\nD7         G\nalcemos la voz\nG              C\nproclamando su poder.\nG           D\n¡Dad gloria a Dios!\nD         G\nAmén, por siempre, amén.\n",
+   "doubt": "Spanish translator is not named in the source. Settles by identifying the translator and the date of the translation.",
+   "owners": "Translator unknown. Spanish text: Himnario Presbiteriano (Casa Unida de Publicaciones; hymnal copyright covers its edits and arrangements); source https://github.com/A16016344/himnariop/blob/master/himno/139.html"
+  },
+  {
+   "id": "es-noche-de-paz",
+   "title": "Noche de paz",
+   "lang": "es",
+   "kind": "hymn",
+   "authors": {
+    "words": "Joseph Mohr (1818)",
+    "music": "Franz X. Gruber (1818)",
+    "translator": "Unknown (traditional Spanish text)"
+   },
+   "rights": "unverified",
+   "rightsNote": "Words and music 1818 are public domain; the Spanish translator and date of this traditional text are unknown. Chord chart by The Chord Caddie.",
+   "source": {
+    "name": "Estribillero-Cristiano (javatlacati), navidad.tex",
+    "url": "https://github.com/javatlacati/Estribillero-Cristiano/blob/master/navidad.tex"
+   },
+   "chordsBy": "The Chord Caddie",
+   "tags": [
+    "Navidad"
+   ],
+   "text": "Estrofa 1\nC\n¡Noche de paz, noche de amor!\nG7          C\nTodo duerme en derredor;\nF                    C\nEntre los astros que esparcen su luz,\nF                C\nbella anunciando al niñito Jesús,\nG7\nbrilla la estrella de paz,\nC\nbrilla la estrella de paz.\n\nEstrofa 2\nC\n¡Noche de paz, noche de amor!\nG7          C\nOye humilde el fiel pastor\nF              C\ncoros celestes proclaman salud;\nF                 C\ngracias y glorias en su plenitud,\nG7\npor nuestro buen Redentor,\nC\npor nuestro buen Redentor.\n\nEstrofa 3\nC\n¡Noche de paz, noche de amor!\nG7      C\nVed qué bello resplandor\nF                 C\nluce en el rostro del niño Jesús,\nF                  C\nen el pesebre, del mundo la luz.\nG7\nAstro de eterno fulgor,\nC\nastro de eterno fulgor.\n",
+   "doubt": "Spanish translator unknown (the commonly sung text is sometimes attributed to Federico Fliedner, which is not confirmed); the source repo says it is for personal use only. The Presbyterian hymnal prints a different, copyrighted 1960s translation by F. J. Pagura. Settles by identifying the translator and first publication date of this wording.",
+   "owners": "Translator unknown. Source: https://github.com/javatlacati/Estribillero-Cristiano (repository MIT, README says personal use only; transcriptions by Ruslan López)."
+  }
+ ]
+}

@@ -35,6 +35,11 @@ function mapped(text: string): { s: string; map: number[] } {
   return { s, map };
 }
 
+/** Starred songs first; everything else keeps its order. */
+export function favoritesFirst<T>(items: T[], songOf: (x: T) => Song = (x) => x as unknown as Song): T[] {
+  return [...items.filter((x) => songOf(x).favorite), ...items.filter((x) => !songOf(x).favorite)];
+}
+
 const clean = (s: string | undefined): string => (s ?? '').trim();
 
 // ---------- labels and other free-text values ----------
@@ -173,7 +178,8 @@ export function searchSongs(songs: Song[], query: string): Hit[] {
     const lyricOnly = via.has('Lyrics');
     hits.push({ song, score: total, via: [...via], ...(lyricOnly && snippet ? { snippet } : {}) });
   }
-  return hits.sort((a, b) => b.score - a.score || normalize(a.song.title).localeCompare(normalize(b.song.title)));
+  hits.sort((a, b) => b.score - a.score || normalize(a.song.title).localeCompare(normalize(b.song.title)));
+  return favoritesFirst(hits, (h) => h.song);
 }
 
 // ---------- grouping ----------
@@ -256,6 +262,10 @@ function azGroups(songs: Song[]): Group[] {
 }
 
 export function groupSongs(songs: Song[], by: GroupBy, now: number = Date.now()): Group[] {
+  return groupSongsPlain(songs, by, now).map((g) => ({ ...g, songs: favoritesFirst(g.songs) }));
+}
+
+function groupSongsPlain(songs: Song[], by: GroupBy, now: number): Group[] {
   switch (by) {
     case 'artist': return groupByValues(songs, (s) => [s.artist], 'No artist', byTitle);
     case 'genre': return groupByValues(songs, (s) => [s.genre ?? ''], 'No genre', byTitle);

@@ -43,7 +43,7 @@ function precache(): Plugin {
       const dist = 'dist';
       const walk = (d: string): string[] =>
         readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
-      const files = walk(dist).map((f) => relative(dist, f).split('\\').join('/')).filter((f) => f !== 'sw.js' && !f.startsWith('ocr/'));
+      const files = walk(dist).map((f) => relative(dist, f).split('\\').join('/')).filter((f) => f !== 'sw.js' && !f.startsWith('ocr/') && !f.startsWith('catalog/'));
       const hash = createHash('sha256');
       for (const f of files.sort()) hash.update(f).update(readFileSync(join(dist, f)));
       const sw = readFileSync(join(dist, 'sw.js'), 'utf8')

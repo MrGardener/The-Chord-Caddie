@@ -409,6 +409,32 @@ try {
   check('setlist is saved', (await page.locator('.song-item', { hasText: 'Domingo' }).count()) === 1);
   await page.getByRole('radio', { name: 'Songs' }).click();
 
+  // Song catalog (public-domain hymns) and favorites
+  await page.locator('.tabs button', { hasText: 'Songs' }).click();
+  await page.getByRole('radio', { name: 'Catalog' }).click();
+  const catSearch = page.getByLabel('Search the catalog');
+  await catSearch.waitFor();
+  check('catalog opens in Español for a Do Re Mi player', (await page.getByRole('group', { name: 'Language' }).locator('.on, [aria-pressed="true"]').first().innerText()).includes('Español'));
+  await page.getByRole('group', { name: 'Language' }).getByRole('button', { name: 'All' }).click();
+  await catSearch.fill('amazing grace');
+  await page.locator('.song-item', { hasText: 'Amazing Grace' }).first().click();
+  check('catalog preview shows chords over the words', (await page.getByTestId('catalog-chart').innerText()).includes('Amazing grace'));
+  await page.getByRole('button', { name: 'Add to my songs' }).click();
+  await page.waitForTimeout(500);
+  await page.locator('.tabs button', { hasText: 'Songs' }).click();
+  await page.getByRole('radio', { name: 'Songs' }).click();
+  check('catalog song added to my songs', (await page.locator('.song-item', { hasText: 'Amazing Grace' }).count()) >= 1);
+  await page.getByRole('radio', { name: 'Catalog' }).click();
+  await page.getByLabel('Search the catalog').fill('castillo fuerte');
+  check('Spanish hymns are in the catalog (accents ignored)', (await page.locator('main').innerText()).toLowerCase().includes('castillo fuerte'));
+  await page.getByRole('radio', { name: 'Songs' }).click();
+  await page.locator('li', { has: page.locator('.song-item', { hasText: 'Rio De Paz' }) }).getByRole('button', { name: 'Add to favorites' }).click();
+  await page.reload();
+  await page.getByRole('group', { name: 'Filter by label' }).getByRole('button', { name: /Favorites/ }).click();
+  const favs = await page.locator('.song-item .t').allTextContents();
+  check('favorites are remembered and filtered', favs.length === 1 && favs[0].includes('Rio De Paz'), favs.join('|'));
+  await page.getByRole('group', { name: 'Filter by label' }).getByRole('button', { name: /Favorites/ }).click();
+
   // Offline launch
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.reload();

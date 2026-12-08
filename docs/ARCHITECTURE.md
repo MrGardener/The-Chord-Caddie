@@ -22,6 +22,8 @@ Requirement owner for every item below: **the user**.
 | Details online | Lookups can reveal what is being sung, and an automatic lookup would send songs out unasked. | Lookup runs only when the owner taps *Find details online*, and sends only the title and artist. Apple's catalogue, then MusicBrainz. No account; disabled offline. |
 | Setlists | A service needs songs in order, but automatic advance could jump the leader to the wrong song mid-service. | An ordered list reordered with ▲ ▼. The next-song prompt waits for a tap. Each song keeps its own key, version and strumming. |
 | Photo chord reading | A songbook's `F#m` was read as `Fam7`. | Glyph shape separates a full-height # from a small raised ⁷, the chart's key breaks ties, and guessed chords are listed for review before saving. |
+| Song catalog | A large built-in library is wanted, but most modern songs are copyrighted and can't be shipped. Bulk-scraping chord sites was the obvious shortcut. | Ship only public-domain or openly licensed songs, with the rights recorded per song. Doubtful songs are prepared but held back in `catalog-review/` for the owner to decide. Modern songs are added by the player for personal use. |
+| Favorites | Long lists and search results bury the songs a player uses most. | ☆/★ on every song. Favorites are listed first in every group and in search results. |
 
 ### Getting songs off websites (revisited, owner: the user)
 
@@ -58,6 +60,8 @@ Cut, with the reason. Anything here can come back if the 10% rule says so.
 - **Drag-and-drop setlist reordering** → ▲ ▼ buttons instead. Dragging is fiddly on a phone.
 - **Automatic background lookups** → lookups run only on tap, so songs are never sent anywhere unasked.
 - **Automatic setlist advance** → the next-song prompt waits for a tap. The app never jumps on its own.
+- **Bundling modern copyrighted songs** → cut. Only public-domain or openly licensed songs ship. Players add their own copies, which stay on their device.
+- **Scraping chord sites in bulk** → cut. Catalog charts come from open sources, or are written for the app.
 
 ## Step 3 — What survived (simplified)
 
@@ -84,7 +88,10 @@ src/
   lib/song.ts                song model + view pipeline
   instruments/               Instrument interface + guitar voicings
   components/                React views
-public/sw.js                 offline service worker
+public/catalog/en.json       song catalog, English (lazy-loaded)
+public/catalog/es.json       song catalog, Spanish (lazy-loaded)
+public/sw.js                 offline service worker (caches the catalog too)
+catalog-review/              doubtful songs and copyright lists (never served)
 ```
 
 ### Data model (one record per song)
@@ -117,6 +124,14 @@ Reading runs on the phone: a cleanup step whitens bleed-through, then tesseract.
 - Duplicates (`src/lib/dupes.ts`) compare lyrics, not layout: word 3-grams, taking the larger of overlap and containment so a copy missing a verse still counts. Transposed copies match. Title is a secondary signal. Threshold: 80%.
 - Find details online (`src/lib/lookup.ts`) runs only when the owner taps. It sends the title and artist, and nothing else, to Apple's catalogue (iTunes Search, US and Mexico stores, JSONP fallback if the browser blocks it), then to MusicBrainz. Only empty fields are filled unless "Replace what's there" is ticked.
 - Setlists (`src/lib/setlist.ts`) entries point at saved songs, so each song keeps its own key, version and strumming. Deleting a song removes it from every setlist.
+
+### Song catalog (simplified)
+
+- One JSON file per language: `public/catalog/en.json` (427 songs) and `es.json` (56). The Catalog loads its file only when it opens. The service worker keeps it in its own cache, so it works offline after the first open and refreshes in the background.
+- Each song records its `rights` (`public-domain`, `CC0-1.0`, or `CC-BY-3.0` with the credit shown) and a `rightsNote`.
+- English comes from the ChurchApps WorshipCommonsContent public-domain and CC folders (chords from the source) and from dsmithco/worship-chordpro public-domain hymns. Spanish texts, music and translators are all public domain, taken from the hymnal data at github.com/A16016344/himnariop. Its chord charts were written for the app and are marked "Chords: The Chord Caddie". Chords sit at the start of phrases, not syllable-exact; players nudge them with *Edit chords*.
+- Adding a catalog song to *my songs* goes through the duplicate check. It sets the songbook to "Catalog", the artist to the words author, and the labels from the tags.
+- Doubtful songs and the copyright lists stay in `catalog-review/`, outside `public/`. See [catalog-review/README.md](../catalog-review/README.md).
 
 ## Step 4 — Cycle time
 

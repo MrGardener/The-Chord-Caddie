@@ -17,7 +17,9 @@ import { DuplicateDialog, DuplicateChoice } from './components/DuplicateDialog';
 import { DuplicatesView } from './components/DuplicatesView';
 import { findDuplicates, DuplicateMatch } from './lib/dupes';
 import { replaceSong } from './lib/dupeMerge';
-import { LibrarySwitch, SetlistChooser, Setlists } from './components/Setlists';
+import { LibrarySwitch, LibraryView, SetlistChooser, Setlists } from './components/Setlists';
+import { Catalog } from './components/Catalog';
+import { songFromCatalog, CatalogSong } from './lib/songCatalog';
 import { Setlist, addSongs, newSetlist, nextIndex, prevIndex, withoutSong } from './lib/setlist';
 
 type Tab = 'library' | 'import' | 'song' | 'chords' | 'tuner';
@@ -40,7 +42,7 @@ export function App() {
   const [showDupes, setShowDupes] = useState(false);
   const [asking, setAsking] = useState<{ song: Song; match: DuplicateMatch; progress?: string; resolve: (c: DuplicateChoice) => void } | null>(null);
   const [setlists, setSetlists] = useState<Setlist[]>([]);
-  const [libView, setLibView] = useState<'songs' | 'setlists'>('songs');
+  const [libView, setLibView] = useState<LibraryView>('songs');
   /** The setlist being played and the position in it. */
   const [playing, setPlaying] = useState<{ setlistId: string; index: number } | null>(null);
   const [addingSong, setAddingSong] = useState<string | null>(null);
@@ -133,6 +135,17 @@ export function App() {
     return saved;
   };
 
+  const toggleFavorite = (id: string) => {
+    const s = songsRef.current.find((x) => x.id === id);
+    if (s) save({ ...s, favorite: !s.favorite, updatedAt: Date.now() });
+  };
+
+  /** Adds a catalog song through the same duplicate check as every other import. */
+  const addFromCatalog = async (c: CatalogSong, favorite: boolean): Promise<Song | undefined> => {
+    const [saved] = await addChecked([songFromCatalog(c, { favorite })]);
+    return saved;
+  };
+
   const addDemo = () => {
     const parsed = parseChart(DEMO_CHART);
     const s = newSong({ title: DEMO_TITLE, artist: DEMO_ARTIST, lines: parsed.lines });
@@ -184,6 +197,11 @@ export function App() {
             onDelete={remove}
             onBack={() => setShowDupes(false)}
           />
+        ) : tab === 'library' && libView === 'catalog' ? (
+          <>
+            <LibrarySwitch view={libView} onView={setLibView} />
+            <Catalog mine={songs} naming={settings.naming} onAdd={addFromCatalog} onOpen={open} onToggleFavorite={toggleFavorite} />
+          </>
         ) : tab === 'library' && libView === 'setlists' ? (
           <>
             <LibrarySwitch view={libView} onView={setLibView} />
@@ -195,6 +213,7 @@ export function App() {
           <Library
             songs={songs}
             onAddToSetlist={setAddingSong}
+            onToggleFavorite={toggleFavorite}
             onOpen={open}
             onAdd={() => { setPrefill(undefined); setTab('import'); }}
             onDemo={addDemo}
@@ -240,6 +259,7 @@ export function App() {
           <SongView
             key={playing ? `${current.id}:${playing.index}` : current.id}
             onAddToSetlist={() => setAddingSong(current.id)}
+            onToggleFavorite={() => toggleFavorite(current.id)}
             setlist={playing && playList ? {
               name: playList.name,
               index: playing.index,

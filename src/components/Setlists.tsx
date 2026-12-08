@@ -4,13 +4,16 @@ import { searchSongs } from '../lib/library';
 import { Setlist, addSongs, duplicateSetlist, moveDown, moveUp, newSetlist, removeAt, sortSetlists } from '../lib/setlist';
 import './setlists.css';
 
-/** The "Songs | Setlists" switch at the top of the Songs tab. */
-export function LibrarySwitch({ view, onView }: { view: 'songs' | 'setlists'; onView: (v: 'songs' | 'setlists') => void }) {
+export type LibraryView = 'songs' | 'setlists' | 'catalog';
+const VIEW_LABELS: Record<LibraryView, string> = { songs: 'Songs', setlists: 'Setlists', catalog: 'Catalog' };
+
+/** The "Songs | Setlists | Catalog" switch at the top of the Songs tab. */
+export function LibrarySwitch({ view, onView }: { view: LibraryView; onView: (v: LibraryView) => void }) {
   return (
     <div className="seg view-switch" role="radiogroup" aria-label="Show">
-      {(['songs', 'setlists'] as const).map((v) => (
+      {(['songs', 'setlists', 'catalog'] as const).map((v) => (
         <button key={v} role="radio" aria-checked={view === v} className={view === v ? 'on' : ''} onClick={() => onView(v)}>
-          {v === 'songs' ? 'Songs' : 'Setlists'}
+          {VIEW_LABELS[v]}
         </button>
       ))}
     </div>
