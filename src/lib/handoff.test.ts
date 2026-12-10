@@ -62,6 +62,23 @@ describe('send button', () => {
   });
 });
 
+describe('collect variant', () => {
+  it('asks for the queue in the address and still reads the song', () => {
+    document.body.innerHTML = '<pre>G       D\nHello friend</pre>';
+    Object.defineProperty(HTMLElement.prototype, 'innerText', { configurable: true, get() { return this.textContent; } });
+    let opened = '';
+    vi.spyOn(window, 'open').mockImplementation((u) => { opened = String(u); return window; });
+    new Function(buttonCode(APP, true))();
+    expect(opened.startsWith(APP + '#collect=')).toBe(true);
+    const u = new URL(opened);
+    const h = readHandoff({ hash: u.hash, search: '' })!;
+    expect(h.collect).toBe(true);
+    expect(importHandoff(h).lines[0].chords.map((c) => c.chord)).toEqual(['G', 'D']);
+    expect(readHandoff({ hash: new URL(press()).hash, search: '' })!.collect).toBeUndefined();
+    expect(bookmarkletHref(APP, true)).not.toMatch(/[\s#]/);
+  });
+});
+
 describe('other ways in', () => {
   it('reads the Android share sheet', () => {
     const h = readHandoff({ hash: '', search: '?title=Song&text=' + encodeURIComponent('G  D\nla la') })!;

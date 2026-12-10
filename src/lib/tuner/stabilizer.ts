@@ -113,3 +113,38 @@ export function advise(cents: number, wasInTune: boolean): Advice {
     ? { state: 'low', text: `Too low: tighten the peg ${amount}` }
     : { state: 'high', text: `Too high: loosen the peg ${amount}` };
 }
+
+/** In-tune window used by the instruments that are not tuned with pegs. */
+function inTuneWindow(cents: number, wasInTune: boolean, tight: number, loose: number): boolean {
+  const a = Math.abs(cents);
+  return a <= tight || (wasInTune && a <= loose);
+}
+
+/** Piano: tuned with a lever on the pin, so say how far off the key is and which way to turn. */
+export function advisePiano(cents: number, wasInTune: boolean): Advice {
+  if (inTuneWindow(cents, wasInTune, 4, 7)) return { state: 'in', text: 'In tune: leave this key' };
+  const a = Math.abs(cents);
+  return cents < 0
+    ? { state: 'low', text: `This key is ${a} cents flat: tighten the string a little with the tuning lever` }
+    : { state: 'high', text: `This key is ${a} cents sharp: loosen the string a little with the tuning lever` };
+}
+
+/** Quena (and other breath instruments): the pitch moves with the breath and the angle of the flute. */
+export function adviseQuena(cents: number, wasInTune: boolean): Advice {
+  if (inTuneWindow(cents, wasInTune, 8, 12)) return { state: 'in', text: 'In tune: keep the same breath' };
+  return cents < 0
+    ? { state: 'low', text: 'A little low: blow a little stronger, or roll the quena away from you' }
+    : { state: 'high', text: 'A little high: blow a little softer, or roll the quena toward you' };
+}
+
+/** Any instrument: just report how far the note is from the nearest note. */
+export function adviseAny(cents: number, wasInTune: boolean): Advice {
+  if (inTuneWindow(cents, wasInTune, 4, 7)) return { state: 'in', text: 'Right on the note' };
+  const a = Math.abs(cents);
+  return cents < 0
+    ? { state: 'low', text: `${a} cents flat` }
+    : { state: 'high', text: `${a} cents sharp` };
+}
+
+/** Piano keys below C2 have weak fundamentals; autocorrelation may name the wrong octave. */
+export const isLowPianoKey = (midi: number) => midi < 36;

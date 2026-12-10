@@ -45,18 +45,40 @@ function titleOf(l: PageLine, bodyHeight: number): { title: string; number?: num
   return null;
 }
 
-/** Pages (each a list of reader lines) → songs. Text before a page's first title continues the previous song. */
-export function splitPages(pages: PageLine[][]): FoundSong[] {
+/** A song found in a book: where it starts and where it ends (1-based photo numbers). */
+export interface BookSong extends FoundSong { page: number; lastPage: number }
+
+/** Numbers missing between two songs that follow each other in the book. */
+export interface NumberGap {
+  /** The numbered songs on each side of the hole. */
+  from: number;
+  to: number;
+  missing: number[];
+  /** Page where the earlier song ends, and page where the later one starts. */
+  afterPage: number;
+  beforePage: number;
+}
+
+/** Longest run of missing numbers still taken as "a page is missing" (more is likely a misread number). */
+const MAX_GAP = 40;
+
+/**
+ * Pages (each a list of reader lines, in book order) → songs with their pages.
+ * Text before a page's first title continues the previous song, even across pages.
+ */
+export function splitBook(pages: PageLine[][]): BookSong[] {
   const body = median(pages.flat().filter((l) => !l.hasChords || l.hasChords && !l.chordsOnly).map((l) => l.height));
-  const songs: { title: string; number?: number; lines: PageLine[] }[] = [];
-  for (const page of pages) {
+  const songs: { title: string; number?: number; lines: PageLine[]; page: number; lastPage: number }[] = [];
+  pages.forEach((page, pi) => {
     for (const l of page) {
       const found = titleOf(l, body);
-      if (found) { songs.push({ ...found, lines: [] }); continue; }
-      if (!songs.length) songs.push({ title: 'Untitled song', lines: [] });
-      songs[songs.length - 1].lines.push(l);
+      if (found) { songs.push({ ...found, lines: [], page: pi + 1, lastPage: pi + 1 }); continue; }
+      if (!songs.length) songs.push({ title: 'Untitled song', lines: [], page: pi + 1, lastPage: pi + 1 });
+      const last = songs[songs.length - 1];
+      last.lines.push(l);
+      last.lastPage = pi + 1;
     }
-  }
+  });
   return songs
     .map((s) => {
       // The song's key settles sharp or plain minors the reader could not tell apart.
@@ -64,11 +86,49 @@ export function splitPages(pages: PageLine[][]): FoundSong[] {
       return {
         title: s.title,
         text: s.lines.map((l) => l.text).join('\n').trim(),
+        page: s.page,
+        lastPage: s.lastPage,
         ...(s.number !== undefined ? { number: s.number } : {}),
         ...(checks.length ? { checks } : {}),
       };
     })
     .filter((s) => s.text || s.title !== 'Untitled song');
+}
+
+/** Pages (each a list of reader lines) → songs. */
+export function splitPages(pages: PageLine[][]): FoundSong[] {
+  return splitBook(pages).map(({ page: _page, lastPage: _last, ...song }) => song);
+}
+
+/** Holes in the songbook numbering (12 then 14): the numbers that seem to be missing and where to look. */
+export function numberGaps(songs: BookSong[]): NumberGap[] {
+  const numbered = songs.filter((s) => s.number !== undefined);
+  const out: NumberGap[] = [];
+  for (let i = 1; i < numbered.length; i++) {
+    const a = numbered[i - 1], b = numbered[i];
+    const hole = b.number! - a.number! - 1;
+    if (hole < 1 || hole > MAX_GAP) continue;
+    out.push({
+      from: a.number!,
+      to: b.number!,
+      missing: Array.from({ length: hole }, (_, k) => a.number! + 1 + k),
+      afterPage: a.lastPage,
+      beforePage: b.page,
+    });
+  }
+  return out;
+}
+
+/** "Song 13 seems to be missing — check page 5." */
+export function gapMessage(g: NumberGap): string {
+  const m = g.missing;
+  const what =
+    m.length === 1 ? `Song ${m[0]} seems` : m.length === 2 ? `Songs ${m[0]} and ${m[1]} seem` : `Songs ${m[0]} to ${m[m.length - 1]} seem`;
+  const where =
+    g.afterPage === g.beforePage ? `page ${g.beforePage}` :
+    g.beforePage === g.afterPage + 1 ? `pages ${g.afterPage} and ${g.beforePage}` :
+    `pages ${g.afterPage} to ${g.beforePage}`;
+  return `${what} to be missing — check ${where}`;
 }
 
 /** Convenience: reader lines of each photo → songs. */

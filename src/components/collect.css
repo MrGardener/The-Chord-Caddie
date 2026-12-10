@@ -1,0 +1,18 @@
+.collect { margin: 0 0 1rem; padding: 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); display: grid; gap: .6rem; }
+.collect h3 { margin: 0; }
+.collect-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+.collect-item { display: grid; gap: .4rem; padding: .6rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); }
+.collect-head { display: flex; gap: .5rem; align-items: flex-start; }
+.collect-head .row { flex: 1; }
+.collect-meta { font-size: .85rem; opacity: .8; }
+.collect-remove { min-width: var(--tap); min-height: var(--tap); font-size: 1.3rem; }
+.collect-preview { margin: 0; max-height: 14rem; overflow: auto; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .8rem; white-space: pre-wrap; }
+.collect-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+.collect-actions .primary { flex: 1; min-height: 52px; }
+.collect-toggle { display: flex; align-items: center; gap: .6rem; font-weight: 600; min-height: var(--tap); }
+.collect-toggle input { width: 1.3rem; height: 1.3rem; }
+.tab-badge { display: inline-block; min-width: 1.2rem; padding: 0 .35rem; margin-left: .3rem; border-radius: 999px; background: var(--accent, #2e7d32); color: #fff; font-size: .75rem; font-weight: 700; line-height: 1.2rem; text-align: center; }
+.collect-link {
+  display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 1rem; border-radius: 999px;
+  background: var(--accent); color: var(--accent-ink); text-decoration: none; cursor: grab; white-space: nowrap;
+}

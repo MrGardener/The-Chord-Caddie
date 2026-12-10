@@ -10,6 +10,7 @@ import { ARRANGEMENT_LABELS, Arrangement } from '../lib/theory/arrangement';
 import { keyName, keyUsesFlats } from '../lib/theory/key';
 import { noteName, formatChord, canonicalChordName, chordNameAs, ChordNaming } from '../lib/theory/chord';
 import { parseChart } from '../lib/parse/chart';
+import { parseChord } from '../lib/theory/chord';
 import { PreviewButton } from './PreviewButton';
 import './info.css';
 import { addChord, deleteChord, renameChord, songToText } from '../lib/edit';
@@ -18,6 +19,9 @@ import { ChordDiagram } from './ChordDiagram';
 import { lineAt, useAutoScroll } from './useAutoScroll';
 import { useWakeLock } from './useWakeLock';
 import { SidePanel } from './SidePanel';
+import { SingCheck, SongChord } from './SingCheck';
+import { FindMyKey } from './Voice';
+import { VoiceRange, wrapShift } from '../lib/voice';
 import './info.css';
 import './setlists.css';
 
@@ -48,6 +52,10 @@ interface Props {
   onFontSize: (n: number) => void;
   onOpen: (id: string) => void;
   onFindSong: (title: string, artist: string) => void;
+  /** The owner's stored voice range, for "Find my key". */
+  voiceRange?: VoiceRange;
+  /** Open the screen where the voice range is set up. */
+  onSetupVoice?: () => void;
   /** Offer "Add to setlist" for this song. */
   onAddToSetlist?: () => void;
   /** When given, a star shows in the portrait header. */
@@ -160,6 +168,20 @@ export function SongView(p: Props) {
     el.addEventListener('scroll', onScroll, { passive: true });
     return () => el.removeEventListener('scroll', onScroll);
   }, [editing, textEdit, song.lines]);
+  // Voice: "Find my key" and the sing check.
+  const [singOpen, setSingOpen] = useState(false);
+  const [keyOpen, setKeyOpen] = useState(false);
+  const singChords: SongChord[] = useMemo(
+    () => song.lines.flatMap((l, li) => l.chords.flatMap((_, ci) => {
+      const label = view.names[li]?.[ci];
+      const chord = label ? parseChord(label) : null;
+      return chord ? [{ label, chord, line: li }] : [];
+    })),
+    [song.lines, view],
+  );
+  /** How far the song is moved from its original key right now (-6..+6). */
+  const shift = wrapShift(view.key.tonic - view.originalKey.tonic);
+  const keyAfter = (d: number) => nm(keyName({ tonic: (view.key.tonic + d + 120) % 12, mode: view.key.mode }));
   const readSection = [...sections].reverse().find((s) => s.start <= readLine);
   const sectionOverride = readSection && getPattern(strum?.sections?.[readSection.key]) ? readSection : undefined;
   const activePattern = getPattern(activePatternRef(strum, song.lines, readSection?.key)) ?? PATTERNS[0];
@@ -249,7 +271,7 @@ export function SongView(p: Props) {
   const flats = keyUsesFlats(view.key);
 
   return (
-    <div className={`song ${editing || textEdit ? 'edit' : 'play-mode'}`}>
+    <div className={`song ${editing || textEdit ? 'edit' : 'play-mode'} ${(singOpen || keyOpen) && !editing && !textEdit ? 'voice-open' : ''}`}>
       <header className="song-head">
         {song.artworkUrl && <img className="song-art" src={song.artworkUrl} alt="" width={44} height={44} onError={(e) => { e.currentTarget.style.display = 'none'; }} />}
         <div className="head-text">
@@ -327,6 +349,11 @@ export function SongView(p: Props) {
         {alignToggle}
 
         {p.onAddToSetlist && <button onClick={p.onAddToSetlist}>Add to setlist</button>}
+
+        {p.voiceRange
+          ? <button aria-pressed={keyOpen} onClick={() => { setPlaying(false); setSingOpen(false); setKeyOpen(!keyOpen); }}>Find my key</button>
+          : p.onSetupVoice && <button onClick={p.onSetupVoice}>Set up your voice first</button>}
+        <button aria-pressed={singOpen} onClick={() => { setKeyOpen(false); setSingOpen(!singOpen); }}>Sing check</button>
 
         <div className="seg" role="radiogroup" aria-label="Chord names">
           <button role="radio" aria-checked={naming === 'letters'} className={naming === 'letters' ? 'on' : ''} onClick={() => p.onNaming('letters')} title="Show chords as C D E">C D E</button>
@@ -470,6 +497,26 @@ export function SongView(p: Props) {
 
       {offerNext && !editing && p.setlist?.nextTitle && (
         <button className="setlist-next" onClick={() => { setOfferNext(false); p.setlist?.onNext(); }}>Next: {p.setlist.nextTitle} ▶</button>
+      )}
+
+      {!editing && !textEdit && keyOpen && p.voiceRange && (
+        <div className="portrait-only">
+          <FindMyKey
+            naming={naming}
+            range={p.voiceRange}
+            saved={song.prefs.voice}
+            shift={shift}
+            keyAfter={keyAfter}
+            hasStartChord={!!song.prefs.startChord}
+            onMeasured={(span) => setPrefs({ voice: { ...span, shift } })}
+            onApply={(d) => setPrefs({ transpose: wrapShift(shift + d), startChord: undefined })}
+            onClose={() => setKeyOpen(false)}
+          />
+        </div>
+      )}
+      {!editing && !textEdit && singOpen && (
+        <SingCheck embedded naming={naming} onClose={() => setSingOpen(false)}
+          song={{ chords: singChords, key: view.key, readLine, scrolling: playing }} />
       )}
 
       <div className="playbar">

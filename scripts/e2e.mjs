@@ -246,7 +246,22 @@ try {
   check('tuner: ukulele standard is G C E A', (await page.locator('.string-btn').allTextContents()).join(' ') === 'G4 C4 E4 A4');
   await page.getByLabel('Instrument').selectOption('charango');
   check('tuner: charango strings', (await page.locator('.string-btn').allTextContents()).join(' ') === 'G4 C5 E5 E4 A4 E5');
+  const instruments = await page.getByLabel('Instrument').locator('option').allTextContents();
+  check('tuner: six instruments in order', instruments.join('|') === 'Guitar|Ukulele|Charango|Piano|Quena|Any instrument', instruments.join('|'));
+  await page.getByLabel('Instrument').selectOption({ label: 'Piano' });
+  check('tuner: piano shows 88 keys', (await page.locator('.pkey').count()) === 88 && (await stringCount()) === 0);
+  await page.getByLabel('Instrument').selectOption({ label: 'Quena' });
+  check('tuner: quena chart has 15 notes', (await page.locator('.quena-note').count()) === 15);
+  check('tuner: quena key finder is offered', await page.getByRole('button', { name: "Find my quena's key" }).isVisible());
+  await page.getByLabel('Instrument').selectOption({ label: 'Any instrument' });
+  check('tuner: note finder shows recent notes and pitch', await page.getByLabel('A4 pitch').isVisible() && await page.getByText('Last notes').isVisible());
   await page.getByLabel('Instrument').selectOption('guitar');
+  check('tuner: back to guitar strings', (await stringCount()) === 6);
+  await page.getByRole('radio', { name: 'Voice' }).click();
+  check('voice: range finder is offered', (await page.locator('main').innerText()).includes('range'));
+  await page.getByRole('radio', { name: 'Sing check' }).click();
+  check('voice: sing check without a song', (await page.locator('main').innerText()).includes('Tap a chord'));
+  await page.getByRole('radio', { name: 'Tuner', exact: true }).click();
 
   // Send button: run the app's own button code on a song page from another site
   await page.locator('.tabs button', { hasText: 'Add' }).click();
@@ -277,6 +292,30 @@ try {
   await page.goto(URL + '?title=Shared&text=' + encodeURIComponent('G    D\nShared words'));
   const shared = await page.locator('.preview').innerText().catch(() => '');
   check('share sheet text opens in the importer', shared.includes('G D'), shared);
+  await page.goto(URL);
+
+  // Collect mode: songs sent with the collect button wait in a queue
+  const wire = (u, t, c) => URL + '#collect=' + encodeURIComponent(JSON.stringify({ v: 1, u, t, c: [c] }));
+  const send = async (u, t, c) => { await page.goto('about:blank'); await page.goto(wire(u, t, c)); await page.getByText(/in your queue/).first().waitFor({ timeout: 5000 }).catch(() => undefined); };
+  await send('https://songs.example/one', 'Queue One', 'C    G\nFirst queued words');
+  await send('https://songs.example/one', 'Queue One', 'C    G\nFirst queued words');
+  await send('https://songs.example/two', 'Queue Two', 'Am   F\nSecond queued words');
+  check('collect: address is cleaned', !page.url().includes('#collect'), page.url());
+  await page.locator('.tabs button', { hasText: 'Add' }).click();
+  const saveAll = page.getByRole('button', { name: /Save all/ });
+  check('collect: queue holds two songs, the repeat added once', (await saveAll.innerText()).includes('(2)'), await saveAll.innerText());
+  await page.reload();
+  await page.locator('.tabs button', { hasText: 'Add' }).click();
+  check('collect: queue survives a reload', (await saveAll.innerText()).includes('(2)'));
+  await saveAll.click();
+  await page.getByText('Queue Two').first().waitFor({ timeout: 5000 }).catch(() => undefined);
+  const libText = await page.locator('main').innerText();
+  check('collect: save all adds them to the library', libText.includes('Queue One') && libText.includes('Queue Two'), libText.slice(0, 200));
+  await page.locator('.tabs button', { hasText: 'Add' }).click();
+  check('collect: queue is empty after saving', (await page.getByRole('button', { name: /Save all/ }).count()) === 0);
+  check('collect: collect button link exists', (await page.locator('a.collect-link').count()) === 1);
+  await page.getByRole('button', { name: 'Scan a whole songbook' }).click();
+  check('songbook scan starts with page 1', await page.getByText('Take page 1').isVisible());
   await page.goto(URL);
 
   // Strumming: pattern strip, choice remembered, section override, landscape slim row

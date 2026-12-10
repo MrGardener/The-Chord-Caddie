@@ -60,6 +60,9 @@ export const db = {
   deleteSetlist: (id: string) => run('setlists', 'readwrite', (s) => s.delete(id)).then(() => undefined),
   getSetting: <T>(key: string) => run<T | undefined>('settings', 'readonly', (s) => s.get(key)),
   setSetting: <T>(key: string, value: T) => run('settings', 'readwrite', (s) => s.put(value, key)).then(() => value),
+  deleteSetting: (key: string) => run('settings', 'readwrite', (s) => s.delete(key)).then(() => undefined),
+  /** Every settings entry whose key starts with `prefix` (one entry per item, so two open copies never overwrite each other). */
+  settingsWithPrefix: <T>(prefix: string) => run<T[]>('settings', 'readonly', (s) => s.getAll(IDBKeyRange.bound(prefix, prefix + '\uffff'))),
 };
 
 /** Ask the browser not to evict saved songs. */

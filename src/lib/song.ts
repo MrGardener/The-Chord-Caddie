@@ -12,6 +12,8 @@ export interface SongPrefs {
   startMode: StartMode;
   /** Strumming: song pattern, tempo and per-section overrides (keyed by section key). */
   strum?: StrumPrefs;
+  /** What the owner sang for "Find my key" (midi notes), and how far the song was moved at the time. */
+  voice?: { low: number; high: number; shift: number };
 }
 
 export interface Song {

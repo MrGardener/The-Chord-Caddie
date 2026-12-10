@@ -134,33 +134,50 @@ async function startWorker(onStatus: (progress: number, loading: boolean) => voi
   return worker as unknown as Worker;
 }
 
+/** One reader that keeps the photo reader loaded between pages, so the engine downloads and starts only once. */
+export interface PageReader {
+  read(file: Blob, onProgress?: (percent: number, starting: boolean) => void): Promise<OcrLine[]>;
+  close(): Promise<void>;
+}
+
+export function createPageReader(opts: PrepareOptions = DEFAULT_PREPARE): PageReader {
+  let worker: Promise<Worker> | null = null;
+  let current: (percent: number, starting: boolean) => void = () => {};
+  return {
+    async read(file, onProgress = () => {}) {
+      current = onProgress;
+      onProgress(0, true);
+      worker ??= startWorker((p, loading) => current(loading ? 0 : Math.round(p * 100), loading));
+      let w: Worker;
+      try { w = await worker; } catch (e) { worker = null; throw e; }
+      onProgress(0, false);
+      const canvas = await preparePhoto(file, opts);
+      const { data } = await w.recognize(canvas, {}, { blocks: true });
+      return blocksToLines(data.blocks);
+    },
+    async close() {
+      const w = worker;
+      worker = null;
+      if (w) await (await w.catch(() => null))?.terminate();
+    },
+  };
+}
+
 /** Reads each photo and returns the lines found on each. */
 export async function readLines(
   files: Blob[],
   onProgress: (p: ReadProgress) => void,
   opts: PrepareOptions = DEFAULT_PREPARE,
 ): Promise<OcrLine[][]> {
-  let photo = 1;
-  let percent = 0;
-  let starting = true;
-  const report = () => onProgress({ photo, total: files.length, percent: Math.round(percent * 100), starting });
-  report();
-  const worker = await startWorker((p, loading) => {
-    starting = loading;
-    percent = loading ? 0 : p;
-    report();
-  });
+  const reader = createPageReader(opts);
   try {
     const pages: OcrLine[][] = [];
     for (let i = 0; i < files.length; i++) {
-      photo = i + 1; percent = 0; starting = false; report();
-      const canvas = await preparePhoto(files[i], opts);
-      const { data } = await worker.recognize(canvas, {}, { blocks: true });
-      pages.push(blocksToLines(data.blocks));
+      pages.push(await reader.read(files[i], (percent, starting) => onProgress({ photo: i + 1, total: files.length, percent, starting })));
     }
     return pages;
   } finally {
-    await worker.terminate();
+    await reader.close();
   }
 }
 

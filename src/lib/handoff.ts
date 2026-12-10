@@ -2,7 +2,8 @@
 // sheet, or the clipboard (for the iPhone Home Screen app, which has its own storage).
 import { importCandidates, splitTitle, ImportResult } from './parse/importer';
 
-export interface Handoff { url?: string; title?: string; candidates: string[] }
+/** `collect` is set when the sender asked for the queue explicitly (the Collect bookmark). */
+export interface Handoff { url?: string; title?: string; candidates: string[]; collect?: boolean }
 
 /**
  * Runs on the song page the player is viewing, so it reads exactly what they see, after any
@@ -17,15 +18,16 @@ var walk=function(v){if(typeof v=='string'){if(v.indexOf('[ch]')>-1)add(mk(v))}e
 document.querySelectorAll('[data-content]').forEach(function(e){try{walk(JSON.parse(e.getAttribute('data-content')))}catch(x){}});
 if(!c.length)document.querySelectorAll('pre').forEach(function(e){add(e.innerText)});
 if(!c.length)add(document.body.innerText)}
-var to=APP+'#send='+encodeURIComponent(JSON.stringify({v:1,u:location.href,t:document.title,c:c}));
+var to=APP+'#HASH='+encodeURIComponent(JSON.stringify({v:1,u:location.href,t:document.title,c:c}));
 if(!window.open(to,'_blank'))location.href=to})()`;
 
-export function buttonCode(appUrl: string): string {
-  return BUTTON_SOURCE.replace('APP', JSON.stringify(appUrl)).replace(/\n/g, '');
+/** `collect` builds the variant that always adds the song to the queue. */
+export function buttonCode(appUrl: string, collect = false): string {
+  return BUTTON_SOURCE.replace('HASH', collect ? 'collect' : 'send').replace('APP', JSON.stringify(appUrl)).replace(/\n/g, '');
 }
 
-export function bookmarkletHref(appUrl: string): string {
-  return 'javascript:' + encodeURIComponent(buttonCode(appUrl));
+export function bookmarkletHref(appUrl: string, collect = false): string {
+  return 'javascript:' + encodeURIComponent(buttonCode(appUrl, collect));
 }
 
 interface Wire { v: 1; u?: string; t?: string; c: string[] }
@@ -47,8 +49,12 @@ export function fromClipboardText(text: string): Handoff {
 
 /** A handoff in the page address: `#send=` from the button, or share-sheet query parameters. */
 export function readHandoff(loc: { hash: string; search: string }): Handoff | null {
-  if (loc.hash.startsWith('#send=')) {
-    try { return fromWire(decodeURIComponent(loc.hash.slice(6))); } catch { return null; }
+  for (const [prefix, collect] of [['#send=', false], ['#collect=', true]] as const) {
+    if (!loc.hash.startsWith(prefix)) continue;
+    try {
+      const h = fromWire(decodeURIComponent(loc.hash.slice(prefix.length)));
+      return h && collect ? { ...h, collect: true } : h;
+    } catch { return null; }
   }
   const q = new URLSearchParams(loc.search);
   const text = q.get('text') ?? '';

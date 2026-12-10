@@ -14,10 +14,13 @@ export function detectPitch(buf: Float32Array, sampleRate: number, minHz = 60, m
   const minLag = Math.floor(sampleRate / maxHz);
   const maxLag = Math.min(Math.ceil(sampleRate / minHz), n - 1);
   const corr = new Float32Array(maxLag + 2);
-  for (let lag = 0; lag <= maxLag + 1; lag++) {
+  // Only lag 0 (for the strength test) and the lags we actually search are needed.
+  const lags = [0];
+  for (let lag = Math.max(1, minLag - 1); lag <= maxLag + 1; lag++) lags.push(lag);
+  for (const lag of lags) {
     let sum = 0;
     for (let i = 0; i + lag < n; i++) sum += buf[i] * buf[i + lag];
-    corr[lag] = sum;
+    corr[lag] = (sum * n) / (n - lag); // undo the shrinking overlap so low notes are not pulled sharp
   }
 
   let lag = minLag;
@@ -40,9 +43,30 @@ export function detectPitch(buf: Float32Array, sampleRate: number, minHz = 60, m
   return sampleRate / (best + shift);
 }
 
-export const midiToFreq = (m: number) => 440 * Math.pow(2, (m - 69) / 12);
-export const freqToMidi = (f: number) => 69 + 12 * Math.log2(f / 440);
+/** `a4` is the pitch of A4 in Hz (440 unless the instrument is tuned to another reference). */
+export const midiToFreq = (m: number, a4 = 440) => a4 * Math.pow(2, (m - 69) / 12);
+export const freqToMidi = (f: number, a4 = 440) => 69 + 12 * Math.log2(f / a4);
 export const midiName = (m: number) => SHARP_NAMES[((Math.round(m) % 12) + 12) % 12] + (Math.floor(Math.round(m) / 12) - 1);
+
+const SOLFEGE_NAMES = ['Do', 'Do#', 'Re', 'Re#', 'Mi', 'Fa', 'Fa#', 'Sol', 'Sol#', 'La', 'La#', 'Si'];
+export type NoteNaming = 'letters' | 'solfege';
+
+/** A note's name in both namings, plus its octave (A4 = 440 Hz is MIDI 69). */
+export function noteParts(midi: number): { letter: string; solfege: string; octave: number } {
+  const m = Math.round(midi);
+  const pc = ((m % 12) + 12) % 12;
+  return { letter: SHARP_NAMES[pc], solfege: SOLFEGE_NAMES[pc], octave: Math.floor(m / 12) - 1 };
+}
+
+/** Name without octave in the chosen naming, e.g. "Sol#". */
+export const pitchClassName = (midi: number, naming: NoteNaming = 'letters') => noteParts(midi)[naming === 'solfege' ? 'solfege' : 'letter'];
+
+/** Nearest note to a frequency, with how far off it is. */
+export function nearestNote(freq: number, a4 = 440): { midi: number; cents: number } {
+  const m = freqToMidi(freq, a4);
+  const midi = Math.round(m);
+  return { midi, cents: Math.round((m - midi) * 100) };
+}
 
 export interface Reading {
   freq: number;

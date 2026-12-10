@@ -24,6 +24,10 @@ Requirement owner for every item below: **the user**.
 | Photo chord reading | A songbook's `F#m` was read as `Fam7`. | Glyph shape separates a full-height # from a small raised ⁷, the chart's key breaks ties, and guessed chords are listed for review before saving. |
 | Song catalog | A large built-in library is wanted, but most modern songs are copyrighted and can't be shipped. Bulk-scraping chord sites was the obvious shortcut. | Ship only public-domain or openly licensed songs, with the rights recorded per song. Doubtful songs are prepared but held back in `catalog-review/` for the owner to decide. Modern songs are added by the player for personal use. |
 | Favorites | Long lists and search results bury the songs a player uses most. | ☆/★ on every song. Favorites are listed first in every group and in search results. |
+| Collect mode | Opening the app for each song from a site is slow when a player gathers a set. | Send and Collect bookmarks can queue songs for review (`src/lib/collect.ts`). Nothing is saved until *Save all*, which runs the duplicate check. |
+| Whole songbook scan | Photographing a songbook one song at a time is slow, and songs run across page breaks. | Pages are read one at a time in the background with one reused reader. Songs continuing across pages are joined, missing numbers are hinted, and review cards show page numbers. |
+| Quena key | A quena's key depends on the maker, so a fixed tuning is wrong for some. | *Find my quena's key*: play with every hole covered and the app sets the key. The 15-note fingering chart is a guide only. |
+| Voice | A singer needs to know if a song suits their voice, and whether a sung note fits the chord. | A one-time range finder, then per song *Find my key* (a move from −6 to +6 semitones) and a sing check with three ways to hear the chords. The microphone is used only on tap. |
 
 ### Getting songs off websites (revisited, owner: the user)
 
@@ -41,7 +45,7 @@ Raw autocorrelation readings jitter by ±15 cents and sometimes slip an octave, 
 - a jump gate: a reading more than 60 cents from the estimate, or on another string, counts only after 4 frames in a row,
 - in-tune hysteresis (enter at ±4 cents, leave at ±7) and peg advice.
 
-The tuner (not the charts) also covers ukulele and charango.
+The tuner (not the charts) also covers ukulele and charango. Piano, quena and the any-note finder use the same pitch detector with their own advice.
 
 ## Step 2 — Delete
 
@@ -78,6 +82,10 @@ src/
   lib/nudge.ts               character-snap and beat-grid movement
   lib/tuner/pitch.ts         autocorrelation pitch detection + note/cents
   lib/tuner/tunings.ts       Standard, Drop D, Half-Step Down, Open G, Open D, DADGAD
+  lib/tuner/quena.ts         quena key detection and 15-note fingering chart
+  lib/collect.ts             collect queue (settings store, deduplicated)
+  lib/voice.ts               steady sung notes, range, best move, note fit
+  lib/synth.ts               soft chords for the sing check
   lib/match.ts               offline same-chord / key / progression matching
   lib/catalog.ts             discover catalog
   lib/library.ts             search, grouping and label filters (shared with the setlist picker)
@@ -108,7 +116,7 @@ Line { id, kind, text, chords: { chord, col, beat }[] }
 
 The view pipeline is pure: `baseline chords → arrangement → (starting chord | transpose) → spelling`. Nudges edit `col` and `beat` on the stored line, so they survive every view change.
 
-Organizing fields (songbook and number, genre, album, year, labels) are stored on the song. Setlists live in their own store, added in database version 2; the upgrade keeps existing songs.
+Organizing fields (songbook and number, genre, album, year, labels) are stored on the song. Setlists live in their own store, added in database version 2; the upgrade keeps existing songs. Collected songs wait in the settings store as `collect:<id>` entries, so they need no database upgrade. The voice range is stored there too.
 
 ### Layout
 
@@ -118,12 +126,26 @@ One stylesheet with an orientation media query. Portrait: the chart is full widt
 
 Reading runs on the phone: a cleanup step whitens bleed-through, then tesseract.js (Spanish) returns words with positions. Chords are placed over the words beneath them, and common misreads are fixed on chord lines only. The result is rebuilt as chords-over-lyrics text and sent through the existing text importer, so there is no second song parser. Pages with several songs are split at numbered titles or large title text. Glyph shapes separate a full-height # from a small raised ⁷ (`src/lib/ocr/marks.ts`), and a chord's key breaks ties.
 
+Whole-songbook scans (`SongbookScan.tsx`) read one page at a time with one reused reader (`createPageReader` in `reader.ts`). `splitBook` joins songs that run across pages, `numberGaps` hints at missing song numbers, and review cards (`PhotoReview.tsx`) show the page numbers.
+
 ### Library, duplicates, setlists and lookup (simplified)
 
 - One search function (`src/lib/library.ts`) serves the Songs list and the setlist song picker.
 - Duplicates (`src/lib/dupes.ts`) compare lyrics, not layout: word 3-grams, taking the larger of overlap and containment so a copy missing a verse still counts. Transposed copies match. Title is a secondary signal. Threshold: 80%.
 - Find details online (`src/lib/lookup.ts`) runs only when the owner taps. It sends the title and artist, and nothing else, to Apple's catalogue (iTunes Search, US and Mexico stores, JSONP fallback if the browser blocks it), then to MusicBrainz. Only empty fields are filled unless "Replace what's there" is ticked.
 - Setlists (`src/lib/setlist.ts`) entries point at saved songs, so each song keeps its own key, version and strumming. Deleting a song removes it from every setlist.
+
+### Collect queue (simplified)
+
+- The Send and Collect bookmarks can queue songs instead of opening each one. The Collect bookmark adds `#collect=` to the address (`src/lib/handoff.ts`), so the page it opens and an app tab already open never overwrite each other.
+- Each queued song is a settings entry `collect:<id>`. The id is the source URL plus a hash of the chart text, so the same page sent twice is queued once.
+- `CollectQueue.tsx` lists the songs for review: edit the title or artist, remove, then *Save all*, which runs the duplicate check.
+
+### Voice (simplified)
+
+- `voice.ts` turns pitch readings into steady sung notes, the sung range and the best move. Moves are limited to −6…+6 semitones. `bestTranspose` returns the closest fit and how many notes stay outside the range.
+- The sing check (`SingCheck.tsx`) classifies each sung note against the chord: chord tone, in the key, or outside.
+- `synth.ts` plays the chords softly for *App plays the chords*. The microphone (`useMic.ts`) opens only on tap, and the screen wake lock stays on while the view is open.
 
 ### Song catalog (simplified)
 

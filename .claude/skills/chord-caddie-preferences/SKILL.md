@@ -58,11 +58,13 @@ Whenever the owner gives an instruction, check whether it is reusable (a prefere
 - The owner is learning guitar, ukulele and charango. Diagrams must explain themselves: finger numbers in every dot (1 index … 4 pinky), a "How to read a chord diagram" guide, and step-by-step instructions in words (`describeShape`).
 - Every chord offers **other ways to play** it on every instrument (`src/instruments/options.ts`): the usual shape, an easy version (fewer fingers; guitar may skip low strings), a one-finger version (one fingertip, or the index finger flat across strings "like a little bridge"), and open shapes moved up the neck (G shape 2 frets up = A, with the index finger as a barre where the open strings were). A "One-finger chords" list and a "Moving a shape up the neck" explainer live in the Chords tab.
 - Fingering rules (`src/instruments/fingers.ts`): separate fingers in fret order; barre only when a shape needs it and no open string lies under it; one finger per fret over a barre.
+- Sing-along guidance is wanted: the owner sings while playing, so keep the voice tools (range finder, *Find my key*, sing check) easy to reach from a song, and keep their wording plain.
 
 ## Tuner
 - The owner plays a charango (10 strings in 5 pairs). Chord diagrams exist for guitar, ukulele and charango (shapes found from the tuning by `src/instruments/search.ts`; charango drawn as paired lines).
 - Instruments: guitar, ukulele (standard high G, low G, baritone, D) and charango (G C E A E, octave-paired middle course). The owner plays more than guitar: chord charts and diagrams for ukulele/charango are a likely next request (the `Instrument` interface is the seam).
 - The tuner must feel steady: Kalman-smoothed cents, one-off readings ignored, string changes confirmed, in-tune hysteresis, and plain advice ("tighten the peg a little / more", "loosen…").
+- The owner plays guitar and quena. The quena's key is unknown, so use the "Find my quena's key" pattern (play with every hole covered, the app sets the key) rather than assuming one.
 
 ## Song sources
 - The owner imports Spanish-language charts (for example acordes.lacuerda.net). Keep the parser fluent in Spanish headings (Estrofa, Coro, Puente, Precoro, Final, Roman numerals) and in site quirks such as dashed chords (`D--D`, `Sol-Do-Sol`, `Sol - Re - Mim`) and notes written after the chords.
@@ -70,6 +72,7 @@ Whenever the owner gives an instruction, check whether it is reusable (a prefere
 - Photos of the songbook are private and are never committed. Tests use made-up lyrics.
 - Chorus rule: the FIRST `(Coro)` is where the chorus is written out. Any LATER `(Coro)` (at the end of a lyric line, or alone on a line) means go back to the first one and play it again. Auto-scroll jumps up and returns.
 - Imports are never perfect: every saved song must stay fully editable (rename, delete or add chords in the chart, and edit as text).
+- The owner prefers batch flows: collecting several songs into one review queue, and scanning a whole songbook page after page, over one song at a time.
 
 ## Preference log
 - Wants work executed directly, without re-asking decisions that are already locked.

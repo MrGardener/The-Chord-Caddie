@@ -8,8 +8,12 @@ import { Library } from './components/Library';
 import { SongInfo } from './components/SongInfo';
 import type { GroupBy } from './lib/library';
 import { Importer } from './components/Importer';
+import { CollectQueue } from './components/CollectQueue';
+import { QueuedSong, addToQueue, clearQueue, listQueue, queueMessage, removeQueued, updateQueued } from './lib/collect';
 import { SongView } from './components/SongView';
 import { Tuner } from './components/Tuner';
+import { Voice } from './components/Voice';
+import type { VoiceRange } from './lib/voice';
 import { ChordsView } from './components/ChordsView';
 import type { ChordNaming } from './lib/theory/chord';
 import { Handoff, readHandoff } from './lib/handoff';
@@ -24,8 +28,8 @@ import { Setlist, addSongs, newSetlist, nextIndex, prevIndex, withoutSong } from
 
 type Tab = 'library' | 'import' | 'song' | 'chords' | 'tuner';
 
-interface Settings { align: AlignMode; speed: number; startDelay: number; fontSize: number; proxy: string; tuning: string; chordInstrument: string; naming: ChordNaming; strumClick: boolean; dismissedDupes?: string[]; groupBy: GroupBy; book: string }
-const DEFAULTS: Settings = { align: 'char', speed: 30, startDelay: 5, fontSize: 16, proxy: '', tuning: 'standard', chordInstrument: 'guitar', naming: 'letters', strumClick: false, groupBy: 'az', book: '' };
+interface Settings { align: AlignMode; speed: number; startDelay: number; fontSize: number; proxy: string; tuning: string; quenaKey: string; chordInstrument: string; naming: ChordNaming; strumClick: boolean; dismissedDupes?: string[]; groupBy: GroupBy; book: string; collect: boolean; voiceRange?: VoiceRange }
+const DEFAULTS: Settings = { align: 'char', speed: 30, startDelay: 5, fontSize: 16, proxy: '', tuning: 'standard', quenaKey: 'G', chordInstrument: 'guitar', naming: 'letters', strumClick: false, groupBy: 'az', book: '', collect: false };
 
 export function App() {
   // A song sent by the page button or the share sheet arrives in the address.
@@ -47,6 +51,8 @@ export function App() {
   const [playing, setPlaying] = useState<{ setlistId: string; index: number } | null>(null);
   const [addingSong, setAddingSong] = useState<string | null>(null);
   const [toast, setToast] = useState('');
+  const [tunerMode, setTunerMode] = useState<'tune' | 'voice'>('tune');
+  const [queue, setQueue] = useState<QueuedSong[]>([]);
   const songsRef = useRef<Song[]>([]);
   songsRef.current = songs;
 
@@ -54,14 +60,37 @@ export function App() {
     if (incoming) history.replaceState(null, '', location.pathname);
     requestPersistence();
     const stopWatching = onDbWait(setDbWait);
-    Promise.all([db.allSongs(), db.getSetting<Settings>('settings'), db.allSetlists()]).then(([all, s, lists]) => {
+    Promise.all([db.allSongs(), db.getSetting<Settings>('settings'), db.allSetlists(), listQueue()]).then(([all, s, lists, q]) => {
       setSongs(all);
+      setQueue(q);
       setSetlists(lists);
       if (s) setSettings({ ...DEFAULTS, ...s });
       setReady(true);
     });
-    return stopWatching;
+    // Songs sent from another tab (the bookmark opens one) show up when the player comes back.
+    const refresh = () => { if (document.visibilityState === 'visible') listQueue().then(setQueue).catch(() => undefined); };
+    document.addEventListener('visibilitychange', refresh);
+    window.addEventListener('focus', refresh);
+    return () => { stopWatching(); document.removeEventListener('visibilitychange', refresh); window.removeEventListener('focus', refresh); };
   }, []);
+
+  const showToast = (msg: string) => { setToast(msg); window.setTimeout(() => setToast(''), 2500); };
+
+  /** Adds a song to the queue; resolves with the message to show. */
+  const queueSong = async (h: Handoff): Promise<string> => {
+    const { added, count } = await addToQueue(h);
+    setQueue(await listQueue());
+    return queueMessage(count, added);
+  };
+
+  // A song that arrived while collecting goes to the queue instead of the single preview.
+  const collecting = !!incoming && (incoming.collect || settings.collect);
+  const arrived = useRef(false);
+  useEffect(() => {
+    if (!ready || !incoming || !collecting || arrived.current) return;
+    arrived.current = true;
+    queueSong(incoming).then(showToast, (e) => showToast((e as Error).message));
+  }, [ready]);
 
   const set = <K extends keyof Settings>(k: K, v: Settings[K]) => {
     const next = { ...settings, [k]: v };
@@ -172,10 +201,17 @@ export function App() {
           <button key={t.id} className={tab === t.id ? 'on' : ''} aria-current={tab === t.id ? 'page' : undefined} onClick={() => { setShowDupes(false); setInfoId(null); setTab(t.id); }}>
             <span className="ti" aria-hidden="true">{t.icon}</span>
             {t.label}
+            {t.id === 'import' && queue.length > 0 && <span className="tab-badge" aria-label={`${queue.length} in your queue`}>{queue.length}</span>}
           </button>
         ))}
       </nav>
       <main>
+        {ready && tab === 'tuner' && !infoSong && (
+          <div className="seg tuner-mode" role="radiogroup" aria-label="Tuner or voice">
+            <button role="radio" aria-checked={tunerMode === 'tune'} className={tunerMode === 'tune' ? 'on' : ''} onClick={() => setTunerMode('tune')}>Tuner</button>
+            <button role="radio" aria-checked={tunerMode === 'voice'} className={tunerMode === 'voice' ? 'on' : ''} onClick={() => setTunerMode('voice')}>Voice</button>
+          </div>
+        )}
         {!ready ? (
           <div className="loading" role="status">
             {dbWait === 'blocked' ? (
@@ -225,10 +261,26 @@ export function App() {
           />
           </>
         ) : tab === 'import' ? (
+          <>
+          <CollectQueue
+            items={queue}
+            onEdit={(id, patch) => { setQueue((q) => q.map((x) => (x.id === id ? { ...x, ...patch } : x))); updateQueued(id, patch); }}
+            onRemove={(id) => { setQueue((q) => q.filter((x) => x.id !== id)); removeQueued(id); }}
+            onClear={() => { setQueue([]); clearQueue(); }}
+            onSaveMany={async (rs) => {
+              const saved = await addChecked(rs.map((r) => newSong({ title: r.title, artist: r.artist, sourceUrl: r.sourceUrl, lines: r.lines })));
+              if (saved.length && rs.some((r) => r.naming === 'solfege')) set('naming', 'solfege');
+              setTab('library');
+            }}
+            onDone={(ids) => { setQueue((q) => q.filter((x) => !ids.includes(x.id))); clearQueue(ids); }}
+          />
           <Importer
+            collect={settings.collect}
+            onCollect={(on) => set('collect', on)}
+            onQueue={queueSong}
             lastBook={settings.book}
             key={prefill ? prefill.title : 'blank'}
-            incoming={prefill ? undefined : incoming ?? undefined}
+            incoming={prefill || collecting ? undefined : incoming ?? undefined}
             proxy={settings.proxy}
             onProxy={(v) => set('proxy', v)}
             prefill={prefill}
@@ -246,6 +298,7 @@ export function App() {
               open(s.id);
             }}
           />
+          </>
         ) : tab === 'chords' ? (
           <ChordsView
             key={chordFocus ?? 'none'}
@@ -253,8 +306,10 @@ export function App() {
             instrumentId={settings.chordInstrument}
             onInstrument={(id) => set('chordInstrument', id)}
           />
+        ) : tab === 'tuner' && tunerMode === 'voice' ? (
+          <Voice naming={settings.naming} range={settings.voiceRange} onRange={(r) => set('voiceRange', r)} />
         ) : tab === 'tuner' ? (
-          <Tuner tuningId={settings.tuning} onTuning={(id) => set('tuning', id)} />
+          <Tuner tuningId={settings.tuning} onTuning={(id) => set('tuning', id)} naming={settings.naming} quenaKey={settings.quenaKey} onQuenaKey={(k) => set('quenaKey', k)} />
         ) : current ? (
           <SongView
             key={playing ? `${current.id}:${playing.index}` : current.id}
@@ -291,6 +346,8 @@ export function App() {
             onFontSize={(n) => set('fontSize', n)}
             onOpen={open}
             onFindSong={(title, artist) => { setPrefill({ title, artist }); setTab('import'); }}
+            voiceRange={settings.voiceRange}
+            onSetupVoice={() => { setTunerMode('voice'); setTab('tuner'); }}
           />
         ) : null}
       </main>

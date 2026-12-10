@@ -1,0 +1,71 @@
+.voice, .vr, .fk, .sc { display: flex; flex-direction: column; gap: .6rem; }
+.voice { padding: .75rem 1rem; }
+.vr-ask { font-size: 1.15rem; font-weight: 700; margin: 0; }
+.vr-note { font-size: 3rem; font-weight: 800; text-align: center; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.vr-other { text-align: center; color: var(--muted); min-height: 1.2em; }
+.vr-bar { height: 12px; border-radius: 6px; background: var(--line); overflow: hidden; }
+.vr-bar span { display: block; height: 100%; background: #2e9e5b; transition: width .1s linear; }
+.vr-result { font-weight: 700; margin: 0; }
+.kb { width: 100%; height: auto; max-height: 90px; }
+.kb .wk { fill: #fff; stroke: #999; stroke-width: .6; }
+.kb .bk { fill: #333; }
+.kb .inrange.wk { fill: #cfe8ff; }
+.kb .inrange.bk { fill: #3a6ea5; }
+.kb .tone.wk { fill: #9be3b0; }
+.kb .tone.bk { fill: #1f8a4c; }
+.kb .sung { fill: #ff9f1c !important; }
+.kb-c { font-size: 6px; fill: #666; }
+.kb-tonic { fill: #c0392b; }
+.sc { padding: .6rem .75rem; border-top: 1px solid var(--line); background: var(--panel); flex-shrink: 0; }
+.sc-body { display: flex; flex-direction: column; gap: .6rem; }
+.sc-head { display: flex; justify-content: space-between; align-items: center; }
+.sc-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: .4rem; }
+.sc-grid button { min-height: 44px; font-weight: 700; }
+.sc-grid button.on { background: #1f8a4c; color: #fff; }
+.sc-chord { display: flex; align-items: center; justify-content: center; gap: 1rem; }
+.sc-chord-name { font-size: 1.6rem; font-weight: 800; min-width: 4ch; text-align: center; }
+.sc-pad { display: flex; gap: .5rem; align-items: center; font-size: .9rem; }
+.sc-verdict { display: flex; align-items: center; gap: .75rem; padding: .8rem 1rem; border-radius: 12px; color: #fff; background: #6b7280; min-height: 64px; }
+.sc-verdict.chord { background: #1f8a4c; }
+.sc-verdict.scale { background: #d4a017; color: #222; }
+.sc-verdict.outside { background: #c0392b; }
+.sc-mark { font-size: 1.8rem; font-weight: 800; width: 1.5ch; text-align: center; }
+.sc-text { flex: 1; font-size: 1.1rem; font-weight: 700; }
+.sc-note { font-size: 1.5rem; font-weight: 800; }
+.sc-legend { margin: 0; }
+.sc-dot { display: none; }
+.fk { padding: .6rem .75rem; border-top: 1px solid var(--line); background: var(--panel); flex-shrink: 0; max-height: 46vh; overflow: auto; }
+.fk-span { text-align: center; margin: 0; font-weight: 600; }
+.fk-good { color: #1f8a4c; font-weight: 700; }
+.fk-result { display: flex; flex-direction: column; gap: .5rem; }
+
+/* Landscape play mode: the sing check shrinks to one colored dot in the corner. */
+@media (orientation: landscape) {
+  .sc.embedded { position: fixed; top: .6rem; right: .6rem; padding: 0; border: 0; background: none; z-index: 20; pointer-events: none; }
+  .sc.embedded .sc-body { display: none; }
+  .sc.embedded .sc-dot { display: block; width: 22px; height: 22px; border-radius: 50%; background: #6b7280; border: 2px solid #fff; opacity: .9; }
+  .sc.embedded .sc-dot.chord { background: #1f8a4c; }
+  .sc.embedded .sc-dot.scale { background: #d4a017; }
+  .sc.embedded .sc-dot.outside { background: #c0392b; }
+  .sc.embedded:not(.on) { display: none; }
+  .song.play-mode .fk { display: none; }
+}
+.tuner-mode { margin: .6rem 1rem 0; }
+@media (orientation: portrait) {
+  .sc.embedded { max-height: 46vh; overflow: auto; }
+}
+@media (orientation: portrait) {
+  /* Room for the panel: the chord diagrams step aside while it is open. */
+  .song.voice-open .side { display: none; }
+}
+@media (orientation: portrait) {
+  .sc.embedded { gap: .3rem; padding: .4rem .75rem; max-height: 40vh; }
+  .sc.embedded .sc-body { gap: .35rem; }
+  .sc.embedded .kb { max-height: 44px; }
+  .sc.embedded .sc-legend, .sc.embedded .sc-body > .hint { font-size: .78rem; margin: 0; }
+  .sc.embedded .sc-verdict { min-height: 48px; padding: .5rem .8rem; }
+  .sc.embedded .sc-chord-name { font-size: 1.3rem; }
+  .sc.embedded .seg { flex-wrap: wrap; }
+  .song.voice-open .strum-strip { display: none; }
+}
+.sc.embedded .sc-head, .fk .sc-head { position: sticky; top: 0; background: var(--panel); z-index: 1; }

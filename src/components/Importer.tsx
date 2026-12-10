@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import './collect.css';
 import { fetchPage, importText, ImportResult } from '../lib/parse/importer';
 import { allChordNames } from '../lib/parse/chart';
 import { PhotoImport, type PhotoResult } from './PhotoImport';
@@ -13,11 +14,16 @@ interface Props {
   incoming?: Handoff;
   onSave: (r: ImportResult & { title: string; artist: string }) => void;
   onSaveMany: (r: PhotoResult[]) => void;
+  /** Collect mode: songs go to the queue instead of the single preview. */
+  collect: boolean;
+  onCollect: (on: boolean) => void;
+  /** Adds a song to the queue; resolves with a short message for the player. */
+  onQueue: (h: Handoff) => Promise<string>;
 }
 
 const appUrl = () => location.origin + location.pathname;
 
-export function Importer({ lastBook, proxy, onProxy, prefill, incoming, onSave, onSaveMany }: Props) {
+export function Importer({ lastBook, proxy, onProxy, prefill, incoming, onSave, onSaveMany, collect, onCollect, onQueue }: Props) {
   const [url, setUrl] = useState(incoming?.url ?? '');
   const [text, setText] = useState('');
   const [title, setTitle] = useState(prefill?.title ?? '');
@@ -27,7 +33,9 @@ export function Importer({ lastBook, proxy, onProxy, prefill, incoming, onSave, 
   const [result, setResult] = useState<ImportResult | null>(null);
   const [handoff, setHandoff] = useState<Handoff | null>(null);
   const [copied, setCopied] = useState('');
+  const [queued, setQueued] = useState('');
   const buttonLink = useRef<HTMLAnchorElement>(null);
+  const collectLink = useRef<HTMLAnchorElement>(null);
 
   function use(r: ImportResult) {
     setResult(r);
@@ -35,8 +43,12 @@ export function Importer({ lastBook, proxy, onProxy, prefill, incoming, onSave, 
     if (r.artist && !artist) setArtist(r.artist);
   }
 
-  function take(h: Handoff) {
-    setError(''); setResult(null);
+  async function take(h: Handoff) {
+    setError(''); setResult(null); setQueued('');
+    if (collect && h.candidates.length) {
+      try { setQueued(await onQueue(h)); } catch (e) { setError((e as Error).message); }
+      return;
+    }
     if (h.url) setUrl(h.url);
     if (!h.candidates.length) {
       setError('Only a link was shared. Open the song page and use the Send to Chord Caddie button, or try Fetch.');
@@ -49,6 +61,7 @@ export function Importer({ lastBook, proxy, onProxy, prefill, incoming, onSave, 
     if (incoming) take(incoming);
     // React won't render javascript: links, so the button's address is set directly.
     buttonLink.current?.setAttribute('href', bookmarkletHref(appUrl()));
+    collectLink.current?.setAttribute('href', bookmarkletHref(appUrl(), true));
   }, []);
 
   async function fromUrl() {
@@ -87,6 +100,13 @@ export function Importer({ lastBook, proxy, onProxy, prefill, incoming, onSave, 
 
       <PhotoImport onSaveMany={onSaveMany} lastBook={lastBook} />
 
+      <label className="collect-toggle">
+        <input type="checkbox" checked={collect} onChange={(e) => onCollect(e.target.checked)} />
+        Collect several songs
+      </label>
+      {collect && <p className="hint">Collect mode is on: songs you send or paste go into your queue instead of opening one at a time.</p>}
+      {queued && <p role="status"><strong>{queued}</strong></p>}
+
       {error && <p className="error" role="alert">{error}</p>}
 
       {result && (
@@ -121,11 +141,25 @@ export function Importer({ lastBook, proxy, onProxy, prefill, incoming, onSave, 
           <button onClick={() => copy('button', bookmarkletHref(appUrl()))}>Copy button code</button>
           {copied === 'button' && <strong>Copied.</strong>}
         </p>
+        <p className="row">
+          <a ref={collectLink} className="collect-link" onClick={(e) => e.preventDefault()} draggable>Collect to Chord Caddie</a>
+          <button onClick={() => copy('collect', bookmarkletHref(appUrl(), true))}>Copy collect button code</button>
+          {copied === 'collect' && <strong>Copied.</strong>}
+        </p>
         <ul className="hint">
           <li><strong>Computer:</strong> drag the green button to your bookmarks bar.</li>
           <li><strong>iPhone / iPad (Safari):</strong> bookmark any page, then edit the bookmark: name it "Send to Chord Caddie" and replace its address with the copied code. On a song page, tap the address bar and choose the bookmark.</li>
           <li><strong>Android (Chrome):</strong> same as iPhone: bookmark a page, edit it, paste the code as its URL. On a song page, type "Send to" in the address bar and tap the bookmark. Or select the chart text and use <em>Share → The Chord Caddie</em>.</li>
         </ul>
+        <p><strong>Collecting many songs on Android (Chrome):</strong></p>
+        <ol className="hint">
+          <li>Make the "Collect to Chord Caddie" bookmark once: tap <em>Copy collect button code</em> above, bookmark any page, edit the bookmark, name it "Collect to Chord Caddie" and paste the code as its address.</li>
+          <li>In this app, go to <em>Add</em> and turn on <em>Collect several songs</em>.</li>
+          <li>Open your chord site in Chrome and open the first song.</li>
+          <li>Tap the address bar, type "Collect" and tap the bookmark "Collect to Chord Caddie". (Or select the chart text and use <em>Share → The Chord Caddie</em>.) The app opens in a new tab and adds the song to your queue.</li>
+          <li>Go back to the chord site (swipe back or switch tabs), open the next song and repeat step 4 for every song.</li>
+          <li>When you have them all, open the app, go to <em>Add</em>, check the queue, then tap <em>Save all</em>.</li>
+        </ol>
       </details>
 
       <div className="field">
